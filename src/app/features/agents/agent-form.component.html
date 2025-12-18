@@ -1,0 +1,149 @@
+<div class="agent-form-container">
+  <h2 class="form-title">
+    {{ mode() === 'create' ? 'Crear Nuevo Agente' : 'Editar Agente' }}
+  </h2>
+
+  <!-- Error de carga -->
+  @if (loadError) {
+    <div class="alert alert-error">
+      <p>{{ loadError.message }}</p>
+    </div>
+  }
+
+  <!-- Loading state -->
+  @if (isLoadingAgent) {
+    <div class="loading-spinner">
+      <p>Cargando agente...</p>
+    </div>
+  }
+
+  <!-- Formulario -->
+  <form [formGroup]="agentForm" (ngSubmit)="onSubmit()" class="agent-form">
+    
+    <!-- Campo: Nombre -->
+    <div class="form-field">
+      <label for="name" class="form-label">
+        Nombre <span class="required">*</span>
+      </label>
+      <input
+        id="name"
+        type="text"
+        formControlName="name"
+        class="form-input"
+        [class.error]="hasFieldError('name')"
+        placeholder="Nombre del agente"
+      />
+      @if (hasFieldError('name')) {
+        <span class="error-message">{{ getFieldError('name') }}</span>
+      }
+    </div>
+
+    <!-- Campo: Tipo -->
+    <div class="form-field">
+      <label for="type" class="form-label">Tipo</label>
+      <input
+        id="type"
+        type="text"
+        formControlName="type"
+        class="form-input"
+        placeholder="Tipo de agente (opcional)"
+      />
+    </div>
+
+    <!-- Campo: Descripción -->
+    <div class="form-field">
+      <label for="description" class="form-label">Descripción</label>
+      <textarea
+        id="description"
+        formControlName="description"
+        class="form-textarea"
+        rows="3"
+        placeholder="Descripción del agente"
+      ></textarea>
+    </div>
+
+    <!-- Campo: Skills -->
+    <div class="form-field">
+      <label for="skills" class="form-label">Habilidades</label>
+      <textarea
+        id="skills"
+        formControlName="skills"
+        class="form-textarea"
+        rows="3"
+        placeholder="Habilidades del agente"
+      ></textarea>
+    </div>
+
+    <!-- Campo: Examples -->
+    <div class="form-field">
+      <label for="examples" class="form-label">Ejemplos</label>
+      <textarea
+        id="examples"
+        formControlName="examples"
+        class="form-textarea"
+        rows="4"
+        placeholder="Ejemplos de uso"
+      ></textarea>
+    </div>
+
+    <!-- Campo: Output -->
+    <div class="form-field">
+      <label for="output" class="form-label">Formato de Salida</label>
+      <textarea
+        id="output"
+        formControlName="output"
+        class="form-textarea"
+        rows="3"
+        placeholder="Formato de salida esperado"
+      ></textarea>
+    </div>
+
+    <!-- Campo: Prompt (Principal) -->
+    <div class="form-field">
+      <label for="prompt" class="form-label">
+        Prompt <span class="required">*</span>
+      </label>
+      <textarea
+        id="prompt"
+        formControlName="prompt"
+        class="form-textarea"
+        rows="10"
+        [class.error]="hasFieldError('prompt')"
+        placeholder="Prompt principal del agente"
+      ></textarea>
+      @if (hasFieldError('prompt')) {
+        <span class="error-message">{{ getFieldError('prompt') }}</span>
+      }
+    </div>
+
+    <!-- Error de envío -->
+    @if (submitError()) {
+      <div class="alert alert-error">
+        <p>{{ submitError() }}</p>
+      </div>
+    }
+
+    <!-- Botones de acción -->
+    <div class="form-actions">
+      <button
+        type="button"
+        class="btn btn-secondary"
+        (click)="onCancel()"
+        [disabled]="isSubmitting()"
+      >
+        Cancelar
+      </button>
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="isSubmitting() || agentForm.invalid"
+      >
+        @if (isSubmitting()) {
+          <span>Guardando...</span>
+        } @else {
+          <span>{{ mode() === 'create' ? 'Crear Agente' : 'Actualizar Agente' }}</span>
+        }
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,3 +1,101 @@
 import { Routes } from '@angular/router';
 
-export const routes: Routes = [];
+/**
+ * Configuración de rutas de la aplicación
+ * Migrado desde Next.js file-based routing a Angular routing moderno
+ */
+export const routes: Routes = [
+  {
+    path: '',
+    loadComponent: () =>
+      import('./main-layout.component').then((m) => m.MainLayoutComponent),
+    children: [
+      {
+        path: '',
+        redirectTo: 'dashboard',
+        pathMatch: 'full',
+      },
+      // Dashboard
+      {
+        path: 'dashboard',
+        loadComponent: () =>
+          import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
+      },
+      // Agents
+      {
+        path: 'agents',
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import('./features/agents/agent-list.component').then(
+                (m) => m.AgentListComponent
+              ),
+          },
+          {
+            path: 'new',
+            loadComponent: () =>
+              import('./features/agents/agent-page.component').then(
+                (m) => m.AgentPageComponent
+              ),
+          },
+          {
+            path: ':id/edit',
+            loadComponent: () =>
+              import('./features/agents/agent-page.component').then(
+                (m) => m.AgentPageComponent
+              ),
+          },
+        ],
+      },
+      // Channels
+      {
+        path: 'channels',
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import('./features/channels/channel-list.component').then(
+                (m) => m.ChannelListComponent
+              ),
+          },
+          {
+            path: 'new',
+            loadComponent: () =>
+              import('./features/channels/channel-page.component').then(
+                (m) => m.ChannelPageComponent
+              ),
+          },
+          {
+            path: ':id/edit',
+            loadComponent: () =>
+              import('./features/channels/channel-page.component').then(
+                (m) => m.ChannelPageComponent
+              ),
+          },
+        ],
+      },
+      // Chats
+      {
+        path: 'chats',
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import('./features/chats/chat-list.component').then(
+                (m) => m.ChatListComponent
+              ),
+          },
+          {
+            path: ':id',
+            loadComponent: () =>
+              import('./features/chats/chat-page.component').then(
+                (m) => m.ChatPageComponent
+              ),
+          },
+        ],
+      },
+    ],
+  },
+];
+

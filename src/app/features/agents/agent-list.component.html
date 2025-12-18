@@ -1,0 +1,124 @@
+<!-- Estado de carga -->
+@if (isLoading()) {
+  <div class="flex h-full items-center justify-center">
+    <div class="text-center">
+      <div class="mb-4 inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-current border-r-transparent"></div>
+      <p class="text-muted-foreground">Cargando agentes...</p>
+    </div>
+  </div>
+}
+
+<!-- Estado de error -->
+@else if (error()) {
+  <div class="flex h-full items-center justify-center p-4">
+    <div class="bg-destructive/10 text-destructive max-w-md rounded-lg border p-6">
+      <h3 class="mb-2 text-lg font-semibold">Error al cargar agentes</h3>
+      <p class="text-muted-foreground mb-4">{{ error()?.message || 'Error al obtener agentes' }}</p>
+      <button 
+        class="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90"
+        (click)="refresh()"
+      >
+        Reintentar
+      </button>
+    </div>
+  </div>
+}
+
+<!-- Lista de agentes -->
+@else {
+  @if (agents().length === 0) {
+    <div class="flex h-full items-center justify-center">
+      <div class="text-center">
+        <p class="text-muted-foreground mb-4">No hay agentes creados</p>
+        <a 
+          routerLink="/agents/new" 
+          class="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90"
+        >
+          Crear tu primer agente
+        </a>
+      </div>
+    </div>
+  } @else {
+    <div class="grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-3">
+      @for (agent of agents(); track agent.id) {
+        <div class="border-border bg-card hover:shadow-md rounded-lg border p-6 transition-shadow">
+          <div class="mb-4 flex items-start justify-between">
+            <div>
+              <h3 class="text-lg font-semibold">{{ agent.name }}</h3>
+              @if (agent.type) {
+                <span class="text-muted-foreground mt-1 inline-block text-xs">{{ agent.type }}</span>
+              }
+            </div>
+          </div>
+
+          @if (agent.description) {
+            <p class="text-muted-foreground mb-3 text-sm">
+              {{ truncate(agent.description, 150) }}
+            </p>
+          }
+
+          <div class="mb-4">
+            <strong class="text-sm font-medium">Prompt:</strong>
+            <p class="text-muted-foreground mt-1 text-sm">{{ truncate(agent.prompt, 200) }}</p>
+          </div>
+
+          @if (agent.integrations && agent.integrations.length > 0) {
+            <div class="mb-4">
+              <strong class="text-sm font-medium">Integraciones:</strong>
+              <div class="mt-2 flex flex-wrap gap-2">
+                @for (integration of agent.integrations; track integration) {
+                  <span class="bg-secondary text-secondary-foreground inline-flex items-center rounded-md px-2 py-1 text-xs">
+                    {{ integration }}
+                  </span>
+                }
+              </div>
+            </div>
+          }
+
+          <div class="flex gap-2 pt-4 border-t border-border">
+            <a 
+              [routerLink]="['/agents', agent.id, 'edit']" 
+              class="inline-flex h-8 flex-1 items-center justify-center rounded-md border border-input bg-background px-3 text-sm hover:bg-accent hover:text-accent-foreground"
+            >
+              Editar
+            </a>
+            <button 
+              class="inline-flex h-8 flex-1 items-center justify-center rounded-md bg-destructive px-3 text-sm text-destructive-foreground hover:bg-destructive/90"
+              (click)="confirmDelete(agent)"
+            >
+              Eliminar
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+}
+
+<!-- Modal de confirmación de eliminación -->
+@if (agentToDelete()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm" (click)="cancelDelete()">
+    <div class="bg-card border-border w-full max-w-md rounded-lg border p-6 shadow-lg" (click)="$event.stopPropagation()">
+      <h3 class="mb-4 text-lg font-semibold">Confirmar Eliminación</h3>
+      <p class="text-muted-foreground mb-2">
+        ¿Estás seguro de que deseas eliminar el agente
+        <strong class="text-foreground">{{ agentToDelete()?.name }}</strong>?
+      </p>
+      <p class="text-destructive mb-6 text-sm">Esta acción no se puede deshacer.</p>
+      <div class="flex gap-3">
+        <button 
+          class="inline-flex h-9 flex-1 items-center justify-center rounded-md border border-input bg-background px-4 text-sm hover:bg-accent hover:text-accent-foreground" 
+          (click)="cancelDelete()"
+        >
+          Cancelar
+        </button>
+        <button 
+          class="inline-flex h-9 flex-1 items-center justify-center rounded-md bg-destructive px-4 text-sm text-destructive-foreground hover:bg-destructive/90" 
+          (click)="deleteAgent()"
+        >
+          Eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+}
