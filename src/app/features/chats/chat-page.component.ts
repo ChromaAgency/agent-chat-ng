@@ -162,11 +162,11 @@ export class ChatPageComponent {
   @ViewChild('messagesEnd') messagesEnd!: ElementRef<HTMLDivElement>;
 
   /** Resource para cargar mensajes */
-  private messagesResource = resource<Message[]>({
+  private messagesResource = resource<Message[], Error>({
     loader: async () => {
       const chatId = this.chatId();
-      if (!chatId) return null;
-      return this.messageService.getByThreadId(parseInt(chatId));
+      if (!chatId) return [];
+      return await this.messageService.getByThreadId(parseInt(chatId)) ;
     },
   });
 

@@ -12,7 +12,6 @@ import { SiteHeaderComponent } from './components/site-header.component';
  */
 @Component({
   selector: 'main-layout',
-  standalone: true,
   imports: [
     CommonModule,
     RouterOutlet,
@@ -23,21 +22,18 @@ import { SiteHeaderComponent } from './components/site-header.component';
     SiteHeaderComponent,
   ],
   template: `
-    <sidebar-provider>
-      <!-- Main Sidebar -->
-      <app-sidebar />
+    <!-- <sidebar-provider> -->
+      <!-- <app-sidebar /> -->
 
-      <!-- Page Sidebar -->
-      <page-sidebar />
+      <!-- <page-sidebar /> -->
 
-      <!-- Main Content Area -->
-      <sidebar-inset>
-        <site-header>Agent Chat</site-header>
-        <main class="h-full w-full p-4">
-          <router-outlet />
-        </main>
-      </sidebar-inset>
-    </sidebar-provider>
+      <site-header>Agent Chat</site-header>
+      <main class="h-full w-full p-4">
+        <router-outlet />
+      </main>
+      <!-- <sidebar-inset>
+      </sidebar-inset> -->
+    <!-- </sidebar-provider> -->
   `,
 })
 export class MainLayoutComponent {}

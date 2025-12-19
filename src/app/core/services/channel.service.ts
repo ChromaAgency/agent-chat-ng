@@ -1,4 +1,4 @@
-import { Injectable, resource, signal } from '@angular/core';
+import { computed, Injectable, resource, signal } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { ChannelMapper } from '../mappers/channel.mapper';
 import {
@@ -20,7 +20,6 @@ export class ChannelService {
   private baseUrl = `${environment.apiUrl}/channels/`;
 
   // Trigger signals for resource refresh
-  private refreshTrigger = signal(0);
   private channelIdRequest = signal<string | undefined>(undefined);
 
   /**
@@ -28,7 +27,6 @@ export class ChannelService {
    */
   channelsResource = resource({
     loader: async ({ abortSignal }) => {
-      this.refreshTrigger(); // Subscribe to trigger
 
       const response = await fetch(this.baseUrl, {
         signal: abortSignal,
@@ -43,6 +41,8 @@ export class ChannelService {
       return data.results.map(ChannelMapper.toDomain);
     },
   });
+
+  readonly channels = computed(() => this.channelsResource.value() || []);
 
   /**
    * Resource for fetching a single channel by ID
@@ -71,13 +71,6 @@ export class ChannelService {
    */
   loadChannel(id: string) {
     this.channelIdRequest.set(id);
-  }
-
-  /**
-   * Refresh channels list
-   */
-  refresh() {
-    this.refreshTrigger.update((v) => v + 1);
   }
 
   /**
@@ -138,6 +131,10 @@ export class ChannelService {
     }
 
     this.refresh();
+  }
+  refresh(): void {
+    this.channelsResource.reload();
+    this.channelResource.reload();
   }
 
   // Alias methods for compatibility with new components

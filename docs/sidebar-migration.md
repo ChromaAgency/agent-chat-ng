@@ -190,7 +190,6 @@ const { data, isLoading, error } = useQuery({
 // Angular httpResource
 channelsResource = resource({
   loader: async ({ abortSignal }) => {
-    this.refreshTrigger(); // Subscribe to changes
     const response = await fetch(url, { signal: abortSignal });
     return data.results.map(ChannelMapper.toDomain);
   }

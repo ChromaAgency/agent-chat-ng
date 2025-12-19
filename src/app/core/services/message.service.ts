@@ -12,8 +12,6 @@ import type { Message, NewMessage } from '../../models/message.types';
 export class MessageService {
   private baseUrl = `${environment.apiUrl}/messages/`;
 
-  // Trigger signals for resource refresh
-  private refreshTrigger = signal(0);
 
   /**
    * Get messages by thread ID

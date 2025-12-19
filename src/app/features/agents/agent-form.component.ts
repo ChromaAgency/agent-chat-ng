@@ -5,6 +5,7 @@ import { AgentService } from '../../core/services/agent.service';
 import { newAgentSchema, zodFieldValidator } from '../../validators/agent.validators';
 import { Agent, NewAgent } from '../../models/agent.types';
 import { z } from 'zod';
+import { httpResource } from '@angular/common/http';
 
 /**
  * Componente de formulario de agentes
@@ -34,8 +35,15 @@ export class AgentFormComponent implements OnInit {
   readonly isSubmitting = signal(false);
   readonly submitError = signal<string | null>(null);
 
+  agentResource = httpResource<Agent>(() => ({
+            url: `${this.agentService}/${this.agentId()}/`,
+        }));
   // Reactive Form
   agentForm!: FormGroup;
+  /**
+   * Resource para obtener un agente específico por ID
+   * Se actualiza automáticamente cuando cambia agentIdRequest
+   */
 
   constructor() {
     // Efecto para cargar el agente cuando cambia el agentId
@@ -48,7 +56,8 @@ export class AgentFormComponent implements OnInit {
 
     // Efecto para poblar el formulario cuando se carga un agente
     effect(() => {
-      const agent = this.agentService.agentResource.value();
+        
+        const agent = this.agentResource.value();
       if (agent && this.mode() === 'edit' && agent.id) {
         this.populateForm(agent);
       }
@@ -113,22 +122,20 @@ export class AgentFormComponent implements OnInit {
       // Validar con Zod
       const formData = newAgentSchema.parse(this.agentForm.value);
 
-      let savedAgent: Agent;
 
       if (this.mode() === 'create') {
-        savedAgent = await this.agentService.createAgent(formData);
+         await this.agentService.createAgent(formData);
       } else {
         const id = this.agentId();
         if (!id) {
           throw new Error('No se proporcionó un ID de agente');
         }
-        savedAgent = await this.agentService.updateAgent({
+         await this.agentService.updateAgent({
           ...formData,
           id,
         });
       }
 
-      this.agentSaved.emit(savedAgent);
       this.agentForm.reset();
     } catch (error) {
       console.error('Error al guardar agente:', error);

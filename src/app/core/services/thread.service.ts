@@ -1,4 +1,4 @@
-import { Injectable, resource, signal } from '@angular/core';
+import { computed, Injectable, resource, signal } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { ThreadMapper } from '../mappers/thread.mapper';
 import {
@@ -19,7 +19,6 @@ export class ThreadService {
   private baseUrl = `${environment.apiUrl}/threads/`;
 
   // Trigger signals for resource refresh
-  private refreshTrigger = signal(0);
   private threadIdRequest = signal<string | undefined>(undefined);
 
   /**
@@ -27,7 +26,6 @@ export class ThreadService {
    */
   threadsResource = resource({
     loader: async ({ abortSignal }) => {
-      this.refreshTrigger(); // Subscribe to trigger
 
       const response = await fetch(this.baseUrl, {
         signal: abortSignal,
@@ -42,7 +40,7 @@ export class ThreadService {
       return data.results.map(ThreadMapper.toDomain);
     },
   });
-
+  threads = computed(() => this.threadsResource.value() || []);
   /**
    * Resource for fetching a single thread by ID
    */
@@ -72,12 +70,7 @@ export class ThreadService {
     this.threadIdRequest.set(id);
   }
 
-  /**
-   * Refresh threads list
-   */
-  refresh() {
-    this.refreshTrigger.update((v) => v + 1);
-  }
+
 
   /**
    * Create a new thread
@@ -115,6 +108,11 @@ export class ThreadService {
     }
 
     this.refresh();
+  }
+
+  refresh(): void {
+    this.threadsResource.reload();
+    this.threadResource.reload();
   }
 
   // Alias methods for compatibility with new components

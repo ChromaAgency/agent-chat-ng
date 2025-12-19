@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed } from '@angular/core';
+import { Component, inject, signal, computed, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AgentService } from '../../core/services/agent.service';
@@ -19,23 +19,16 @@ export class AgentListComponent {
 
   // Acceso directo al resource
   readonly agentsResource = this.agentService.agentsResource;
+  readonly agents = this.agentService.agents;
 
   // Signal para manejar confirmación de eliminación
   readonly agentToDelete = signal<Agent | null>(null);
 
-  // Computed para obtener la lista de agentes
-  readonly agents = computed(() => this.agentsResource.value() || []);
 
   // Estados de carga y error
   readonly isLoading = computed(() => this.agentsResource.isLoading());
   readonly error = computed(() => this.agentsResource.error());
 
-  /**
-   * Refresca la lista de agentes
-   */
-  refresh(): void {
-    this.agentService.refreshAgents();
-  }
 
   /**
    * Muestra el diálogo de confirmación para eliminar
@@ -67,8 +60,11 @@ export class AgentListComponent {
     }
   }
 
+  refresh(): void {
+    this.agentsResource.reload();
+  }
   /**
-   * Método helper para truncar texto
+   * Método helper para truncar texto (TODO: Convertir a pipe, seguramente haya uno)
    */
   truncate(text: string | undefined, maxLength: number): string {
     if (!text) return '';

@@ -148,9 +148,9 @@ export class PageSidebarComponent {
   });
 
   // Resources based on current page
-  agents = computed(() => this.agentService.agentsResource.value() || []);
-  channels = computed(() => this.channelService.channelsResource.value() || []);
-  threads = computed(() => this.threadService.threadsResource.value() || []);
+  agents = computed(() => this.agentService.agents() || []);
+  channels = computed(() => this.channelService.channels() || []);
+  threads = computed(() => this.threadService.threads() || []);
 
   isLoading = computed(() => {
     const page = this.currentPage();
