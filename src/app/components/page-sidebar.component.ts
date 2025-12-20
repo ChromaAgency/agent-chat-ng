@@ -9,6 +9,7 @@ import { ThreadService } from '../core/services/thread.service';
 import type { Agent } from '../models/agent.types';
 import type { Channel } from '../models/channel.types';
 import type { Thread } from '../models/thread.types';
+import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 
 /**
  * PageSidebar - Dynamic contextual sidebar
@@ -22,10 +23,19 @@ import type { Thread } from '../models/thread.types';
     CommonModule,
     FormsModule,
     RouterModule,
-
+    HlmSidebarImports
   ],
   template: `
-    
+    <hlm-sidebar [sidebarContainerClass]="'left-(--sidebar-width)'" >
+       
+
+          <hlm-sidebar-content>
+            <ul hlmSidebarMenu class="gap-2">
+             
+            </ul>
+          </hlm-sidebar-content>
+         
+        </hlm-sidebar>
   `,
 })
 export class PageSidebarComponent {
