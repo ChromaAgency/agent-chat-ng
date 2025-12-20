@@ -1,78 +1,83 @@
-import { Component, computed, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
+import { lucideCalendar, lucideCommand, lucideHouse, lucideInbox, lucideSearch, lucideSettings } from '@ng-icons/lucide';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { HlmIcon } from '@spartan-ng/helm/icon';
 import { AuthService } from '../core/services/auth.service';
-import {
-  SidebarContainerComponent,
-  SidebarContentComponent,
-  SidebarFooterComponent,
-  SidebarHeaderComponent,
-  SidebarMenuComponent,
-  SidebarMenuButtonComponent,
-  SidebarMenuItemComponent,
-} from './ui/sidebar.component';
-import { NavMainComponent, type NavItem } from './nav-main.component';
-import { NavUserComponent, type User } from './nav-user.component';
 
-/**
- * AppSidebar - Main application sidebar
- * Angular version of agent-chat's app-sidebar.tsx
- */
 @Component({
   selector: 'app-sidebar',
-  standalone: true,
-  imports: [
-    CommonModule,
-    RouterModule,
-    SidebarContainerComponent,
-    SidebarContentComponent,
-    SidebarFooterComponent,
-    SidebarHeaderComponent,
-    SidebarMenuComponent,
-    SidebarMenuButtonComponent,
-    SidebarMenuItemComponent,
-    NavMainComponent,
-    NavUserComponent,
-  ],
+	imports: [HlmSidebarImports, NgIcon, ],
+	providers: [provideIcons({ lucideCommand })],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+
   template: `
-    <app-sidebar-container variant="sidebar" collapsible="icon">
-      <!-- Header with Logo -->
-      <sidebar-header>
-        <sidebar-menu>
-          <sidebar-menu-item>
-            <sidebar-menu-button size="lg" [href]="'/dashboard'" class="gap-2">
-              <div
-                class="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg"
-              >
-                <span class="text-lg font-bold">Q</span>
-              </div>
-              <div class="grid flex-1 text-left text-sm leading-tight">
-                <span class="truncate font-semibold">QuantumCorp</span>
-                <span class="text-muted-foreground truncate text-xs">Agent Chat</span>
-              </div>
-            </sidebar-menu-button>
-          </sidebar-menu-item>
-        </sidebar-menu>
-      </sidebar-header>
+   <div hlmSidebarWrapper class="flex-col">
+			<ng-content select="[header]" />
+			<div class="flex flex-1">
+				<hlm-sidebar sidebarContainerClass="top-(--header-height) h-[calc(100svh-var(--header-height))]">
+					<hlm-sidebar-header>
+						<ul hlmSidebarMenu>
+							<li hlmSidebarMenuItem>
+								<a hlmSidebarMenuButton size="lg" href="#">
+									<div
+										class="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg"
+									>
+										<ng-icon name="lucideCommand" class="text-base" />
+									</div>
+									<div class="grid flex-1 text-left text-sm leading-tight">
+										<span class="truncate font-medium">Acme Inc</span>
+										<span class="truncate text-xs">Enterprise</span>
+									</div>
+								</a>
+							</li>
+						</ul>
+					</hlm-sidebar-header>
 
-      <!-- Main Navigation -->
-      <sidebar-content>
-        <nav-main [items]="navItems()" />
-      </sidebar-content>
-
-      <!-- Footer with User Profile -->
-      <sidebar-footer>
-        @if (currentUser(); as user) {
-          <nav-user [user]="user" />
-        }
-      </sidebar-footer>
-    </app-sidebar-container>
+					<hlm-sidebar-content>
+						
+					</hlm-sidebar-content>
+					<hlm-sidebar-footer>
+					</hlm-sidebar-footer>
+				</hlm-sidebar>
+				<ng-content />
+			</div>
+		</div>
   `,
+ 
 })
 export class AppSidebarComponent {
+  protected readonly _items = [
+    {
+      title: 'Home',
+      url: '#',
+      icon: 'lucideHouse',
+    },
+    {
+      title: 'Inbox',
+      url: '#',
+      icon: 'lucideInbox',
+    },
+    {
+      title: 'Calendar',
+      url: '#',
+      icon: 'lucideCalendar',
+    },
+    {
+      title: 'Search',
+      url: '#',
+      icon: 'lucideSearch',
+    },
+    {
+      title: 'Settings',
+      url: '#',
+      icon: 'lucideSettings',
+    },
+  ];
+
   private authService = inject(AuthService);
 
-  navItems = computed<NavItem[]>(() => [
+  navItems = computed<any[]>(() => [
     {
       title: 'Dashboard',
       url: '/dashboard',
@@ -95,7 +100,7 @@ export class AppSidebarComponent {
     },
   ]);
 
-  currentUser = computed<User | null>(() => {
+  currentUser = computed<any>(() => {
     // TODO: Get user data from API
     const token = 'mock-token'; // this.authService.accessToken();
     if (!token) return null;
