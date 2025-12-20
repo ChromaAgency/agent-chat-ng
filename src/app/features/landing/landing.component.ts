@@ -172,6 +172,7 @@ export class LandingComponent {
 
   handleLogin(): void {
     // Redirect to OAuth login
-    window.location.href = `${environment.apiUrl}/oauth/login`;
+    const codeChallenge = 'challenge'; // Implement PKCE code challenge generation as needed
+    window.location.href = `${environment.apiUrl}/o/authorize?client_id=${environment.clientId}&redirect_uri=${environment.redirectUri}&response_type=code&code_challenge=${codeChallenge}&code_challenge_method=plain`;
   }
 }

@@ -6,6 +6,10 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Prerender,
   },
   {
+    path: 'oauth/callback',
+    renderMode: RenderMode.Client,
+  },
+  {
     path: 'app/agents/:id/edit',
     renderMode: RenderMode.Client,
   },

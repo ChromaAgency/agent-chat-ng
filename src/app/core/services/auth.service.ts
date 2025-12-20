@@ -1,5 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../environments/environment';
+import { Observable } from 'rxjs';
 
 /**
  * Servicio de autenticación usando Signals
@@ -17,6 +19,34 @@ export class AuthService {
     this.initializeFromCookies();
   }
 
+  exchangeCodeForToken(code: string): Observable<any> {
+    const clientID = environment.clientId;
+    const clientSecret = environment.secretId;
+    const redirectUri = environment.redirectUri;
+    return this.http
+      .post(`${environment.apiUrl}/o/token/`, new URLSearchParams({ 
+            code, 
+            grant_type: 'authorization_code',
+            client_id: encodeURIComponent(clientID),
+            client_secret: encodeURIComponent(clientSecret),
+            redirect_uri: redirectUri,
+            code_verifier: 'challenge'
+       }), {
+        headers:{
+                     'Content-Type': 'application/x-www-form-urlencoded'
+        }
+       })
+  }
+      
+  setAccessToken(token: string, expires: Date): void {
+    this.accessToken.set(token);
+    this.accessTokenExpires.set(expires);
+  }
+
+  clearAccessToken(): void {
+    this.accessToken.set(null);
+    this.accessTokenExpires.set(null);
+  }
   /**
    * Obtiene el token de acceso actual, refrescándolo si es necesario
    */

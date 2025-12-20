@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
@@ -32,38 +32,42 @@ import { AuthService } from '../../core/services/auth.service';
 })
 export class OAuthCallbackComponent implements OnInit {
   error = signal<string | null>(null);
-
-  constructor(
-    private router: Router,
-    private authService: AuthService
-  ) {}
+  router = inject(Router);
+  authService = inject(AuthService);
 
   ngOnInit(): void {
     // Process OAuth callback
     this.handleOAuthCallback();
   }
 
-  private async handleOAuthCallback(): Promise<void> {
-    try {
-      // The OAuth process will set cookies via the backend
-      // We just need to verify the token is present
-      
-      // Give the browser a moment to process cookies
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      const token = this.authService.getAccessToken();
-      
-      if (token) {
-        // Redirect to dashboard
-        this.router.navigate(['/app/dashboard']);
-      } else {
-        this.error.set('Authentication failed. Please try again.');
-      }
-    } catch (err) {
-      console.error('OAuth callback error:', err);
-      this.error.set('An unexpected error occurred during authentication.');
+    private handleOAuthCallback(): void {
+        const urlParams = new URLSearchParams(window.location.search);
+        const code = urlParams.get('code');
+        
+        if (!code) {
+            this.error.set('Missing authorization code.');
+            return;
+        }
+
+        // Exchange code for tokens via backend
+        this.authService.exchangeCodeForToken(code).subscribe({
+            next: (data) => {
+                if (data.access_token) {
+                    // Store the token
+                    this.authService.setAccessToken(data.access_token, new Date(data.expires_at));
+                    
+                    // Redirect to dashboard
+                    this.router.navigate(['/app/dashboard']);
+                } else {
+                    this.error.set('Authentication failed. Please try again.');
+                }
+            },
+            error: (err) => {
+                console.error('OAuth callback error:', err);
+                this.error.set('An unexpected error occurred during authentication.');
+            }
+        });
     }
-  }
 
   redirectToHome(): void {
     this.router.navigate(['/']);
