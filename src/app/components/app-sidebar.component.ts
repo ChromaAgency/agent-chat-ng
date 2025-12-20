@@ -4,12 +4,14 @@ import {  lucideCommand, lucideGauge, lucideMessageSquare, lucideFolderOpen, luc
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { AuthService } from '../core/services/auth.service';
 import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
+import { BreadcrumbsService } from '../core/services/breadcrumbs.service';
+import { RouterLink } from "@angular/router";
 
 
 @Component({
   selector: 'app-sidebar',
-	imports: [HlmSidebarImports, NgIcon, HlmAvatarImports],
-	providers: [provideIcons({ 
+  imports: [HlmSidebarImports, NgIcon, HlmAvatarImports, RouterLink],
+  providers: [provideIcons({ 
     lucideCommand, 
     lucideGauge, 
     lucideMessageSquare, 
@@ -22,75 +24,75 @@ import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
 
   template: `
    <div hlmSidebarWrapper class="flex-col">
-		<ng-content select="[header]" />
-		<div class="flex flex-1">
-			<hlm-sidebar [sidebarContainerClass]="sidebarContainerClass()">
-				<hlm-sidebar-header>
-					<ul hlmSidebarMenu>
-							<li hlmSidebarMenuItem>
-								<a hlmSidebarMenuButton size="lg" href="#">
-									<div
-										class="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg"
-									>
-										<ng-icon name="lucideCommand" class="text-base" />
-									</div>
-									<div class="grid flex-1 text-left text-sm leading-tight">
-										<span class="truncate font-medium">Quantum Agent Chat</span>
-										<span class="truncate text-xs">Enterprise</span>
-									</div>
-								</a>
-							</li>
-						</ul>
-					</hlm-sidebar-header>
+    <ng-content select="[header]" />
+    <div class="flex flex-1">
+      <hlm-sidebar [sidebarContainerClass]="sidebarContainerClass()">
+        <hlm-sidebar-header>
+          <ul hlmSidebarMenu>
+              <li hlmSidebarMenuItem>
+                <a hlmSidebarMenuButton size="lg" routerLink="#">
+                  <div
+                    class="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg"
+                  >
+                    <ng-icon name="lucideCommand" class="text-base" />
+                  </div>
+                  <div class="grid flex-1 text-left text-sm leading-tight">
+                    <span class="truncate font-medium">Quantum Agent Chat</span>
+                    <span class="truncate text-xs">Enterprise</span>
+                  </div>
+                </a>
+              </li>
+            </ul>
+          </hlm-sidebar-header>
 
-					<hlm-sidebar-content>
-						<ul hlmSidebarMenu class="gap-2">
-							@for (item of navItems(); track item.url) {
-								<li hlmSidebarMenuItem>
-									<a hlmSidebarMenuButton [href]="item.url">
-										<ng-icon [name]="item.icon" class="text-base" />
-										<span>{{ item.title }}</span>
-									</a>
-								</li>
-							}
-						</ul>
-					</hlm-sidebar-content>
-					<hlm-sidebar-footer>
-						<ul hlmSidebarMenu class="gap-2">
-							@for (item of footerItems; track item.url) {
-								<li hlmSidebarMenuItem>
-									<a hlmSidebarMenuButton [href]="item.url">
-										<ng-icon [name]="item.icon" class="text-base" />
-										<span>{{ item.title }}</span>
-									</a>
-								</li>
-							}
-							@if (currentUser(); as user) {
-								<li hlmSidebarMenuItem>
-									<button hlmSidebarMenuButton class="w-full">
-										<div class="flex items-center gap-2 flex-1">
-											<hlm-avatar>
+          <hlm-sidebar-content>
+            <ul hlmSidebarMenu class="gap-2">
+              @for (item of navItems(); track item.url) {
+                <li hlmSidebarMenuItem>
+                  <a hlmSidebarMenuButton [routerLink]="item.url" (click)="onNavItemClick(item.title, item.url, $event)">
+                    <ng-icon [name]="item.icon" class="text-base" />
+                    <span>{{ item.title }}</span>
+                  </a>
+                </li>
+              }
+            </ul>
+          </hlm-sidebar-content>
+          <hlm-sidebar-footer>
+            <ul hlmSidebarMenu class="gap-2">
+              @for (item of footerItems; track item.url) {
+                <li hlmSidebarMenuItem>
+                  <a hlmSidebarMenuButton [routerLink]="item.url">
+                    <ng-icon [name]="item.icon" class="text-base" />
+                    <span>{{ item.title }}</span>
+                  </a>
+                </li>
+              }
+              @if (currentUser(); as user) {
+                <li hlmSidebarMenuItem>
+                  <button hlmSidebarMenuButton class="w-full">
+                    <div class="flex items-center gap-2 flex-1">
+                      <hlm-avatar>
                         <img src='/assets/avatar.png' alt='spartan logo. Resembling a spartanic shield' hlmAvatarImage />
 
-												<span class="text-sm font-medium" hlmAvatarFallback>{{ user.email.charAt(0).toUpperCase() }}</span>
-											</hlm-avatar>
->
-											<span class="truncate text-sm">{{ user.email }}</span>
-										</div>
-										<span class="text-base">⋮</span>
-									</button>
-								</li>
-							}
-						</ul>
-					</hlm-sidebar-footer>
-				</hlm-sidebar>
-				<ng-content />
-			</div>
-		</div>
+                        <span class="text-sm font-medium" hlmAvatarFallback>{{ user.email.charAt(0).toUpperCase() }}</span>
+                      </hlm-avatar>
+                      <span class="truncate text-sm">{{ user.email }}</span>
+                    </div>
+                    <span class="text-base">⋮</span>
+                  </button>
+                </li>
+              }
+            </ul>
+          </hlm-sidebar-footer>
+        </hlm-sidebar>
+        <ng-content />
+      </div>
+    </div>
   `,
  
 })
 export class AppSidebarComponent {
+  private breadcrumbService = inject(BreadcrumbsService);
   protected isScrolled = signal(false);
   protected sidebarContainerClass = computed(() => {
     const baseClass = 'transition-all duration-300';
@@ -140,22 +142,22 @@ export class AppSidebarComponent {
   navItems = computed<any[]>(() => [
     {
       title: 'Dashboard',
-      url: '/dashboard',
+      url: '/app/dashboard',
       icon: 'lucideGauge',
     },
     {
       title: 'Chats',
-      url: '/chats',
+      url: '/app/chats',
       icon: 'lucideMessageSquare',
     },
     {
       title: 'Channels',
-      url: '/channels',
+      url: '/app/channels',
       icon: 'lucideFolderOpen',
     },
     {
       title: 'Agentes',
-      url: '/agents',
+      url: '/app/agents',
       icon: 'lucideSettings2',
     },
   ]);
@@ -191,4 +193,8 @@ export class AppSidebarComponent {
       avatar: undefined,
     };
   });
+
+  onNavItemClick(label: string, url: string, event: Event) {
+    this.breadcrumbService.addBreadcrumb({ label, url });
+  }
 }

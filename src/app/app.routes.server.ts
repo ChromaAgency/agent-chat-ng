@@ -6,15 +6,15 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Prerender,
   },
   {
-    path: 'agents/:id/edit',
+    path: 'app/agents/:id/edit',
     renderMode: RenderMode.Client,
   },
   {
-    path: 'channels/:id/edit',
+    path: 'app/channels/:id/edit',
     renderMode: RenderMode.Client,
   },
   {
-    path: 'chats/:id',
+    path: 'app/chats/:id',
     renderMode: RenderMode.Client,
   },
 ];

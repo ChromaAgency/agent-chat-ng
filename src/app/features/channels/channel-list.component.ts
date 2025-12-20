@@ -5,6 +5,7 @@ import { resource } from '@angular/core';
 import { ChannelService } from '../../core/services/channel.service';
 import type { Channel } from '../../models/channel.types';
 import { injectQuery } from '@tanstack/angular-query-experimental';
+import { HlmButton } from '@spartan-ng/helm/button';
 
 /**
  * ChannelListComponent - Lista de canales
@@ -15,7 +16,7 @@ import { injectQuery } from '@tanstack/angular-query-experimental';
 @Component({
   selector: 'app-channel-list',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, HlmButton],
   template: `
     <!-- Estado de carga -->
     @if (isLoading()) {
@@ -106,7 +107,7 @@ import { injectQuery } from '@tanstack/angular-query-experimental';
                   Editar
                 </a>
                 <button 
-                  class="inline-flex h-8 flex-1 items-center justify-center rounded-md bg-destructive px-3 text-sm text-destructive-foreground hover:bg-destructive/90"
+                  hlmBtn variant="destructive"
                   (click)="confirmDelete(channel)"
                 >
                   Eliminar
@@ -136,7 +137,7 @@ import { injectQuery } from '@tanstack/angular-query-experimental';
               Cancelar
             </button>
             <button 
-              class="inline-flex h-9 flex-1 items-center justify-center rounded-md bg-destructive px-4 text-sm text-destructive-foreground hover:bg-destructive/90" 
+              hlmBtn variant="destructive"
               (click)="deleteChannel()"
             >
               Eliminar

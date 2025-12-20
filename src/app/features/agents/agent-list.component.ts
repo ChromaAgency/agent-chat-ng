@@ -5,6 +5,7 @@ import { AgentService } from '../../core/services/agent.service';
 import { Agent } from '../../models/agent.types';
 import { injectMutation, injectQuery } from '@tanstack/angular-query-experimental';
 import { lastValueFrom } from 'rxjs';
+import { HlmButton } from '@spartan-ng/helm/button';
 
 /**
  * Componente para listar todos los agentes
@@ -12,7 +13,7 @@ import { lastValueFrom } from 'rxjs';
  */
 @Component({
   selector: 'app-agent-list',
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, HlmButton],
   templateUrl: './agent-list.component.html',
   styleUrls: ['./agent-list.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush

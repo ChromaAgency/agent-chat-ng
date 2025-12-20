@@ -261,8 +261,6 @@ export class ChannelFormComponent {
         await this.channelService.create(newData);
       }
 
-      // Navegar de vuelta a la lista
-      window.location.href = '/channels';
     } catch (error: any) {
       console.error('Error al guardar canal:', error);
       this.formError.set(error?.message || 'Error al guardar el canal');

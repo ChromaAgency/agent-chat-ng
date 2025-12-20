@@ -76,11 +76,11 @@
               Editar
             </a>
             <button 
-              class="inline-flex h-8 flex-1 items-center justify-center rounded-md bg-destructive px-3 text-sm text-primary-foreground hover:bg-destructive/90"
+              hlmBtn variant="destructive" 
               (click)="confirmDelete(agent)"
             >
               Eliminar
-            </button>
+            </button >
           </div>
         </div>
       }
@@ -106,7 +106,7 @@
           Cancelar
         </button>
         <button 
-          class="inline-flex h-9 flex-1 items-center justify-center rounded-md bg-destructive px-4 text-sm text-destructive-foreground hover:bg-destructive/90" 
+        hlmBtn variant="destructive"
           (click)="deleteAgent()"
         >
           Eliminar

@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideSearch } from '@ng-icons/lucide';
 import { HlmBreadCrumbImports } from '@spartan-ng/helm/breadcrumb';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
+import { BreadcrumbsService } from '../core/services/breadcrumbs.service';
 
 @Component({
 	selector: 'site-header',
@@ -18,13 +19,18 @@ import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 				<hlm-separator orientation="vertical" class="mr-2" />
 				<nav hlmBreadcrumb class="hidden sm:block">
 					<ol hlmBreadcrumbList>
-						<li hlmBreadcrumbItem>
-							<a hlmBreadcrumbLink link="/">Building Your Application</a>
-						</li>
-						<li hlmBreadcrumbSeparator></li>
-						<li hlmBreadcrumbItem>
-							<a hlmBreadcrumbPage>Data Fetching</a>
-						</li>
+						@for (breadcrumb of breadcrumbsService.breadcrumbs(); track breadcrumb.url; let last = $last) {
+							<li hlmBreadcrumbItem>
+								@if (breadcrumb.url && !last) {
+									<a hlmBreadcrumbLink [link]="breadcrumb.url">{{ breadcrumb.label }}</a>
+								} @else {
+									<a hlmBreadcrumbPage>{{ breadcrumb.label }}</a>
+								}
+							</li>
+							@if (!last) {
+								<li hlmBreadcrumbSeparator></li>
+							}
+						}
 					</ol>
 				</nav>
 
@@ -38,4 +44,7 @@ import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 		</header>
 	`,
 })
-export class SiteHeader {}
+export class SiteHeader {
+	breadcrumbsService = inject(BreadcrumbsService);
+	breadcrumbs = computed(() => this.breadcrumbsService.breadcrumbs());
+}

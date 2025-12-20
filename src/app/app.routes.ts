@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { isLoggedInGuard } from './login-guard';
 
 /**
  * Configuración de rutas de la aplicación
@@ -6,97 +7,116 @@ import { Routes } from '@angular/router';
  */
 export const routes: Routes = [
   {
-    path: '',
-    loadComponent: () =>
-      import('./main-layout.component').then((m) => m.MainLayoutComponent),
+    path: '', 
     children: [
+      // Landing page
       {
         path: '',
-        redirectTo: 'dashboard',
         pathMatch: 'full',
-      },
-      // Dashboard
-      {
-        path: 'dashboard',
         loadComponent: () =>
-          import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
+          import('./features/landing/landing.component').then((m) => m.LandingComponent),
       },
-      // Agents
+      // OAuth callback
       {
-        path: 'agents',
-        
+        path: 'oauth/callback',
+        loadComponent: () =>
+          import('./features/landing/oauth-callback.component').then((m) => m.OAuthCallbackComponent),
+      },
+      {
+        path: 'app',
+        canActivateChild: [isLoggedInGuard],
+        loadComponent: () =>
+          import('./main-layout.component').then((m) => m.MainLayoutComponent),
         children: [
           {
             path: '',
-            loadComponent: () =>
-              import('./features/agents/agent-list.component').then(
-                (m) => m.AgentListComponent
-              ),
+            redirectTo: 'dashboard',
+            pathMatch: 'full',
           },
+          // Dashboard
           {
-            path: 'new',
+            path: 'dashboard',
             loadComponent: () =>
-              import('./features/agents/agent-page.component').then(
-                (m) => m.AgentPageComponent
-              ),
+              import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
           },
+          // Agents
           {
-            path: ':id/edit',
-            loadComponent: () =>
-              import('./features/agents/agent-page.component').then(
-                (m) => m.AgentPageComponent
-              ),
+            path: 'agents',
+
+            children: [
+              {
+                path: '',
+                loadComponent: () =>
+                  import('./features/agents/agent-list.component').then(
+                    (m) => m.AgentListComponent
+                  ),
+              },
+              {
+                path: 'new',
+                loadComponent: () =>
+                  import('./features/agents/agent-page.component').then(
+                    (m) => m.AgentPageComponent
+                  ),
+              },
+              {
+                path: ':id/edit',
+                loadComponent: () =>
+                  import('./features/agents/agent-page.component').then(
+                    (m) => m.AgentPageComponent
+                  ),
+              },
+            ],
+          },
+          // Channels
+          {
+            path: 'channels',
+            children: [
+              {
+                path: '',
+                loadComponent: () =>
+                  import('./features/channels/channel-list.component').then(
+                    (m) => m.ChannelListComponent
+                  ),
+              },
+              {
+                path: 'new',
+                loadComponent: () =>
+                  import('./features/channels/channel-page.component').then(
+                    (m) => m.ChannelPageComponent
+                  ),
+              },
+              {
+                path: ':id/edit',
+                loadComponent: () =>
+                  import('./features/channels/channel-page.component').then(
+                    (m) => m.ChannelPageComponent
+                  ),
+              },
+            ],
+          },
+          // Chats
+          {
+            path: 'chats',
+            children: [
+              {
+                path: '',
+                loadComponent: () =>
+                  import('./features/chats/chat-list.component').then(
+                    (m) => m.ChatListComponent
+                  ),
+              },
+              {
+                path: ':id',
+                loadComponent: () =>
+                  import('./features/chats/chat-page.component').then(
+                    (m) => m.ChatPageComponent
+                  ),
+              },
+            ],
           },
         ],
       },
-      // Channels
-      {
-        path: 'channels',
-        children: [
-          {
-            path: '',
-            loadComponent: () =>
-              import('./features/channels/channel-list.component').then(
-                (m) => m.ChannelListComponent
-              ),
-          },
-          {
-            path: 'new',
-            loadComponent: () =>
-              import('./features/channels/channel-page.component').then(
-                (m) => m.ChannelPageComponent
-              ),
-          },
-          {
-            path: ':id/edit',
-            loadComponent: () =>
-              import('./features/channels/channel-page.component').then(
-                (m) => m.ChannelPageComponent
-              ),
-          },
-        ],
-      },
-      // Chats
-      {
-        path: 'chats',
-        children: [
-          {
-            path: '',
-            loadComponent: () =>
-              import('./features/chats/chat-list.component').then(
-                (m) => m.ChatListComponent
-              ),
-          },
-          {
-            path: ':id',
-            loadComponent: () =>
-              import('./features/chats/chat-page.component').then(
-                (m) => m.ChatPageComponent
-              ),
-          },
-        ],
-      },
-    ],
-  },
+    ]
+  }
 ];
 
