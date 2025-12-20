@@ -24,6 +24,7 @@ export const routes: Routes = [
       // Agents
       {
         path: 'agents',
+        
         children: [
           {
             path: '',

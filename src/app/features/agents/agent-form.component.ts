@@ -1,11 +1,11 @@
-import { Component, OnInit, inject, input, output, effect, signal } from '@angular/core';
+import { Component, OnInit, inject, input, output, effect, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AgentService } from '../../core/services/agent.service';
-import { newAgentSchema, zodFieldValidator } from '../../validators/agent.validators';
+import { newAgentSchema } from '../../validators/agent.validators';
 import { Agent, NewAgent } from '../../models/agent.types';
-import { z } from 'zod';
-import { httpResource } from '@angular/common/http';
+import { form, Field, validateStandardSchema } from '@angular/forms/signals'
+import { injectMutation, injectQuery, QueryClient } from '@tanstack/angular-query-experimental';
+import { lastValueFrom } from 'rxjs';
 
 /**
  * Componente de formulario de agentes
@@ -14,32 +14,72 @@ import { httpResource } from '@angular/common/http';
 @Component({
   selector: 'app-agent-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, Field],
   templateUrl: './agent-form.component.html',
   styleUrls: ['./agent-form.component.css'],
 })
-export class AgentFormComponent implements OnInit {
+export class AgentFormComponent  {
   // Inyecciones
-  private readonly fb = inject(FormBuilder);
   private readonly agentService = inject(AgentService);
+  private readonly queryClient = inject(QueryClient)
+  query = injectQuery(() => ({
+    queryKey: ['agents', this.agentId()],
+    queryFn: () =>{ 
+      this.agentService.loadAgent(this.agentId()!);
+      return lastValueFrom(this.agentService.getAgent());
+    },
+  }))
 
+  mutation = injectMutation(() => ({
+    mutationFn: async (agent: NewAgent) => {
+      const id = this.agentId();
+      if (!id) {
+        return lastValueFrom(await this.agentService.createAgent(agent))
+      }
+      return lastValueFrom(await this.agentService.updateAgent({
+        ...agent,
+        id,
+      }));
+    },
+    onSuccess: () => {
+      this.queryClient.invalidateQueries({ queryKey: ['agents', this.agentId()] })
+      this.queryClient.invalidateQueries({ queryKey: ['agents'] })
+      this.agentSaved.emit();
+      this.resetForm();
+    },
+  }))
   // Inputs
   readonly agentId = input<string | null>(null);
-  readonly mode = input<'create' | 'edit'>('create');
+  readonly mode = computed(() => {
+    return this.agentId() ? 'edit' : 'create';
+  });
 
   // Outputs
-  readonly agentSaved = output<Agent>();
+  readonly agentSaved = output();
   readonly cancelled = output<void>();
 
-  // Signals
-  readonly isSubmitting = signal(false);
-  readonly submitError = signal<string | null>(null);
+  // Estados de carga y error
+  readonly isLoading = computed(() => this.mutation.isPending());
+  readonly error = computed(() => this.mutation.error());
 
-  agentResource = httpResource<Agent>(() => ({
-            url: `${this.agentService}/${this.agentId()}/`,
-        }));
-  // Reactive Form
-  agentForm!: FormGroup;
+  readonly agent = computed<Agent | null>(() => this.query.data() || null);
+  
+  // Signal-based Form (single object containing all form state)
+  readonly agentModel = signal<Required<NewAgent>>({
+    name: '',
+    type: '',
+    description: '',
+    skills: '',
+    examples: '',
+    output: '',
+    prompt: '',
+    integrations: [] as number[] ,
+  });
+  readonly form = form(this.agentModel, (schemaPath)=> {
+    validateStandardSchema(schemaPath, newAgentSchema);
+  });
+
+
   /**
    * Resource para obtener un agente específico por ID
    * Se actualiza automáticamente cuando cambia agentIdRequest
@@ -56,45 +96,19 @@ export class AgentFormComponent implements OnInit {
 
     // Efecto para poblar el formulario cuando se carga un agente
     effect(() => {
-        
-        const agent = this.agentResource.value();
-      if (agent && this.mode() === 'edit' && agent.id) {
-        this.populateForm(agent);
+      if (this.agent() && this.mode() === 'edit' && this.agent()!.id) {
+        this.populateForm(this.agent()!);
       }
     });
   }
 
-  ngOnInit(): void {
-    this.initializeForm();
-  }
 
-  /**
-   * Inicializa el formulario reactivo con validación Zod
-   */
-  private initializeForm(): void {
-    this.agentForm = this.fb.group({
-      name: [
-        '',
-        [Validators.required, zodFieldValidator(z.string().min(1).max(100))],
-      ],
-      type: [''],
-      description: [''],
-      skills: [''],
-      examples: [''],
-      output: [''],
-      prompt: [
-        '',
-        [Validators.required, zodFieldValidator(z.string().min(1).max(5000))],
-      ],
-      integrations: [[]],
-    });
-  }
 
   /**
    * Puebla el formulario con datos de un agente existente
    */
   private populateForm(agent: Agent): void {
-    this.agentForm.patchValue({
+    this.agentModel.set({
       name: agent.name,
       type: agent.type || '',
       description: agent.description || '',
@@ -107,91 +121,66 @@ export class AgentFormComponent implements OnInit {
   }
 
   /**
+   * Actualiza un campo específico del formulario
+   */
+  updateField<K extends keyof ReturnType<typeof this.agentModel>>(field: K, value: ReturnType<typeof this.agentModel>[K]): void {
+    this.agentModel.update(current => ({ ...current, [field]: value }));
+  }
+
+  /**
    * Maneja el envío del formulario
    */
-  async onSubmit(): Promise<void> {
-    if (this.agentForm.invalid) {
-      this.agentForm.markAllAsTouched();
+  async onSubmit(event: Event): Promise<void> {
+    event.preventDefault();
+    if (!this.form().valid()) {
       return;
     }
 
-    this.isSubmitting.set(true);
-    this.submitError.set(null);
-
     try {
-      // Validar con Zod
-      const formData = newAgentSchema.parse(this.agentForm.value);
+      this.mutation.mutate(this.agentModel());
 
-
-      if (this.mode() === 'create') {
-         await this.agentService.createAgent(formData);
-      } else {
-        const id = this.agentId();
-        if (!id) {
-          throw new Error('No se proporcionó un ID de agente');
-        }
-         await this.agentService.updateAgent({
-          ...formData,
-          id,
-        });
-      }
-
-      this.agentForm.reset();
     } catch (error) {
       console.error('Error al guardar agente:', error);
-      this.submitError.set(
-        error instanceof Error ? error.message : 'Error al guardar el agente'
-      );
-    } finally {
-      this.isSubmitting.set(false);
     }
+  }
+
+  getErrorsForField(fieldName: string): string[] {
+    const field = this.form[fieldName as keyof NewAgent]();
+    return field.errors().map(err => err.message || '') || [];  
   }
 
   /**
    * Maneja la cancelación del formulario
    */
   onCancel(): void {
-    this.agentForm.reset();
+    this.resetForm();
     this.cancelled.emit();
   }
 
   /**
-   * Obtiene el mensaje de error para un campo
+   * Resetea el formulario
    */
-  getFieldError(fieldName: string): string | null {
-    const control = this.agentForm.get(fieldName);
-
-    if (!control || !control.touched || !control.errors) {
-      return null;
-    }
-
-    if (control.errors['required']) {
-      return 'Este campo es requerido';
-    }
-
-    if (control.errors['zodError']) {
-      return control.errors['zodError'].message;
-    }
-
-    return 'Error de validación';
-  }
-
-  /**
-   * Verifica si un campo tiene errores
-   */
-  hasFieldError(fieldName: string): boolean {
-    const control = this.agentForm.get(fieldName);
-    return !!(control && control.invalid && control.touched);
+  private resetForm(): void {
+    this.agentModel.set({
+      name: '',
+      type: '',
+      description: '',
+      skills: '',
+      examples: '',
+      output: '',
+      prompt: '',
+      integrations: [],
+    });
   }
 
   /**
    * Métodos helper para acceder a los estados del resource
    */
   get isLoadingAgent(): boolean {
-    return this.agentService.agentResource.isLoading();
+    return this.query.isLoading();
   }
 
   get loadError(): Error | null {
-    return this.agentService.agentResource.error() || null;
+    return this.query.error() || null;
   }
 }

@@ -3,6 +3,7 @@ import { HttpClient, httpResource } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { Agent, ApiAgent, ApiResult, NewAgent } from '../../models/agent.types';
 import { mapAgent, mapApiAgent } from '../../models/agent.mapper';
+import { map, Observable } from 'rxjs';
 
 /**
  * Servicio de Agentes usando la nueva API httpResource de Angular
@@ -10,6 +11,7 @@ import { mapAgent, mapApiAgent } from '../../models/agent.mapper';
  */
 @Injectable({
   providedIn: 'root',
+  
 })
 export class AgentService {
     http = inject(HttpClient);
@@ -25,17 +27,25 @@ export class AgentService {
    */
   readonly agentResults = signal<Agent[]>([]);
 
-
-  readonly agentsResource = httpResource<ApiAgent[]>(()=>({
+  readonly agentsResource = httpResource<ApiResult<ApiAgent>>(()=>({
     url: this.baseUrl ,
   }));
   readonly agents = computed<Agent[]>(() => {
-    return this.agentsResource.value()?.map(mapAgent) || [];
+    const apiAgentsRes = this.agentsResource.value()
+    const apiAgents = apiAgentsRes?.results ;
+    if (!apiAgents) return [];
+    return apiAgents.map(mapAgent) || [];
   });
 
-  readonly agentResource = httpResource<Agent[]>(()=>({
+  readonly agent = computed<Agent | null>(() => {
+    const apiAgent = this.agentResource.value()
+    if (!apiAgent) return null;
+    return mapAgent(apiAgent);
+  });
+  readonly agentResource = httpResource<ApiAgent>(()=>({
     url: `${this.baseUrl}/${this.agentId()}`,
   }));
+
 
 
   loadAgent(agentId: string): void {
@@ -43,15 +53,21 @@ export class AgentService {
     this.agentResource.reload();
   }
 
-resetAgent(): void {
+  resetAgent(): void {
     this.agentId.set(null);
     this.agentResource.reload();
+  } 
+
+  getAgent(): Observable<Agent> {
+    return this.http.get<ApiAgent>(`${this.baseUrl}/${this.agentId()}`).pipe(
+      map((apiAgent) => mapAgent(apiAgent))
+    ) ;
   }
 
   /**
    * Crea un nuevo agente
    */
-  async createAgent(agent: NewAgent): Promise<void> {
+  async createAgent(agent: NewAgent) {
     const apiAgent = mapApiAgent(agent);
 
     const response = await this.http.post<ApiAgent>(`${this.baseUrl}/`, apiAgent);
@@ -62,26 +78,34 @@ resetAgent(): void {
         },
         error: (err) => {
             throw new Error('Error al crear agente, contacte un administrador');
+        },
+        complete: () => {
+            this.agentsResource.reload();
         }
      })
+     return response;
   }
 
   /**
    * Actualiza un agente existente
    */
-  async updateAgent(agent: Agent): Promise<void> {
+  async updateAgent(agent: Agent): Promise<Observable<ApiAgent>> {
     const apiAgent = mapApiAgent(agent);
-
     const response = await this.http.put<ApiAgent>(`${this.baseUrl}/${this.agentId()}/`, apiAgent);
-    response.subscribe({
+     response.subscribe({
         next: (data) => {
             const updatedAgent = mapAgent(data as ApiAgent);
             this.loadAgent(updatedAgent.id);
         },
         error: (err) => {
             throw new Error('Error al actualizar agente, contacte un administrador');
+        },
+        complete: () => {
+            this.agentResource.reload();
+            this.agentsResource.reload();
         }
      })
+     return response;
 
     
   }

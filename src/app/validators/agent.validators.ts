@@ -21,8 +21,8 @@ export const newAgentSchema = z.object({
   prompt: z
     .string()
     .min(1, 'El prompt es requerido')
-    .max(5000, 'El prompt no puede exceder 5000 caracteres'),
-  integrations: z.array(z.string()).optional().default([]),
+    ,
+  integrations: z.array(z.number()).optional().default([]),
 });
 
 /**

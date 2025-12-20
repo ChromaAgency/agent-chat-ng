@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed, Signal } from '@angular/core';
+import { Component, inject, signal, computed, Signal, effect, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AgentService } from '../../core/services/agent.service';
@@ -13,6 +13,7 @@ import { Agent } from '../../models/agent.types';
   imports: [CommonModule, RouterLink],
   templateUrl: './agent-list.component.html',
   styleUrls: ['./agent-list.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AgentListComponent {
   private readonly agentService = inject(AgentService);
@@ -20,10 +21,8 @@ export class AgentListComponent {
   // Acceso directo al resource
   readonly agentsResource = this.agentService.agentsResource;
   readonly agents = this.agentService.agents;
-
   // Signal para manejar confirmación de eliminación
   readonly agentToDelete = signal<Agent | null>(null);
-
 
   // Estados de carga y error
   readonly isLoading = computed(() => this.agentsResource.isLoading());

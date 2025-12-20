@@ -11,7 +11,7 @@ export interface NewAgent {
   examples?: string;
   output?: string;
   prompt: string;
-  integrations?: string[];
+  integrations?: number[];
 }
 
 export interface Agent extends NewAgent {
@@ -35,7 +35,7 @@ export interface UpdateAgent {
 export interface NewApiAgent {
   name: string;
   prompt: string;
-  tools: string[];
+  tools: number[];
 }
 
 export interface ApiAgent extends NewApiAgent {

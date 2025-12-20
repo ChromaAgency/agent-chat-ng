@@ -18,7 +18,7 @@
   }
 
   <!-- Formulario -->
-  <form [formGroup]="agentForm" (ngSubmit)="onSubmit()" class="agent-form">
+  <form  (submit)="onSubmit($event)" class="agent-form">
     
     <!-- Campo: Nombre -->
     <div class="form-field">
@@ -28,13 +28,13 @@
       <input
         id="name"
         type="text"
-        formControlName="name"
+        [field]="form.name"
         class="form-input"
-        [class.error]="hasFieldError('name')"
+        [class.error]="form.name().errors().length > 0"
         placeholder="Nombre del agente"
       />
-      @if (hasFieldError('name')) {
-        <span class="error-message">{{ getFieldError('name') }}</span>
+      @if (form.name().errors().length > 0) {
+        <span class="error-message">{{ getErrorsForField('name').join('\n')}}</span>
       }
     </div>
 
@@ -44,7 +44,7 @@
       <input
         id="type"
         type="text"
-        formControlName="type"
+        [field]="form.type"
         class="form-input"
         placeholder="Tipo de agente (opcional)"
       />
@@ -55,8 +55,8 @@
       <label for="description" class="form-label">Descripción</label>
       <textarea
         id="description"
-        formControlName="description"
         class="form-textarea"
+        [field]="form.description"
         rows="3"
         placeholder="Descripción del agente"
       ></textarea>
@@ -67,7 +67,7 @@
       <label for="skills" class="form-label">Habilidades</label>
       <textarea
         id="skills"
-        formControlName="skills"
+        [field]="form.skills"
         class="form-textarea"
         rows="3"
         placeholder="Habilidades del agente"
@@ -79,7 +79,7 @@
       <label for="examples" class="form-label">Ejemplos</label>
       <textarea
         id="examples"
-        formControlName="examples"
+        [field]="form.examples"
         class="form-textarea"
         rows="4"
         placeholder="Ejemplos de uso"
@@ -91,7 +91,7 @@
       <label for="output" class="form-label">Formato de Salida</label>
       <textarea
         id="output"
-        formControlName="output"
+        [field]="form.output"
         class="form-textarea"
         rows="3"
         placeholder="Formato de salida esperado"
@@ -105,21 +105,21 @@
       </label>
       <textarea
         id="prompt"
-        formControlName="prompt"
+        [field]="form.prompt"
         class="form-textarea"
         rows="10"
-        [class.error]="hasFieldError('prompt')"
+        [class.error]="form.prompt().errors().length > 0"
         placeholder="Prompt principal del agente"
       ></textarea>
-      @if (hasFieldError('prompt')) {
-        <span class="error-message">{{ getFieldError('prompt') }}</span>
+      @if (form.prompt().errors().length > 0) {
+        <span class="error-message">{{ getErrorsForField('prompt').join('\n') }}</span>
       }
     </div>
 
     <!-- Error de envío -->
-    @if (submitError()) {
+    @if (error()) {
       <div class="alert alert-error">
-        <p>{{ submitError() }}</p>
+        <p>{{ error() }}</p>
       </div>
     }
 
@@ -129,16 +129,16 @@
         type="button"
         class="btn btn-secondary"
         (click)="onCancel()"
-        [disabled]="isSubmitting()"
+        [disabled]="isLoading()"
       >
         Cancelar
       </button>
       <button
         type="submit"
         class="btn btn-primary"
-        [disabled]="isSubmitting() || agentForm.invalid"
+        [disabled]="isLoading() || form().invalid()"
       >
-        @if (isSubmitting()) {
+        @if (isLoading()) {
           <span>Guardando...</span>
         } @else {
           <span>{{ mode() === 'create' ? 'Crear Agente' : 'Actualizar Agente' }}</span>

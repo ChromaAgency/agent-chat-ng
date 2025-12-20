@@ -15,8 +15,7 @@ import { Agent } from '../../models/agent.types';
     <div class="page-container">
       <app-agent-form
         [agentId]="id()"
-        [mode]="formMode()"
-        (agentSaved)="onAgentSaved($event)"
+        (agentSaved)="onAgentSaved()"
         (cancelled)="onCancel()"
       />
     </div>
@@ -42,7 +41,7 @@ export class AgentPageComponent {
 
   constructor(private router: Router) {}
 
-  onAgentSaved(agent: Agent): void {
+  onAgentSaved(): void {
     // Navegar de vuelta a la lista
     this.router.navigate(['/agents']);
   }
