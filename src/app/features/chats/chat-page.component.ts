@@ -1,9 +1,9 @@
 import { Component, input, signal, computed, effect, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { resource } from '@angular/core';
 import { MessageService } from '../../core/services/message.service';
-import { Message } from '../../models/message.types';
+import { lastValueFrom } from 'rxjs';
+import { injectQuery } from '@tanstack/angular-query-experimental';
 
 /**
  * ChatPageComponent - Interfaz de chat con mensajes y sidebar
@@ -160,25 +160,22 @@ export class ChatPageComponent {
   /** Referencia al área de scroll */
   @ViewChild('scrollArea') scrollArea!: ElementRef<HTMLDivElement>;
   @ViewChild('messagesEnd') messagesEnd!: ElementRef<HTMLDivElement>;
-
-  /** Resource para cargar mensajes */
-  private messagesResource = resource<Message[], Error>({
-    loader: async () => {
-      const chatId = this.chatId();
-      if (!chatId) return [];
-      return await this.messageService.getByThreadId(parseInt(chatId)) ;
+  private readonly messageQuery = injectQuery(() => ({
+    queryKey: ['messages', this.chatId],
+    queryFn: async () => {
+      return await lastValueFrom(this.messageService.getByThreadId(parseInt(this.chatId())));
     },
-  });
+  }))
 
   /** Estado de carga */
-  isLoading = this.messagesResource.isLoading;
+  isLoading =  computed(() => this.messageQuery.isLoading());
 
   /** Error */
-  error = this.messagesResource.error;
+  error = computed(() => this.messageQuery.error());
 
   /** Mensajes */
   messages = computed(() => {
-    const msgs = this.messagesResource.value() ?? [];
+    const msgs = this.messageQuery.data() ?? [];
     return msgs.map(msg => ({
       ...msg,
       time: msg.time || new Date().toISOString(),
@@ -237,7 +234,7 @@ export class ChatPageComponent {
       this.newMessageText.set('');
 
       // Recargar mensajes
-      this.messagesResource.reload();
+      this.messageQuery.refetch();
     } catch (error) {
       console.error('Error al enviar mensaje:', error);
       // TODO: Mostrar notificación de error

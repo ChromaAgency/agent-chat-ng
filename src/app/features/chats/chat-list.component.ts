@@ -1,9 +1,11 @@
-import { Component, signal, computed } from '@angular/core';
+import { Component, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { resource } from '@angular/core';
 import { ThreadService } from '../../core/services/thread.service';
 import type { Thread } from '../../models/thread.types';
+import { injectQuery } from '@tanstack/angular-query-experimental';
+import { lastValueFrom } from 'rxjs';
 
 /**
  * ChatListComponent - Lista de conversaciones/threads
@@ -133,22 +135,23 @@ import type { Thread } from '../../models/thread.types';
   `,
 })
 export class ChatListComponent {
-  private threadService = new ThreadService();
-  
-  /** Resource para obtener todos los threads */
-  private threadsResource = resource({
-    loader: async () => this.threadService.getAll(),
-  });
+  private threadService = inject(ThreadService);
+  private readonly threadQuery = injectQuery(() => ({
+    queryKey: ['threads'],
+    queryFn: async () => {
+      return await lastValueFrom(this.threadService.getThreads());
+    },
+  }))
 
   /** Estado de carga */
-  isLoading = this.threadsResource.isLoading;
+  isLoading = computed(() => this.threadQuery.isLoading());
   
   /** Error si ocurrió */
-  error = this.threadsResource.error;
+  error = computed(() => this.threadQuery.error());
   
   /** Lista de threads */
   threads = computed(() => {
-    const data = this.threadsResource.value() ?? [];
+    const data = this.threadQuery.data() ?? [];
     // Ordenar por fecha de actualización (más reciente primero)
     return [...data].sort((a, b) => {
       const dateA = a.updatedAt ? new Date(a.updatedAt).getTime() : 0;
@@ -159,7 +162,7 @@ export class ChatListComponent {
 
   /** Refresca la lista de threads */
   refresh(): void {
-    this.threadsResource.reload();
+    this.threadQuery.refetch();
   }
 
   /** Obtiene iniciales para avatar */

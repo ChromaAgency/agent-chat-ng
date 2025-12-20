@@ -1,6 +1,8 @@
-import { Injectable, resource, signal } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import type { Message, NewMessage } from '../../models/message.types';
+import { map, Observable } from 'rxjs';
 
 /**
  * MessageService - CRUD operations for messages
@@ -10,55 +12,29 @@ import type { Message, NewMessage } from '../../models/message.types';
   providedIn: 'root',
 })
 export class MessageService {
-  private baseUrl = `${environment.apiUrl}/messages/`;
-
+  http = inject(HttpClient);
+  private readonly baseUrl = `${environment.apiUrl}/api/messages/`;
 
   /**
    * Get messages by thread ID
    */
-  async getByThreadId(threadId: number): Promise<Message[]> {
-    const response = await fetch(`${this.baseUrl}?thread_id=${threadId}`, {
-      credentials: 'include',
-    });
-
-    if (!response.ok) {
-      throw new Error(`Failed to fetch messages: ${response.statusText}`);
-    }
-
-    const data = await response.json();
-    return data.results || data || [];
+  getByThreadId(threadId: number): Observable<Message[]> {
+    return this.http.get<{ results: Message[] }>(`${this.baseUrl}?thread_id=${threadId}`).pipe(
+      map((data) => data.results || [])
+    );
   }
 
   /**
    * Create a new message
    */
-  async create(newMessage: NewMessage): Promise<Message> {
-    const response = await fetch(this.baseUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include',
-      body: JSON.stringify(newMessage),
-    });
-
-    if (!response.ok) {
-      throw new Error(`Failed to create message: ${response.statusText}`);
-    }
-
-    const data: Message = await response.json();
-    return data;
+  create(newMessage: NewMessage): Observable<Message> {
+    return this.http.post<Message>(this.baseUrl, newMessage);
   }
 
   /**
    * Delete a message
    */
-  async delete(id: string): Promise<void> {
-    const response = await fetch(`${this.baseUrl}${id}/`, {
-      method: 'DELETE',
-      credentials: 'include',
-    });
-
-    if (!response.ok) {
-      throw new Error(`Failed to delete message: ${response.statusText}`);
-    }
+  delete(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}${id}/`);
   }
 }

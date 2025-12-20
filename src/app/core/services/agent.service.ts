@@ -64,6 +64,12 @@ export class AgentService {
     ) ;
   }
 
+  getAgents(): Observable<Agent[]> {
+    return this.http.get<ApiResult<ApiAgent>>(`${this.baseUrl}/`).pipe(
+      map((apiResult) => apiResult.results.map(mapAgent))
+    ) ;
+  }
+
   /**
    * Crea un nuevo agente
    */
@@ -113,7 +119,7 @@ export class AgentService {
   /**
    * Elimina un agente
    */
-  async deleteAgent(agentId: string): Promise<void> {
+  async deleteAgent(agentId: string): Promise<Observable<any>> {
     const response = await this.http.delete(`${this.baseUrl}/${agentId}/`);
     response.subscribe({
         next: () => {
@@ -123,7 +129,7 @@ export class AgentService {
             throw new Error('Error al eliminar agente, contacte un administrador');
         }
      })
-    
+    return response;
   }
 
 

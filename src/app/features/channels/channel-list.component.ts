@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { resource } from '@angular/core';
 import { ChannelService } from '../../core/services/channel.service';
 import type { Channel } from '../../models/channel.types';
+import { injectQuery } from '@tanstack/angular-query-experimental';
 
 /**
  * ChannelListComponent - Lista de canales
@@ -148,27 +149,26 @@ import type { Channel } from '../../models/channel.types';
 })
 export class ChannelListComponent {
   private channelService = new ChannelService();
-  
-  /** Resource para obtener todos los canales */
-  private channelsResource = resource({
-    loader: async () => this.channelService.getAll(),
-  });
+  private channelQuery = injectQuery(() => ({
+    queryKey: ['channels'],
+    queryFn: () => this.channelService.getAll(),
+  }));
 
   /** Estado de carga */
-  isLoading = this.channelsResource.isLoading;
+  isLoading = computed(() => this.channelQuery.isLoading());
   
   /** Error si ocurrió */
-  error = this.channelsResource.error;
+  error = computed(() => this.channelQuery.error());
   
   /** Lista de canales */
-  channels = computed(() => this.channelsResource.value() ?? []);
+  channels = computed(() => this.channelQuery.data() ?? []);
 
   /** Canal pendiente de eliminar */
   channelToDelete = signal<Channel | null>(null);
 
   /** Refresca la lista de canales */
   refresh(): void {
-    this.channelsResource.reload();
+    this.channelQuery.refetch();
   }
 
   /** Trunca IDs largos para mostrar */

@@ -2,14 +2,13 @@ import { Component, computed, HostListener, inject, signal } from '@angular/core
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import {  lucideCommand, lucideGauge, lucideMessageSquare, lucideFolderOpen, lucideSettings2, lucideSettings, lucideCircleHelp, lucideSearch } from '@ng-icons/lucide';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { HlmIcon } from '@spartan-ng/helm/icon';
 import { AuthService } from '../core/services/auth.service';
-import { fromEvent } from 'rxjs';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
+
 
 @Component({
   selector: 'app-sidebar',
-	imports: [HlmSidebarImports, NgIcon, ],
+	imports: [HlmSidebarImports, NgIcon, HlmAvatarImports],
 	providers: [provideIcons({ 
     lucideCommand, 
     lucideGauge, 
@@ -70,9 +69,12 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 								<li hlmSidebarMenuItem>
 									<button hlmSidebarMenuButton class="w-full">
 										<div class="flex items-center gap-2 flex-1">
-											<div class="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
-												<span class="text-sm font-medium">{{ user.email.charAt(0).toUpperCase() }}</span>
-											</div>
+											<hlm-avatar>
+                        <img src='/assets/avatar.png' alt='spartan logo. Resembling a spartanic shield' hlmAvatarImage />
+
+												<span class="text-sm font-medium" hlmAvatarFallback>{{ user.email.charAt(0).toUpperCase() }}</span>
+											</hlm-avatar>
+>
 											<span class="truncate text-sm">{{ user.email }}</span>
 										</div>
 										<span class="text-base">⋮</span>
@@ -101,7 +103,7 @@ export class AppSidebarComponent {
   @HostListener('window:scroll', [])
   onWindowScroll() {
     const scrollTop = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
-    this.isScrolled.set(scrollTop > 0);
+    this.isScrolled.set(scrollTop > 10);
   }
 
 

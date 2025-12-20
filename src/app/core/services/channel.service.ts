@@ -1,4 +1,5 @@
-import { computed, Injectable, resource, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { HttpClient, httpResource } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { ChannelMapper } from '../mappers/channel.mapper';
 import {
@@ -8,6 +9,7 @@ import {
   type NewChannel,
   type UpdateChannel,
 } from '../../models/channel.types';
+import { map, Observable } from 'rxjs';
 
 /**
  * ChannelService - CRUD operations using httpResource
@@ -17,162 +19,182 @@ import {
   providedIn: 'root',
 })
 export class ChannelService {
-  private baseUrl = `${environment.apiUrl}/channels/`;
-
-  // Trigger signals for resource refresh
-  private channelIdRequest = signal<string | undefined>(undefined);
+  http = inject(HttpClient);
+  private readonly baseUrl = `${environment.apiUrl}/api/channels`;
 
   /**
-   * Resource for fetching all channels
+   * Signal que controla el channelId para obtener un canal específico
    */
-  channelsResource = resource({
-    loader: async ({ abortSignal }) => {
-
-      const response = await fetch(this.baseUrl, {
-        signal: abortSignal,
-        credentials: 'include',
-      });
-
-      if (!response.ok) {
-        throw new Error(`Failed to fetch channels: ${response.statusText}`);
-      }
-
-      const data: ApiResult<ApiChannel> = await response.json();
-      return data.results.map(ChannelMapper.toDomain);
-    },
-  });
-
-  readonly channels = computed(() => this.channelsResource.value() || []);
+  private readonly channelId = signal<string | null>(null);
 
   /**
-   * Resource for fetching a single channel by ID
+   * Resource para obtener todos los canales
    */
-  channelResource = resource({
-    loader: async ({ abortSignal }) => {
-      const id = this.channelIdRequest();
-      if (!id) return null;
+  readonly channelsResource = httpResource<ApiResult<ApiChannel>>(() => ({
+    url: this.baseUrl,
+  }));
 
-      const response = await fetch(`${this.baseUrl}${id}/`, {
-        signal: abortSignal,
-        credentials: 'include',
-      });
-
-      if (!response.ok) {
-        throw new Error(`Failed to fetch channel: ${response.statusText}`);
-      }
-
-      const data: ApiChannel = await response.json();
-      return ChannelMapper.toDomain(data);
-    },
+  readonly channels = computed<Channel[]>(() => {
+    const apiChannelsRes = this.channelsResource.value();
+    const apiChannels = apiChannelsRes?.results;
+    if (!apiChannels) return [];
+    return apiChannels.map(ChannelMapper.toDomain) || [];
   });
 
   /**
-   * Load a specific channel by ID
+   * Resource para obtener un canal específico
    */
-  loadChannel(id: string) {
-    this.channelIdRequest.set(id);
+  readonly channelResource = httpResource<ApiChannel>(() => ({
+    url: `${this.baseUrl}/${this.channelId()}`,
+  }));
+
+  readonly channel = computed<Channel | null>(() => {
+    const apiChannel = this.channelResource.value();
+    if (!apiChannel) return null;
+    return ChannelMapper.toDomain(apiChannel);
+  });
+
+  loadChannel(channelId: string): void {
+    this.channelId.set(channelId);
+    this.channelResource.reload();
+  }
+
+  resetChannel(): void {
+    this.channelId.set(null);
+    this.channelResource.reload();
+  }
+
+  getChannel(): Observable<Channel> {
+    return this.http.get<ApiChannel>(`${this.baseUrl}/${this.channelId()}`).pipe(
+      map((apiChannel) => ChannelMapper.toDomain(apiChannel))
+    );
+  }
+
+  getChannels(): Observable<Channel[]> {
+    return this.http.get<ApiResult<ApiChannel>>(`${this.baseUrl}/`).pipe(
+      map((apiResult) => apiResult.results.map(ChannelMapper.toDomain))
+    );
   }
 
   /**
-   * Create a new channel
+   * Crea un nuevo canal
    */
-  async createChannel(newChannel: NewChannel): Promise<Channel> {
+  async createChannel(newChannel: NewChannel) {
     const apiChannel = ChannelMapper.toApi(newChannel as Channel);
 
-    const response = await fetch(this.baseUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include',
-      body: JSON.stringify(apiChannel),
+    const response = await this.http.post<ApiChannel>(`${this.baseUrl}/`, apiChannel);
+    response.subscribe({
+      next: (data) => {
+        const channel = ChannelMapper.toDomain(data);
+        this.loadChannel(channel.id);
+      },
+      error: (err) => {
+        throw new Error('Error al crear canal, contacte un administrador');
+      },
+      complete: () => {
+        this.channelsResource.reload();
+      }
     });
-
-    if (!response.ok) {
-      throw new Error(`Failed to create channel: ${response.statusText}`);
-    }
-
-    const data: ApiChannel = await response.json();
-    this.refresh();
-    return ChannelMapper.toDomain(data);
+    return response;
   }
 
   /**
-   * Update an existing channel
+   * Actualiza un canal existente
    */
-  async updateChannel(channelData: UpdateChannel): Promise<Channel> {
+  async updateChannel(channelData: UpdateChannel): Promise<Observable<ApiChannel>> {
     const apiChannel = ChannelMapper.toApi(channelData as Channel);
-
-    const response = await fetch(`${this.baseUrl}${channelData.id}/`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include',
-      body: JSON.stringify(apiChannel),
+    const response = await this.http.put<ApiChannel>(`${this.baseUrl}/${this.channelId()}/`, apiChannel);
+    response.subscribe({
+      next: (data) => {
+        const updatedChannel = ChannelMapper.toDomain(data as ApiChannel);
+        this.loadChannel(updatedChannel.id);
+      },
+      error: (err) => {
+        throw new Error('Error al actualizar canal, contacte un administrador');
+      },
+      complete: () => {
+        this.channelResource.reload();
+        this.channelsResource.reload();
+      }
     });
-
-    if (!response.ok) {
-      throw new Error(`Failed to update channel: ${response.statusText}`);
-    }
-
-    const data: ApiChannel = await response.json();
-    this.refresh();
-    return ChannelMapper.toDomain(data);
+    return response;
   }
 
   /**
-   * Delete a channel
+   * Elimina un canal
    */
-  async deleteChannel(id: string): Promise<void> {
-    const response = await fetch(`${this.baseUrl}${id}/`, {
-      method: 'DELETE',
-      credentials: 'include',
+  async deleteChannel(channelId: string): Promise<Observable<any>> {
+    const response = await this.http.delete(`${this.baseUrl}/${channelId}/`);
+    response.subscribe({
+      next: () => {
+        this.resetChannel();
+      },
+      error: (err) => {
+        throw new Error('Error al eliminar canal, contacte un administrador');
+      },
+      complete: () => {
+        this.channelsResource.reload();
+      }
     });
-
-    if (!response.ok) {
-      throw new Error(`Failed to delete channel: ${response.statusText}`);
-    }
-
-    this.refresh();
+    return response;
   }
+
   refresh(): void {
     this.channelsResource.reload();
     this.channelResource.reload();
   }
 
-  // Alias methods for compatibility with new components
+  // Alias methods for compatibility
   async getAll(): Promise<Channel[]> {
-    const response = await fetch(this.baseUrl, {
-      credentials: 'include',
+    return new Promise((resolve, reject) => {
+      this.getChannels().subscribe({
+        next: (channels) => resolve(channels),
+        error: (err) => reject(err)
+      });
     });
-
-    if (!response.ok) {
-      throw new Error(`Failed to fetch channels: ${response.statusText}`);
-    }
-
-    const data: ApiResult<ApiChannel> = await response.json();
-    return data.results.map(ChannelMapper.toDomain);
   }
 
   async getById(id: string): Promise<Channel> {
-    const response = await fetch(`${this.baseUrl}${id}/`, {
-      credentials: 'include',
+    this.channelId.set(id);
+    return new Promise((resolve, reject) => {
+      this.getChannel().subscribe({
+        next: (channel) => resolve(channel),
+        error: (err) => reject(err)
+      });
     });
-
-    if (!response.ok) {
-      throw new Error(`Failed to fetch channel: ${response.statusText}`);
-    }
-
-    const data: ApiChannel = await response.json();
-    return ChannelMapper.toDomain(data);
   }
 
   async create(newChannel: NewChannel): Promise<Channel> {
-    return this.createChannel(newChannel);
+    return new Promise((resolve, reject) => {
+      this.createChannel(newChannel).then(obs => {
+        obs.subscribe({
+          next: (data) => resolve(ChannelMapper.toDomain(data)),
+          error: (err) => reject(err)
+        });
+      });
+    });
   }
 
   async update(channelData: UpdateChannel): Promise<Channel> {
-    return this.updateChannel(channelData);
+    this.channelId.set(channelData.id);
+    return new Promise((resolve, reject) => {
+      this.updateChannel(channelData).then(obs => {
+        obs.subscribe({
+          next: (data) => resolve(ChannelMapper.toDomain(data)),
+          error: (err) => reject(err)
+        });
+      });
+    });
   }
 
   async delete(id: string): Promise<void> {
-    return this.deleteChannel(id);
+    return new Promise((resolve, reject) => {
+      this.deleteChannel(id).then(obs => {
+        obs.subscribe({
+          next: () => resolve(),
+          error: (err) => reject(err)
+        });
+      });
+    });
   }
 }

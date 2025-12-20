@@ -1,8 +1,10 @@
-import { Component, inject, signal, computed, Signal, effect, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AgentService } from '../../core/services/agent.service';
 import { Agent } from '../../models/agent.types';
+import { injectMutation, injectQuery } from '@tanstack/angular-query-experimental';
+import { lastValueFrom } from 'rxjs';
 
 /**
  * Componente para listar todos los agentes
@@ -17,17 +19,37 @@ import { Agent } from '../../models/agent.types';
 })
 export class AgentListComponent {
   private readonly agentService = inject(AgentService);
+  agentQuery = injectQuery(() => ({
+    queryKey: ['agents'],
+    queryFn: () => {
+      const agents = lastValueFrom(this.agentService.getAgents());
+      this.isFetchingAfterDelete.set(false);
+      return agents;
+    },
+    
+    
+  }));
 
+  agentDelete = injectMutation(() => ({
+    mutationFn: async (agentId: string) => {
+      this.isFetchingAfterDelete.set(true);
+      return lastValueFrom(await this.agentService.deleteAgent(agentId));
+    },
+    onSuccess: () => {
+      this.agentToDelete.set(null);
+      this.agentQuery.refetch();
+
+    },
+  }))
+
+  isFetchingAfterDelete = signal(false);
   // Acceso directo al resource
-  readonly agentsResource = this.agentService.agentsResource;
-  readonly agents = this.agentService.agents;
+  readonly agents = computed<Agent[]>(() => this.agentQuery.data() || []);
   // Signal para manejar confirmación de eliminación
   readonly agentToDelete = signal<Agent | null>(null);
 
-  // Estados de carga y error
-  readonly isLoading = computed(() => this.agentsResource.isLoading());
-  readonly error = computed(() => this.agentsResource.error());
-
+  readonly isLoading = computed(() => this.agentQuery.isLoading());
+  readonly error = computed(() => this.agentQuery.error());
 
   /**
    * Muestra el diálogo de confirmación para eliminar
@@ -51,8 +73,7 @@ export class AgentListComponent {
     if (!agent) return;
 
     try {
-      await this.agentService.deleteAgent(agent.id);
-      this.agentToDelete.set(null);
+      await this.agentDelete.mutateAsync(agent.id);
     } catch (error) {
       console.error('Error al eliminar agente:', error);
       // Aquí podrías mostrar un mensaje de error al usuario
@@ -60,7 +81,7 @@ export class AgentListComponent {
   }
 
   refresh(): void {
-    this.agentsResource.reload();
+    this.agentQuery.refetch();
   }
   /**
    * Método helper para truncar texto (TODO: Convertir a pipe, seguramente haya uno)
