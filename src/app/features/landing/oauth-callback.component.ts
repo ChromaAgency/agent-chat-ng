@@ -8,19 +8,19 @@ import { AuthService } from '../../core/services/auth.service';
   standalone: true,
   imports: [CommonModule],
   template: `
-    <div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+    <div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-black via-zinc-900 to-slate-900">
       <div class="text-center">
-        <div class="mb-4 inline-block h-12 w-12 animate-spin rounded-full border-4 border-solid border-indigo-600 border-r-transparent"></div>
-        <h2 class="text-2xl font-bold text-slate-800 mb-2">Signing you in...</h2>
-        <p class="text-slate-600">Please wait while we complete the authentication process.</p>
+        <div class="mb-4 inline-block h-12 w-12 animate-spin rounded-full border-4 border-solid border-white border-r-transparent"></div>
+        <h2 class="text-2xl font-bold text-white mb-2">Signing you in...</h2>
+        <p class="text-zinc-400">Please wait while we complete the authentication process.</p>
         
         @if (error()) {
-          <div class="mt-6 p-4 bg-red-50 border border-red-200 rounded-lg">
-            <p class="text-red-800 font-medium mb-2">Authentication Error</p>
-            <p class="text-red-600 text-sm">{{ error() }}</p>
+          <div class="mt-6 p-4 bg-red-950 border border-red-800 rounded-lg">
+            <p class="text-red-200 font-medium mb-2">Authentication Error</p>
+            <p class="text-red-400 text-sm">{{ error() }}</p>
             <button
               (click)="redirectToHome()"
-              class="mt-4 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+              class="mt-4 px-4 py-2 bg-white text-black rounded-lg hover:bg-zinc-200 transition-colors"
             >
               Return to Home
             </button>

@@ -20,14 +20,14 @@ import { lucideArrowRight, lucideBot, lucideMessageSquare, lucideZap, lucideShie
     })
   ],
   template: `
-    <div class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+    <div class="min-h-screen bg-gradient-to-br from-black via-zinc-900 to-slate-900">
       <!-- Navigation -->
-      <nav class="fixed w-full bg-white/80 backdrop-blur-md shadow-sm z-50">
+      <nav class="fixed w-full bg-black/80 backdrop-blur-md shadow-sm border-b border-zinc-800 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex justify-between items-center h-16">
             <div class="flex items-center space-x-2">
-              <ng-icon name="lucideBot" class="text-indigo-600 text-2xl" />
-              <span class="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-blue-500 bg-clip-text text-transparent">
+              <ng-icon name="lucideBot" class="text-white text-2xl" />
+              <span class="text-2xl font-bold bg-gradient-to-r from-white to-zinc-300 bg-clip-text text-transparent">
                 AgentChat
               </span>
             </div>
@@ -36,7 +36,7 @@ import { lucideArrowRight, lucideBot, lucideMessageSquare, lucideZap, lucideShie
               variant="default"
               size="lg"
               (click)="handleLogin()"
-              class="bg-gradient-to-r from-indigo-600 to-blue-500 hover:from-indigo-700 hover:to-blue-600"
+              class="bg-white text-black hover:bg-zinc-200 transition-colors"
             >
               Sign In
               <ng-icon name="lucideArrowRight" class="ml-2" />
@@ -51,13 +51,13 @@ import { lucideArrowRight, lucideBot, lucideMessageSquare, lucideZap, lucideShie
           <!-- Hero Content -->
           <div class="text-center mb-16 mt-12">
             <h1 class="text-5xl md:text-7xl font-extrabold mb-6">
-              <span class="bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-500 bg-clip-text text-transparent">
+              <span class="bg-gradient-to-r from-white via-zinc-200 to-zinc-300 bg-clip-text text-transparent">
                 Intelligent Agents
               </span>
               <br />
-              <span class="text-slate-800">for Modern Teams</span>
+              <span class="text-white">for Modern Teams</span>
             </h1>
-            <p class="text-xl md:text-2xl text-slate-600 mb-8 max-w-3xl mx-auto">
+            <p class="text-xl md:text-2xl text-zinc-400 mb-8 max-w-3xl mx-auto">
               Build, deploy, and manage AI-powered conversational agents that transform how your team communicates and collaborates.
             </p>
             <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
@@ -66,7 +66,7 @@ import { lucideArrowRight, lucideBot, lucideMessageSquare, lucideZap, lucideShie
                 variant="default"
                 size="lg"
                 (click)="handleLogin()"
-                class="bg-gradient-to-r from-indigo-600 to-blue-500 hover:from-indigo-700 hover:to-blue-600 shadow-lg hover:shadow-xl transition-all duration-300 text-lg px-8 py-6"
+                class="bg-white text-black hover:bg-zinc-200 shadow-lg hover:shadow-2xl transition-all duration-300 text-lg px-8 py-6"
               >
                 Get Started Free
                 <ng-icon name="lucideArrowRight" class="ml-2" />
@@ -75,7 +75,7 @@ import { lucideArrowRight, lucideBot, lucideMessageSquare, lucideZap, lucideShie
                 hlmBtn
                 variant="outline"
                 size="lg"
-                class="text-lg px-8 py-6"
+                class="text-lg px-8 py-6 border-zinc-600  hover:bg-zinc-800 hover:text-white transition-all duration-300"
               >
                 Watch Demo
               </button>
@@ -84,32 +84,32 @@ import { lucideArrowRight, lucideBot, lucideMessageSquare, lucideZap, lucideShie
 
           <!-- Features Grid -->
           <div class="grid md:grid-cols-3 gap-8 mb-16">
-            <div class="bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
-              <div class="bg-indigo-100 rounded-full w-16 h-16 flex items-center justify-center mb-6">
-                <ng-icon name="lucideBot" class="text-indigo-600 text-3xl" />
+            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
+              <div class="bg-white rounded-full w-16 h-16 flex items-center justify-center mb-6">
+                <ng-icon name="lucideBot" class="text-black text-3xl" />
               </div>
-              <h3 class="text-2xl font-bold text-slate-800 mb-3">Smart Agents</h3>
-              <p class="text-slate-600 leading-relaxed">
+              <h3 class="text-2xl font-bold text-white mb-3">Smart Agents</h3>
+              <p class="text-zinc-400 leading-relaxed">
                 Create intelligent agents that understand context, learn from interactions, and provide personalized responses.
               </p>
             </div>
 
-            <div class="bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
-              <div class="bg-purple-100 rounded-full w-16 h-16 flex items-center justify-center mb-6">
-                <ng-icon name="lucideMessageSquare" class="text-purple-600 text-3xl" />
+            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
+              <div class="bg-white rounded-full w-16 h-16 flex items-center justify-center mb-6">
+                <ng-icon name="lucideMessageSquare" class="text-black text-3xl" />
               </div>
-              <h3 class="text-2xl font-bold text-slate-800 mb-3">Multi-Channel</h3>
-              <p class="text-slate-600 leading-relaxed">
+              <h3 class="text-2xl font-bold text-white mb-3">Multi-Channel</h3>
+              <p class="text-zinc-400 leading-relaxed">
                 Deploy your agents across multiple channels and platforms with a unified management interface.
               </p>
             </div>
 
-            <div class="bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
-              <div class="bg-blue-100 rounded-full w-16 h-16 flex items-center justify-center mb-6">
-                <ng-icon name="lucideZap" class="text-blue-600 text-3xl" />
+            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
+              <div class="bg-white rounded-full w-16 h-16 flex items-center justify-center mb-6">
+                <ng-icon name="lucideZap" class="text-black text-3xl" />
               </div>
-              <h3 class="text-2xl font-bold text-slate-800 mb-3">Lightning Fast</h3>
-              <p class="text-slate-600 leading-relaxed">
+              <h3 class="text-2xl font-bold text-white mb-3">Lightning Fast</h3>
+              <p class="text-zinc-400 leading-relaxed">
                 Built with performance in mind. Get instant responses and real-time updates across all your conversations.
               </p>
             </div>
@@ -117,29 +117,29 @@ import { lucideArrowRight, lucideBot, lucideMessageSquare, lucideZap, lucideShie
 
           <!-- Additional Features -->
           <div class="grid md:grid-cols-2 gap-8 mb-16">
-            <div class="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl p-8 text-white shadow-lg">
+            <div class="bg-white rounded-2xl p-8 text-black shadow-lg border-2 border-zinc-800">
               <ng-icon name="lucideShield" class="mb-4 text-3xl" />
               <h3 class="text-2xl font-bold mb-3">Enterprise Security</h3>
-              <p class="text-indigo-100 leading-relaxed">
+              <p class="text-zinc-700 leading-relaxed">
                 Bank-level encryption, secure OAuth authentication, and compliance with industry standards to keep your data safe.
               </p>
             </div>
 
-            <div class="bg-gradient-to-br from-blue-500 to-cyan-600 rounded-2xl p-8 text-white shadow-lg">
+            <div class="bg-zinc-900 rounded-2xl p-8 text-white shadow-lg border-2 border-white">
               <ng-icon name="lucideUsers" class="mb-4 text-3xl" />
               <h3 class="text-2xl font-bold mb-3">Team Collaboration</h3>
-              <p class="text-blue-100 leading-relaxed">
+              <p class="text-zinc-300 leading-relaxed">
                 Collaborate seamlessly with your team. Share agents, manage permissions, and track performance together.
               </p>
             </div>
           </div>
 
           <!-- CTA Section -->
-          <div class="text-center bg-white rounded-2xl p-12 shadow-xl">
-            <h2 class="text-4xl font-bold text-slate-800 mb-4">
+          <div class="text-center bg-zinc-900 border-2 border-white rounded-2xl p-12 shadow-xl">
+            <h2 class="text-4xl font-bold text-white mb-4">
               Ready to transform your workflow?
             </h2>
-            <p class="text-xl text-slate-600 mb-8">
+            <p class="text-xl text-zinc-400 mb-8">
               Join thousands of teams already using AgentChat to automate and enhance their communications.
             </p>
             <button
@@ -147,7 +147,7 @@ import { lucideArrowRight, lucideBot, lucideMessageSquare, lucideZap, lucideShie
               variant="default"
               size="lg"
               (click)="handleLogin()"
-              class="bg-gradient-to-r from-indigo-600 to-blue-500 hover:from-indigo-700 hover:to-blue-600 shadow-lg hover:shadow-xl transition-all duration-300 text-lg px-12 py-6"
+              class="bg-white text-black hover:bg-zinc-200 shadow-lg hover:shadow-2xl transition-all duration-300 text-lg px-12 py-6"
             >
               Start Building Now
               <ng-icon name="lucideArrowRight" class="ml-2" />
@@ -157,9 +157,9 @@ import { lucideArrowRight, lucideBot, lucideMessageSquare, lucideZap, lucideShie
       </main>
 
       <!-- Footer -->
-      <footer class="bg-slate-800 text-white py-8 mt-16">
+      <footer class="bg-black border-t border-zinc-800 text-white py-8 mt-16">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <p class="text-slate-400">
+          <p class="text-zinc-500">
             © {{ currentYear }} AgentChat. All rights reserved.
           </p>
         </div>
