@@ -102,8 +102,6 @@ export class AgentFormComponent  {
     });
   }
 
-
-
   /**
    * Puebla el formulario con datos de un agente existente
    */

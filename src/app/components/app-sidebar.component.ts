@@ -1,23 +1,24 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { Component, computed, HostListener, inject, signal } from '@angular/core';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
-import { lucideCalendar, lucideCommand, lucideHouse, lucideInbox, lucideSearch, lucideSettings } from '@ng-icons/lucide';
+import {  lucideCommand } from '@ng-icons/lucide';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { HlmIcon } from '@spartan-ng/helm/icon';
 import { AuthService } from '../core/services/auth.service';
+import { fromEvent } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-sidebar',
 	imports: [HlmSidebarImports, NgIcon, ],
 	providers: [provideIcons({ lucideCommand })],
-	changeDetection: ChangeDetectionStrategy.OnPush,
 
   template: `
    <div hlmSidebarWrapper class="flex-col">
-			<ng-content select="[header]" />
-			<div class="flex flex-1">
-				<hlm-sidebar sidebarContainerClass="top-(--header-height) h-[calc(100svh-var(--header-height))]">
-					<hlm-sidebar-header>
-						<ul hlmSidebarMenu>
+		<ng-content select="[header]" />
+		<div class="flex flex-1">
+			<hlm-sidebar [sidebarContainerClass]="sidebarContainerClass()">
+				<hlm-sidebar-header>
+					<ul hlmSidebarMenu>
 							<li hlmSidebarMenuItem>
 								<a hlmSidebarMenuButton size="lg" href="#">
 									<div
@@ -47,6 +48,22 @@ import { AuthService } from '../core/services/auth.service';
  
 })
 export class AppSidebarComponent {
+  protected isScrolled = signal(false);
+  protected sidebarContainerClass = computed(() => {
+    const baseClass = 'transition-all duration-300';
+    if (this.isScrolled()) {
+      return `${baseClass} top-0 h-screen`;
+    }
+    return `${baseClass} top-[var(--header-height)] h-[calc(100svh-var(--header-height))]`;
+  });
+
+  @HostListener('window:scroll', [])
+  onWindowScroll() {
+    const scrollTop = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+    this.isScrolled.set(scrollTop > 0);
+  }
+
+
   protected readonly _items = [
     {
       title: 'Home',

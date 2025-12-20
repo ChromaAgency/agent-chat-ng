@@ -8,6 +8,7 @@ import {
 } from '@tanstack/angular-query-experimental'
 import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
+import { provideHlmSidebarConfig } from '@spartan-ng/helm/sidebar';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -16,5 +17,14 @@ export const appConfig: ApplicationConfig = {
     provideClientHydration(withEventReplay()),
     provideHttpClient(withFetch(),withInterceptors([authInterceptor])),
     provideTanStackQuery(new QueryClient()),
+     provideHlmSidebarConfig({
+            sidebarWidth: '16rem',
+            sidebarWidthMobile: '18rem',
+            sidebarWidthIcon: '3rem',
+            sidebarCookieName: 'sidebar_state',
+            sidebarCookieMaxAge: 60 * 60 * 24 * 7,
+            sidebarKeyboardShortcut: 'b',
+            mobileBreakpoint: '768px',
+        }),
   ],
 };
