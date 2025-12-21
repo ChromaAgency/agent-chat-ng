@@ -1,10 +1,12 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { PageSidebarService } from '../../core/services/page-sidebar.service';
 import { ChannelSidebarComponent } from './channel-sidebar.component';
+import { RouterModule } from '@angular/router';
 
 @Component({
-    selector: 'chat-layout',
-    template: ``,
+    selector: 'channel-layout',
+    template: `<router-outlet />`,
+    imports: [RouterModule]
 })
 export class ChannelLayoutComponent implements OnInit {
     private pageSidebarService = inject(PageSidebarService);

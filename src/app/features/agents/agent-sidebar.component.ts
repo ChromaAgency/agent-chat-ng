@@ -7,6 +7,9 @@ import { AgentService } from '../../core/services/agent.service';
 import { HlmIcon } from '@spartan-ng/helm/icon';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus } from '@ng-icons/lucide';
+import { injectQuery } from '@tanstack/angular-query-experimental';
+import { Agent } from '../../models/agent.types';
+import { lastValueFrom } from 'rxjs';
 
 
 @Component({
@@ -53,7 +56,7 @@ import { lucidePlus } from '@ng-icons/lucide';
                 } @else {
                     @for (agent of filteredAgents(); track agent.id) {
                         <a
-                            [routerLink]="['/agents', agent.id]"
+                            [routerLink]="['/app/agents/', agent.id, 'edit']"
                             routerLinkActive="bg-accent"
                             class="block p-3 rounded-md hover:bg-accent/50 transition-colors cursor-pointer"
                         >
@@ -69,15 +72,17 @@ import { lucidePlus } from '@ng-icons/lucide';
             </div>
 
             <div pageSidebarFooter class="p-4 border-t">
+                    
+                <a [routerLink]="['/app/agents/new']">
                 <button
                     hlmBtn
                     variant="outline"
                     class="w-full"
-                    [routerLink]="['/agents/new']"
                 >
                     <ng-icon name="lucidePlus" class="mr-2" size="sm" />
                     New Agent
                 </button>
+                </a>
             </div>
         </page-sidebar>
     `,
@@ -86,8 +91,11 @@ export class AgentSidebarComponent {
     private agentService = inject(AgentService);
 
     searchQuery = '';
-
-    agents = computed(() => this.agentService.agents() || []);
+    agentsQuery = injectQuery(() => ({
+        queryKey: ['agents'],
+        queryFn: () => lastValueFrom(this.agentService.getAgents()),
+    }));
+    agents = computed(() => this.agentsQuery.data() || []);
     isLoading = computed(() => this.agentService.agentsResource.isLoading());
     isError = computed(() => this.agentService.agentsResource.error() !== undefined);
 
@@ -96,7 +104,7 @@ export class AgentSidebarComponent {
         const query = this.searchQuery.toLowerCase().trim();
         if (!query) return agents;
         return agents.filter(
-            (a) =>
+            (a:Agent) =>
                 a.name.toLowerCase().includes(query) ||
                 (a.description?.toLowerCase().includes(query) ?? false)
         );
