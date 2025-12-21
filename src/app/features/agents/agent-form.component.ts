@@ -1,11 +1,36 @@
 import { Component, OnInit, inject, input, output, effect, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AgentService } from '../../core/services/agent.service';
-import { newAgentSchema } from '../../validators/agent.validators';
 import { Agent, NewAgent } from '../../models/agent.types';
 import { form, Field, validateStandardSchema } from '@angular/forms/signals'
 import { injectMutation, injectQuery, QueryClient } from '@tanstack/angular-query-experimental';
 import { lastValueFrom } from 'rxjs';
+import { z } from 'zod';
+
+/**
+ * Esquemas de validación Zod para formularios de Agentes
+ * Se integran con Angular Reactive Forms
+ */
+
+/**
+ * Esquema para crear un nuevo agente
+ */
+export const newAgentSchema = z.object({
+  name: z
+    .string()
+    .min(1, 'El nombre es requerido')
+    .max(100, 'El nombre no puede exceder 100 caracteres'),
+  type: z.string().optional(),
+  description: z.string().optional(),
+  skills: z.string().optional(),
+  examples: z.string().optional(),
+  output: z.string().optional(),
+  prompt: z
+    .string()
+    .min(1, 'El prompt es requerido')
+    ,
+  integrations: z.array(z.number()).optional().default([]),
+});
 
 /**
  * Componente de formulario de agentes
