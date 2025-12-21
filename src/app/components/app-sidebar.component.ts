@@ -34,7 +34,7 @@ import { RouterLink } from "@angular/router";
                   <div
                     class="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg"
                   >
-                    <ng-icon name="lucideCommand" class="text-base" />
+                    <img src="qc-round-black.webp" alt="Quantum Corp Logo" class="h-5 w-5" />
                   </div>
                   <div class="grid flex-1 text-left text-sm leading-tight">
                     <span class="truncate font-medium">Quantum Agent Chat</span>
@@ -182,7 +182,7 @@ export class AppSidebarComponent {
 
   currentUser = computed<any>(() => {
     // TODO: Get user data from API
-    const token = 'mock-token'; // this.authService.accessToken();
+    const token = this.authService.getAccessToken();
     if (!token) return null;
 
     // TODO: Fetch real user data from API

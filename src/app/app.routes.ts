@@ -42,6 +42,8 @@ export const routes: Routes = [
           // Agents
           {
             path: 'agents',
+            loadComponent: () =>
+              import('./features/agents/agent-layout.component').then((m) => m.AgentLayoutComponent),
 
             children: [
               {
@@ -70,6 +72,8 @@ export const routes: Routes = [
           // Channels
           {
             path: 'channels',
+            loadComponent: () =>
+              import('./features/channels/channel-layout.component').then((m) => m.ChannelLayoutComponent),
             children: [
               {
                 path: '',
@@ -97,6 +101,8 @@ export const routes: Routes = [
           // Chats
           {
             path: 'chats',
+             loadComponent: () =>
+              import('./features/chats/chat-layout.component').then((m) => m.ChatLayoutComponent),
             children: [
               {
                 path: '',

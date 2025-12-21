@@ -2,13 +2,9 @@ import { Component, computed, inject } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-
 import { AgentService } from '../core/services/agent.service';
 import { ChannelService } from '../core/services/channel.service';
 import { ThreadService } from '../core/services/thread.service';
-import type { Agent } from '../models/agent.types';
-import type { Channel } from '../models/channel.types';
-import type { Thread } from '../models/thread.types';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 
 /**
@@ -26,15 +22,17 @@ import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
     HlmSidebarImports
   ],
   template: `
-    <hlm-sidebar [sidebarContainerClass]="'left-(--sidebar-width)'" >
-       
 
+    <hlm-sidebar [sidebarContainerClass]="'left-(--sidebar-width)'" >
+          <hlm-sidebar-header>
+            <ng-content select="[pageSidebarHeader]" />
+          </hlm-sidebar-header>
           <hlm-sidebar-content>
-            <ul hlmSidebarMenu class="gap-2">
-             
-            </ul>
+            <ng-content select="[pageSidebarContent]" />
           </hlm-sidebar-content>
-         
+          <hlm-sidebar-footer>
+            <ng-content select="[pageSidebarFooter]" />
+          </hlm-sidebar-footer>
         </hlm-sidebar>
   `,
 })
@@ -43,6 +41,7 @@ export class PageSidebarComponent {
   private agentService = inject(AgentService);
   private channelService = inject(ChannelService);
   private threadService = inject(ThreadService);
+
 
   searchQuery = '';
 

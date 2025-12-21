@@ -1,0 +1,100 @@
+import { Component, computed, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { PageSidebarComponent } from '../../components/page-sidebar.component';
+import { ChannelService } from '../../core/services/channel.service';
+import { HlmIcon } from '@spartan-ng/helm/icon';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucidePlus } from '@ng-icons/lucide';
+
+
+@Component({
+    selector: 'channel-sidebar',
+    standalone: true,
+    imports: [
+        CommonModule,
+        FormsModule,
+        RouterModule,
+        PageSidebarComponent,
+        NgIcon
+    ],
+    providers: [
+        provideIcons({
+            lucidePlus
+        })
+    ],
+    template: `
+        <page-sidebar>
+            <div pageSidebarHeader class="p-4 border-b">
+                <h2 class="text-lg font-semibold mb-3">Channels</h2>
+                <input
+                    hlmInput
+                    type="search"
+                    placeholder="Search channels..."
+                    [(ngModel)]="searchQuery"
+                    class="w-full"
+                />
+            </div>
+
+            <div pageSidebarContent class="p-2">
+                @if (isLoading()) {
+                    <div class="flex items-center justify-center py-8">
+                        <span>Loading channels...</span>
+                    </div>
+                } @else if (isError()) {
+                    <div class="flex items-center justify-center py-8 text-red-500">
+                        <span>Error loading channels</span>
+                    </div>
+                } @else if (filteredChannels().length === 0) {
+                    <div class="flex items-center justify-center py-8 text-muted-foreground">
+                        <span>No channels found</span>
+                    </div>
+                } @else {
+                    @for (channel of filteredChannels(); track channel.id) {
+                        <a
+                            [routerLink]="['/channels', channel.id]"
+                            routerLinkActive="bg-accent"
+                            class="block p-3 rounded-md hover:bg-accent/50 transition-colors cursor-pointer"
+                        >
+                            <div class="font-medium">{{ channel.name }}</div>
+                            <div class="text-sm text-muted-foreground">{{ channel.description }}</div>
+                        </a>
+                    }
+                }
+            </div>
+
+            <div pageSidebarFooter class="p-4 border-t">
+                <button
+                    hlmBtn
+                    variant="outline"
+                    class="w-full"
+                    [routerLink]="['/channels/new']"
+                >
+                    <ng-icon name="lucidePlus" class="mr-2" size="sm" />
+                    New Channel
+                </button>
+            </div>
+        </page-sidebar>
+    `,
+})
+export class ChannelSidebarComponent {
+    private channelService = inject(ChannelService);
+
+    searchQuery = '';
+
+    channels = computed(() => this.channelService.channels() || []);
+    isLoading = computed(() => this.channelService.channelsResource.isLoading());
+    isError = computed(() => this.channelService.channelsResource.error() !== undefined);
+
+    filteredChannels = computed(() => {
+        const channels = this.channels();
+        const query = this.searchQuery.toLowerCase().trim();
+        if (!query) return channels;
+        return channels.filter(
+            (c) =>
+                c.name.toLowerCase().includes(query) || c.description.toLowerCase().includes(query)
+        );
+    });
+
+}
