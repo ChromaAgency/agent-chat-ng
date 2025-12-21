@@ -26,10 +26,7 @@ import { lucideArrowRight, lucideBot, lucideMessageSquare, lucideZap, lucideShie
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex justify-between items-center h-16">
             <div class="flex items-center space-x-2">
-              <ng-icon name="lucideBot" class="text-white text-2xl" />
-              <span class="text-2xl font-bold bg-gradient-to-r from-white to-zinc-300 bg-clip-text text-transparent">
-                AgentChat
-              </span>
+                <img src="logo-qc-white.webp" alt="AgentChat Logo" class="w-50"/>
             </div>
             <button
               hlmBtn
