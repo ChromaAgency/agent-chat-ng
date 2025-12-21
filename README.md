@@ -1,4 +1,21 @@
-# Agent Chat NG
+# Quantum Agents
+
+TODO: Cambiar arquitectura de carpetas a hexagonal
+
+---- app
+------ features (use cases)
+------ guards
+------ ui
+-------- components
+-------- layouts
+---- domain 
+------ models
+---- infrastructure
+------ mappers (ports)
+------ services (adapters)
+------ queries (adapters)
+------ interceptors (adapters)
+
 
 Aplicación de gestión de agentes de IA construida con **Angular 21**, utilizando las últimas características como **Signals**, **Standalone Components** y **httpResource**.
 
