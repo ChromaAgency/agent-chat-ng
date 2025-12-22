@@ -15,14 +15,14 @@ import { Router } from '@angular/router';
 })
 export class AuthService {
   // Signals para el estado de autenticación
-  private readonly accessToken = signal<string | null>(null);
-  private readonly accessTokenExpires = signal<Date | null>(null);
-  private readonly cookieService = inject(CookieService);
-  private readonly router = inject(Router);
-  constructor(private http: HttpClient) {
+  private accessToken = signal<string | null>(null);
+  private accessTokenExpires = signal<Date | null>(null);
+  private cookieService = inject(CookieService);
+  private router = inject(Router);
+  http = inject(HttpClient);
+  constructor() {
     this.initializeFromCookies();
   }
-
   exchangeCodeForToken(code: string): Observable<any> {
     const clientID = environment.clientId;
     const clientSecret = environment.secretId;
@@ -75,17 +75,17 @@ export class AuthService {
    * Obtiene el token de acceso actual, refrescándolo si es necesario
    */
   getAccessToken(): string | null {
-    const cookiesData = this.initializeFromCookies();
-    const token = this.accessToken() || cookiesData?.accessToken || null;
-    const expires = this.accessTokenExpires() || cookiesData?.accessTokenExpires || null;
-    const currentTime = new Date();
-
-    // Si no hay token, intentar inicializar desde cookies
+    // Leer del signal o directamente desde cookies sin modificar estado
+    const token = this.accessToken();
+    
+    // Si no hay token en el signal, leer desde cookies sin modificar
     if (!token) {
-      this.initializeFromCookies();
-      console.log('Initialized from cookies - Access Token:', this.initializeFromCookies());
-      return this.initializeFromCookies()?.accessToken || null;
+      return this.cookieService.get('accessToken') || null;
     }
+    
+    const expires = this.accessTokenExpires();
+    const currentTime = new Date();
+    
     // Si el token está expirado o está por expirar, refrescarlo
     if (expires && currentTime >= expires) {
       // this.getRefreshToken(); --- IGNORE --- we should implement this in the future to avoid re-login
@@ -97,19 +97,12 @@ export class AuthService {
 
   /**
    * Inicializa el estado desde las cookies del navegador
+   * Este método modifica el estado y NO debe ser llamado desde computed o effects
    */
-  private initializeFromCookies(): {accessToken: string | null, accessTokenExpires: Date | null} | void {
-    if (this.cookieService.get('accessToken')) {
-      this.accessToken.set(this.cookieService.get('accessToken'));
-    }
-
-    if (this.cookieService.get('accessTokenExpires')) {
+  initializeFromCookies(): void {
+    if (this.cookieService.get('accessToken') && this.cookieService.get('accessTokenExpires')) {
       const expiresDate = this.convertIsoStringToDate(this.cookieService.get('accessTokenExpires'));
-      this.accessTokenExpires.set(expiresDate);
-    }
-    return {
-      'accessToken': this.cookieService.get('accessToken'),
-      'accessTokenExpires': this.convertIsoStringToDate(this.cookieService.get('accessTokenExpires'))
+      this.setAccessToken(this.cookieService.get('accessToken'), expiresDate);
     }
   }
   private getRefreshTokenFromCookie(): string | null {
