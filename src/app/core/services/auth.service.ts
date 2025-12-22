@@ -88,7 +88,7 @@ export class AuthService {
     }
     // Si el token está expirado o está por expirar, refrescarlo
     if (expires && currentTime >= expires) {
-      this.refreshToken();
+      // this.getRefreshToken(); --- IGNORE --- we should implement this in the future to avoid re-login
       return this.accessToken();
     }
 
@@ -119,7 +119,7 @@ export class AuthService {
   /**
    * Refresca el token de acceso
    */
-  private refreshToken(): Observable<any> {
+  private getRefreshToken(): Observable<any> {
     console.log('Refreshing access token...');
     const refreshToken = this.getRefreshTokenFromCookie();
     console.log('Refreshing access token...', refreshToken);
@@ -150,11 +150,13 @@ export class AuthService {
 
       this.accessToken.set(access_token);
       this.accessTokenExpires.set(newExpires);
-      this.router.navigate(['/app/dashboard']);
       },
       error: (err) => {
       console.error('Error refreshing token:', err);
       this.clearAccessToken();
+      },
+      complete: () => {
+        this.router.navigate(['/app/dashboard']);
       }
     });
     return response;
