@@ -6,19 +6,27 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Prerender,
   },
   {
+    path: 'app/**',
+    // TODO: Make this work with SSR + hydration
+    renderMode: RenderMode.Client,
+  },
+  {
     path: 'oauth/callback',
     renderMode: RenderMode.Client,
   },
   {
     path: 'app/agents/:id/edit',
+    // TODO: Make this work with SSR + hydration
     renderMode: RenderMode.Client,
   },
   {
     path: 'app/channels/:id/edit',
+    // TODO: Make this work with SSR + hydration
     renderMode: RenderMode.Client,
   },
   {
     path: 'app/chats/:id',
+    // TODO: Make this work with SSR + hydration
     renderMode: RenderMode.Client,
   },
 ];

@@ -1,7 +1,10 @@
-import { Injectable, signal } from '@angular/core';
+import {  inject, Injectable, PLATFORM_ID, REQUEST, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { from, Observable, shareReplay } from 'rxjs';
+import { CookieService } from 'ngx-cookie-service';
+import { isPlatformServer } from '@angular/common';
+import { Router } from '@angular/router';
 
 /**
  * Servicio de autenticación usando Signals
@@ -14,7 +17,8 @@ export class AuthService {
   // Signals para el estado de autenticación
   private readonly accessToken = signal<string | null>(null);
   private readonly accessTokenExpires = signal<Date | null>(null);
-
+  private readonly cookieService = inject(CookieService);
+  private readonly router = inject(Router);
   constructor(private http: HttpClient) {
     this.initializeFromCookies();
   }
@@ -46,10 +50,9 @@ export class AuthService {
         this.accessToken.set(access_token);
         this.accessTokenExpires.set(expiresAt);
         
-        // Store tokens in cookies
-        document.cookie = `accessToken=${access_token}; path=/; SameSite=Strict`;
-        document.cookie = `refreshToken=${refresh_token}; path=/; SameSite=Strict`;
-        document.cookie = `accessTokenExpires=${expiresAt.toISOString()}; path=/; SameSite=Strict`;
+        this.cookieService.set('accessToken', access_token, expires_in / 60 / 60 / 24, '/', '', true, 'Strict');
+        this.cookieService.set('refreshToken', refresh_token, 30, '/', '', true, 'Strict'); // 30 days
+        this.cookieService.set('accessTokenExpires', expiresAt.toISOString(), expires_in / 60 / 60 / 24, '/', '', true, 'Strict');
       },
       error: (err) => {
         console.error('Error exchanging code for token:', err);
@@ -72,16 +75,17 @@ export class AuthService {
    * Obtiene el token de acceso actual, refrescándolo si es necesario
    */
   getAccessToken(): string | null {
-    const token = this.accessToken();
-    const expires = this.accessTokenExpires();
+    const cookiesData = this.initializeFromCookies();
+    const token = this.accessToken() || cookiesData?.accessToken || null;
+    const expires = this.accessTokenExpires() || cookiesData?.accessTokenExpires || null;
     const currentTime = new Date();
 
     // Si no hay token, intentar inicializar desde cookies
     if (!token) {
       this.initializeFromCookies();
-      return this.accessToken();
+      console.log('Initialized from cookies - Access Token:', this.initializeFromCookies());
+      return this.initializeFromCookies()?.accessToken || null;
     }
-
     // Si el token está expirado o está por expirar, refrescarlo
     if (expires && currentTime >= expires) {
       this.refreshToken();
@@ -94,45 +98,31 @@ export class AuthService {
   /**
    * Inicializa el estado desde las cookies del navegador
    */
-  private initializeFromCookies(): void {
-    if (typeof document === 'undefined') return;
-
-    const cookies = document.cookie.split(';').reduce(
-      (acc, cookie) => {
-        const [key, value] = cookie.trim().split('=');
-        acc[key] = value;
-        return acc;
-      },
-      {} as Record<string, string>
-    );
-
-    if (cookies['accessToken']) {
-      this.accessToken.set(cookies['accessToken']);
+  private initializeFromCookies(): {accessToken: string | null, accessTokenExpires: Date | null} | void {
+    if (this.cookieService.get('accessToken')) {
+      this.accessToken.set(this.cookieService.get('accessToken'));
     }
 
-    if (cookies['accessTokenExpires']) {
-      const expiresDate = this.convertIsoStringToDate(cookies['accessTokenExpires']);
+    if (this.cookieService.get('accessTokenExpires')) {
+      const expiresDate = this.convertIsoStringToDate(this.cookieService.get('accessTokenExpires'));
       this.accessTokenExpires.set(expiresDate);
+    }
+    return {
+      'accessToken': this.cookieService.get('accessToken'),
+      'accessTokenExpires': this.convertIsoStringToDate(this.cookieService.get('accessTokenExpires'))
     }
   }
   private getRefreshTokenFromCookie(): string | null {
-    if (typeof document === 'undefined') return null;
-
-    const cookies = document.cookie.split(';').reduce(
-      (acc, cookie) => {
-        const [key, value] = cookie.trim().split('=');
-        acc[key] = value;
-        return acc;
-      },
-      {} as Record<string, string>
-    );
-    return cookies['refreshToken'] || null;
+ 
+    return this.cookieService.get('refreshToken') || null;
   }
   /**
    * Refresca el token de acceso
    */
   private refreshToken(): Observable<any> {
+    console.log('Refreshing access token...');
     const refreshToken = this.getRefreshTokenFromCookie();
+    console.log('Refreshing access token...', refreshToken);
     
     if (!refreshToken) {
       console.error('No refresh token available');
@@ -160,6 +150,7 @@ export class AuthService {
 
       this.accessToken.set(access_token);
       this.accessTokenExpires.set(newExpires);
+      this.router.navigate(['/app/dashboard']);
       },
       error: (err) => {
       console.error('Error refreshing token:', err);

@@ -167,6 +167,7 @@ import { lucideArrowRight, lucideBot, lucideMessageSquare, lucideZap, lucideShie
 export class LandingComponent {
   currentYear = new Date().getFullYear();
 
+
   handleLogin(): void {
     // Redirect to OAuth login
     const codeChallenge = 'challenge'; // Implement PKCE code challenge generation as needed

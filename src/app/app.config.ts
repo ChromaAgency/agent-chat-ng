@@ -9,6 +9,7 @@ import {
 import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { provideHlmSidebarConfig } from '@spartan-ng/helm/sidebar';
+import { CookieService } from 'ngx-cookie-service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -26,5 +27,6 @@ export const appConfig: ApplicationConfig = {
             sidebarKeyboardShortcut: 'b',
             mobileBreakpoint: '768px',
         }),
+        CookieService
   ],
 };
