@@ -53,9 +53,7 @@ export class OAuthCallbackComponent implements OnInit {
         this.authService.exchangeCodeForToken(code).subscribe({
             next: (data) => {
                 if (data.access_token) {
-                    // Store the token
-                    this.authService.setAccessToken(data.access_token, new Date(data.expires_at));
-                    
+                    console.log('OAuth callback successful, access token received.');
                     // Redirect to dashboard
                     this.router.navigate(['/app/dashboard']);
                 } else {

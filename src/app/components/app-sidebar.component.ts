@@ -6,6 +6,7 @@ import { AuthService } from '../core/services/auth.service';
 import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
 import { BreadcrumbsService } from '../core/services/breadcrumbs.service';
 import { RouterLink } from "@angular/router";
+import { lastValueFrom } from 'rxjs';
 
 
 @Component({

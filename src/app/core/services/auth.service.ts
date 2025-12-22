@@ -1,7 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
-import { Observable } from 'rxjs';
+import { from, Observable, shareReplay } from 'rxjs';
 
 /**
  * Servicio de autenticación usando Signals
@@ -23,21 +23,42 @@ export class AuthService {
     const clientID = environment.clientId;
     const clientSecret = environment.secretId;
     const redirectUri = environment.redirectUri;
-    return this.http
-      .post(`${environment.apiUrl}/o/token/`, new URLSearchParams({ 
-            code, 
-            grant_type: 'authorization_code',
-            client_id: encodeURIComponent(clientID),
-            client_secret: encodeURIComponent(clientSecret),
-            redirect_uri: redirectUri,
-            code_verifier: 'challenge'
-       }), {
-        headers:{
-                     'Content-Type': 'application/x-www-form-urlencoded'
+    const response =  this.http
+      .post(`${environment.apiUrl}/o/token/`, new URLSearchParams({
+        code,
+        grant_type: 'authorization_code',
+        client_id: encodeURIComponent(clientID),
+        client_secret: encodeURIComponent(clientSecret),
+        redirect_uri: redirectUri,
+        code_verifier: 'challenge'
+      }), {
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded'
         }
-       })
+      }).pipe(
+      shareReplay(1) // Shares the source and replays the last 1 value to new subscribers
+    )
+    response.subscribe({
+      next: (data: any) => {
+        const { access_token, refresh_token, expires_in } = data;
+        const expiresAt = this.convertTimestampToDate(Date.now() + expires_in * 1000);
+        console.log('Token exchange successful:', data);
+        this.accessToken.set(access_token);
+        this.accessTokenExpires.set(expiresAt);
+        
+        // Store tokens in cookies
+        document.cookie = `accessToken=${access_token}; path=/; SameSite=Strict`;
+        document.cookie = `refreshToken=${refresh_token}; path=/; SameSite=Strict`;
+        document.cookie = `accessTokenExpires=${expiresAt.toISOString()}; path=/; SameSite=Strict`;
+      },
+      error: (err) => {
+        console.error('Error exchanging code for token:', err);
+        this.clearAccessToken();
+      }
+    });
+    return response;
   }
-      
+
   setAccessToken(token: string, expires: Date): void {
     this.accessToken.set(token);
     this.accessTokenExpires.set(expires);
@@ -63,13 +84,11 @@ export class AuthService {
 
     // Si el token está expirado o está por expirar, refrescarlo
     if (expires && currentTime >= expires) {
-      // En un caso real, deberías hacer esto de forma asíncrona
-      // Por ahora, devolvemos null si está expirado
       this.refreshToken();
-      return null;
+      return this.accessToken();
     }
 
-    return token;
+    return this.accessToken();
   }
 
   /**
@@ -96,30 +115,59 @@ export class AuthService {
       this.accessTokenExpires.set(expiresDate);
     }
   }
+  private getRefreshTokenFromCookie(): string | null {
+    if (typeof document === 'undefined') return null;
 
+    const cookies = document.cookie.split(';').reduce(
+      (acc, cookie) => {
+        const [key, value] = cookie.trim().split('=');
+        acc[key] = value;
+        return acc;
+      },
+      {} as Record<string, string>
+    );
+    return cookies['refreshToken'] || null;
+  }
   /**
    * Refresca el token de acceso
    */
-  private async refreshToken(): Promise<void> {
-    try {
-      const response = await fetch('/api/oauth/refresh_token', {
-        method: 'POST',
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to refresh token');
-      }
-
-      const { accessToken: newAccessToken, expiresIn } = await response.json();
-      const newExpires = this.convertTimestampToDate(Date.now() + expiresIn * 1000);
-
-      this.accessToken.set(newAccessToken);
-      this.accessTokenExpires.set(newExpires);
-    } catch (error) {
-      console.error('Error refreshing token:', error);
-      this.accessToken.set(null);
-      this.accessTokenExpires.set(null);
+  private refreshToken(): Observable<any> {
+    const refreshToken = this.getRefreshTokenFromCookie();
+    
+    if (!refreshToken) {
+      console.error('No refresh token available');
+      this.clearAccessToken();
+      return from([null]);
     }
+
+    const clientID = environment.clientId;
+    const clientSecret = environment.secretId;
+
+    const response = this.http.post(`${environment.apiUrl}/o/token/`, new URLSearchParams({
+      grant_type: 'refresh_token',
+      refresh_token: refreshToken,
+      client_id: encodeURIComponent(clientID),
+      client_secret: encodeURIComponent(clientSecret),
+    }), {
+      headers: {
+      'Content-Type': 'application/x-www-form-urlencoded'
+      }
+    })
+    response.subscribe({
+      next: (data: any) => {
+      const { access_token, expires_in } = data;
+      const newExpires = this.convertTimestampToDate(Date.now() + expires_in * 1000);
+
+      this.accessToken.set(access_token);
+      this.accessTokenExpires.set(newExpires);
+      },
+      error: (err) => {
+      console.error('Error refreshing token:', err);
+      this.clearAccessToken();
+      }
+    });
+    return response;
+
   }
 
   /**

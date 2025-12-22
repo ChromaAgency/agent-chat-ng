@@ -1,7 +1,10 @@
 /**
- * Configuración de entorno para producción
+ * Archivo de configuración de entornos
  */
 export const environment = {
-  production: true,
-  apiUrl: 'https://api.production.com', // Ajusta esto según tu configuración de producción
+  production: false,
+  apiUrl: 'https://quantum-agents-api.quantumcorp.com.mx', // Ajusta esto según tu configuración
+  redirectUri: 'http://localhost:4200/oauth/callback',
+  clientId: 'h6NdZPcNBYx1S1rt2utGymQM5vxw1VDda0I0CjhB', // Reemplaza con tu client ID real
+  secretId: 'DCFV3q7240MelbwAtMDsegJXncyHQljHck3HC1XHDLPvaDIYxOCEevk0Fl9hKUTwu4t909Wvo9f9CRrDbsqIINzm5gdLnZ0peburAhgbFvT0jVNVbVlR6GHDT0YoUOrf', // Reemplaza con tu client secret real
 };
