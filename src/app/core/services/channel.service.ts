@@ -139,6 +139,11 @@ export class ChannelService {
     return response;
   }
 
+  /** Asigna o desvincula un flujo de un canal */
+  assignFlow(channelId: string, flowId: number | null): Observable<ApiChannel> {
+    return this.http.patch<ApiChannel>(`${this.baseUrl}/${channelId}/`, { flow: flowId });
+  }
+
   refresh(): void {
     this.channelsResource.reload();
     this.channelResource.reload();

@@ -25,7 +25,7 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Client,
   },
   {
-    path: 'app/chats/:id',
+    path: 'app/chats/:channelId/:threadId',
     // TODO: Make this work with SSR + hydration
     renderMode: RenderMode.Client,
   },

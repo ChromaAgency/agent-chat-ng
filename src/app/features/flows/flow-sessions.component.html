@@ -1,0 +1,127 @@
+<div class="flex h-full flex-col bg-background">
+  <div class="flex h-12 items-center gap-3 border-b border-border bg-card px-4">
+    <a
+      [routerLink]="['/app/flows', id(), 'edit']"
+      class="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-input bg-background px-3 text-sm hover:bg-accent"
+    >
+      <ng-icon name="lucideArrowLeft" size="14" />
+      Volver al builder
+    </a>
+
+    <div class="flex items-center gap-2 text-sm">
+      <ng-icon name="lucideClock3" size="14" class="text-muted-foreground" />
+      <span class="font-medium">Sesiones de {{ flowName() || 'flujo' }}</span>
+    </div>
+
+    <div class="flex-1"></div>
+
+    <button
+      class="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-input bg-background px-3 text-sm hover:bg-accent disabled:opacity-60"
+      [disabled]="isLoading()"
+      (click)="refresh()"
+    >
+      <ng-icon name="lucideRefreshCw" size="14" [class.animate-spin]="isLoading()" />
+      Recargar
+    </button>
+  </div>
+
+  @if (isLoading()) {
+    <div class="flex flex-1 items-center justify-center">
+      <div class="text-center">
+        <div class="mb-3 inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-current border-r-transparent"></div>
+        <p class="text-muted-foreground text-sm">Cargando sesiones...</p>
+      </div>
+    </div>
+  } @else if (error()) {
+    <div class="flex flex-1 items-center justify-center p-4">
+      <div class="w-full max-w-md rounded-lg border border-destructive/30 bg-destructive/10 p-6">
+        <h3 class="mb-2 text-lg font-semibold text-destructive">Error al cargar sesiones</h3>
+        <p class="mb-4 text-sm text-muted-foreground">{{ error() }}</p>
+        <button
+          class="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+          (click)="refresh()"
+        >
+          Reintentar
+        </button>
+      </div>
+    </div>
+  } @else {
+    <div class="grid flex-1 grid-cols-1 overflow-hidden lg:grid-cols-[360px_1fr]">
+      <aside class="border-r border-border bg-card overflow-y-auto">
+        <div class="flex items-center justify-between border-b border-border px-4 py-3">
+          <h2 class="text-sm font-semibold">Listado</h2>
+          <span class="text-xs text-muted-foreground">{{ sessions().length }} sesiones</span>
+        </div>
+
+        @if (sessions().length === 0) {
+          <div class="p-6 text-center text-sm text-muted-foreground">
+            No hay sesiones para este flujo.
+          </div>
+        } @else {
+          @for (session of sessions(); track session.id) {
+            <button
+              class="flex w-full flex-col gap-1 border-b border-border px-4 py-3 text-left hover:bg-accent/60"
+              [class.bg-accent]="selectedSessionId() === session.id"
+              (click)="selectSession(session.id)"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-medium">#{{ session.id }}</span>
+                <span class="rounded-full px-2 py-0.5 text-[11px] font-medium" [class]="statusClass(session.status)">
+                  {{ statusLabel(session.status) }}
+                </span>
+              </div>
+              <div class="text-xs text-muted-foreground">Thread {{ session.thread }}</div>
+              <div class="text-xs text-muted-foreground">Actualizada {{ session.updatedAt | date:'short' }}</div>
+            </button>
+          }
+        }
+      </aside>
+
+      <section class="overflow-y-auto p-4">
+        @if (selectedSession()) {
+          <div class="rounded-lg border border-border bg-card p-5">
+            <div class="mb-4 flex items-center justify-between gap-3 border-b border-border pb-3">
+              <div>
+                <h3 class="text-lg font-semibold">Sesión #{{ selectedSession()!.id }}</h3>
+                <p class="text-sm text-muted-foreground">Flow {{ selectedSession()!.flow }} • Thread {{ selectedSession()!.thread }}</p>
+              </div>
+              <span class="rounded-full px-3 py-1 text-xs font-semibold" [class]="statusClass(selectedSession()!.status)">
+                {{ statusLabel(selectedSession()!.status) }}
+              </span>
+            </div>
+
+            <div class="grid gap-3 sm:grid-cols-2">
+              <div class="rounded-md border border-border bg-background px-3 py-2">
+                <p class="text-xs text-muted-foreground">Nodo actual</p>
+                <p class="text-sm font-medium">{{ selectedSession()!.currentNode ?? '—' }}</p>
+              </div>
+              <div class="rounded-md border border-border bg-background px-3 py-2">
+                <p class="text-xs text-muted-foreground">Inicio</p>
+                <p class="text-sm font-medium">{{ selectedSession()!.startedAt | date:'medium' }}</p>
+              </div>
+              <div class="rounded-md border border-border bg-background px-3 py-2 sm:col-span-2">
+                <p class="text-xs text-muted-foreground">Última actualización</p>
+                <p class="text-sm font-medium">{{ selectedSession()!.updatedAt | date:'medium' }}</p>
+              </div>
+            </div>
+
+            <div class="mt-4 rounded-md border border-border bg-background p-3">
+              <div class="mb-2 flex items-center gap-1.5 text-sm font-medium">
+                <ng-icon name="lucideGitBranch" size="14" class="text-muted-foreground" />
+                Variables
+                @if (isSessionLoading()) {
+                  <span class="ml-1 inline-block h-3 w-3 animate-spin rounded-full border-2 border-current border-r-transparent"></span>
+                }
+              </div>
+              <pre class="max-h-80 overflow-auto rounded-md bg-muted/50 p-3 text-xs leading-relaxed">{{ selectedSession()!.variables | json }}</pre>
+            </div>
+          </div>
+        } @else {
+          <div class="flex h-full items-center justify-center text-sm text-muted-foreground">
+            Selecciona una sesión para ver su detalle.
+          </div>
+        }
+      </section>
+    </div>
+  }
+</div>

@@ -1,0 +1,51 @@
+<div
+  class="absolute rounded-lg border-2 bg-card shadow-sm transition-shadow cursor-pointer select-none"
+  [class]="isSelected() ? 'border-primary shadow-md' : 'border-border hover:shadow-md'"
+  [style.left.px]="node().position.x"
+  [style.top.px]="node().position.y"
+  [style.width.px]="NODE_WIDTH"
+  [style.min-height.px]="nodeHeight"
+  (click)="onNodeClick($event)"
+>
+  <!-- Input port (left) -->
+  <div
+    class="absolute left-0 top-1/2 -translate-x-1/2 -translate-y-1/2 h-3 w-3 rounded-full border-2 border-primary bg-card cursor-crosshair z-10 hover:bg-primary transition-colors"
+    (mousedown)="onPortMouseDown($event, 'input')"
+    (mouseup)="onPortMouseUp($event, 'input')"
+  ></div>
+
+  <!-- Node header -->
+  <div
+    class="flex items-center gap-2 rounded-t-md px-3 py-2 cursor-grab active:cursor-grabbing"
+    [class]="def.colorClass"
+    (mousedown)="onHeaderMouseDown($event)"
+  >
+    <ng-icon [name]="def.icon" size="14" class="shrink-0" />
+    <span class="text-xs font-semibold truncate flex-1">{{ def.label }}</span>
+    @if (node().isEntry) {
+      <ng-icon name="lucideStar" size="12" class="shrink-0 text-yellow-500" title="Nodo de entrada" />
+    }
+  </div>
+
+  <!-- Node label -->
+  <div class="px-3 py-2">
+    <p class="text-sm font-medium truncate">{{ node().label }}</p>
+  </div>
+
+  <!-- Output ports (right) -->
+  @for (portId of outputPorts; track portId; let i = $index) {
+    <div
+      class="absolute right-0 translate-x-1/2 h-3 w-3 rounded-full border-2 border-primary bg-card cursor-crosshair z-10 hover:bg-primary transition-colors"
+      [style.top.px]="nodeHeight / (outputPorts.length + 1) * (i + 1)"
+      [style.margin-top.px]="-6"
+      (mousedown)="onPortMouseDown($event, portId)"
+      (mouseup)="onPortMouseUp($event, portId)"
+    >
+      @if (portId !== 'output') {
+        <span
+          class="absolute right-full top-1/2 -translate-y-1/2 mr-1.5 text-xs text-muted-foreground whitespace-nowrap"
+        >{{ portId }}</span>
+      }
+    </div>
+  }
+</div>

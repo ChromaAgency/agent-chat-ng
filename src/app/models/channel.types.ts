@@ -13,6 +13,7 @@ export interface Channel {
   createdAt: Date;
   agent: number;
   accessToken: string;
+  flow?: number | null;
 }
 
 export interface ApiChannel {
@@ -26,6 +27,7 @@ export interface ApiChannel {
   created_at: string;
   agent: number;
   access_token: string;
+  flow?: number | null;
 }
 
 export interface NewChannel {

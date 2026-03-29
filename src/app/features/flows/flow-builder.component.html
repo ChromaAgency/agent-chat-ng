@@ -1,0 +1,56 @@
+<div class="flex h-full flex-col bg-background">
+  <!-- Toolbar -->
+  <app-flow-toolbar
+    [flowName]="state.flowName()"
+    [flowDescription]="state.flowDescription()"
+    [isSaving]="isSaving()"
+    [isActive]="state.flowIsActive()"
+    [hasUnsavedChanges]="state.hasUnsavedChanges()"
+    [canViewSessions]="!!state.flowId()"
+    [saveError]="saveError()"
+    (flowNameChange)="state.flowName.set($event)"
+    (flowDescriptionChange)="state.flowDescription.set($event)"
+    (isActiveChange)="state.flowIsActive.set($event)"
+    (save)="save()"
+    (back)="goBack()"
+    (assignChannels)="openChannelDialog()"
+    (viewSessions)="goToSessions()"
+  />
+
+  <!-- Three-panel body -->
+  <div class="flex flex-1 overflow-hidden">
+    <!-- Left: Node palette -->
+    <app-node-palette class="shrink-0" />
+
+    <!-- Center: Canvas -->
+    @if (isLoading()) {
+      <div class="flex flex-1 items-center justify-center">
+        <div class="text-center">
+          <div class="mb-3 inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-current border-r-transparent"></div>
+          <p class="text-muted-foreground text-sm">Cargando flujo...</p>
+        </div>
+      </div>
+    } @else {
+      <app-flow-canvas class="flex-1 overflow-hidden" />
+    }
+
+    <!-- Right: Properties panel -->
+    @if (state.selectedNode()) {
+      <app-node-properties
+        class="shrink-0"
+        [node]="state.selectedNode()!"
+        (nodeUpdated)="state.updateNodeData($event.localId, $event)"
+        (markEntry)="state.markNodeEntry($event)"
+        (deleteNode)="state.deleteNode($event)"
+      />
+    }
+  </div>
+</div>
+
+<!-- Channel assignment dialog -->
+@if (showChannelDialog()) {
+  <app-channel-assign-dialog
+    [flowId]="state.flowId()"
+    (close)="closeChannelDialog()"
+  />
+}

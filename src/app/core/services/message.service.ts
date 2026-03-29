@@ -1,40 +1,53 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
-import type { Message, NewMessage } from '../../models/message.types';
 import { map, Observable } from 'rxjs';
+import { MessageMapper } from '../mappers/message.mapper';
+import type { ApiResult } from '../../models/thread.types';
+import type { ApiMessage, Message, NewMessage } from '../../models/message.types';
 
 /**
- * MessageService - CRUD operations for messages
- * Basado en agent-chat/src/services/messageService.ts
+ * MessageService - Operaciones para mensajes en un thread dentro de un canal
  */
 @Injectable({
   providedIn: 'root',
 })
 export class MessageService {
-  http = inject(HttpClient);
-  private readonly baseUrl = `${environment.apiUrl}/api/messages/`;
+  private readonly http = inject(HttpClient);
+  private readonly baseUrl = `${environment.apiUrl}/api/chat/channels`;
 
-  /**
-   * Get messages by thread ID
-   */
-  getByThreadId(threadId: number): Observable<Message[]> {
-    return this.http.get<{ results: Message[] }>(`${this.baseUrl}?thread_id=${threadId}`).pipe(
-      map((data) => data.results || [])
-    );
+  private getMessagesUrl(channelId: string, threadId: string): string {
+    return `${this.baseUrl}/${channelId}/threads/${threadId}/messages/`;
   }
 
-  /**
-   * Create a new message
-   */
-  create(newMessage: NewMessage): Observable<Message> {
-    return this.http.post<Message>(this.baseUrl, newMessage);
+  private getMessageUrl(channelId: string, threadId: string, messageId: string): string {
+    return `${this.getMessagesUrl(channelId, threadId)}${messageId}/`;
   }
 
-  /**
-   * Delete a message
-   */
-  delete(id: string): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}${id}/`);
+  getByThread(channelId: string, threadId: string): Observable<Message[]> {
+    return this.http
+      .get<ApiResult<ApiMessage> | ApiMessage[]>(this.getMessagesUrl(channelId, threadId))
+      .pipe(
+        map((response) => {
+          const results = Array.isArray(response) ? response : response.results;
+          return results.map((item) => MessageMapper.toDomain(item));
+        })
+      );
+  }
+
+  getById(channelId: string, threadId: string, messageId: string): Observable<Message> {
+    return this.http
+      .get<ApiMessage>(this.getMessageUrl(channelId, threadId, messageId))
+      .pipe(map((apiMessage) => MessageMapper.toDomain(apiMessage)));
+  }
+
+  create(channelId: string, threadId: string, newMessage: NewMessage): Observable<Message> {
+    return this.http
+      .post<ApiMessage>(this.getMessagesUrl(channelId, threadId), newMessage)
+      .pipe(map((apiMessage) => MessageMapper.toDomain(apiMessage)));
+  }
+
+  delete(channelId: string, threadId: string, messageId: string): Observable<void> {
+    return this.http.delete<void>(this.getMessageUrl(channelId, threadId, messageId));
   }
 }

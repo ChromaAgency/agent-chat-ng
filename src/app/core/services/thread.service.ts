@@ -1,52 +1,54 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { httpResource } from '@angular/common/http';
+import { map, Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ThreadMapper } from '../mappers/thread.mapper';
 import {
-  type ApiThread,
   type ApiResult,
-  type Thread,
+  type ApiThread,
   type NewThread,
+  type Thread,
 } from '../../models/thread.types';
-import { map, Observable } from 'rxjs';
-import { httpResource } from '@angular/common/http';
 
 /**
- * ThreadService - CRUD operations using httpResource and HttpClient
- * Follows the same pattern as AgentService
+ * ThreadService - Operaciones de threads dentro de un canal
  */
 @Injectable({
   providedIn: 'root',
 })
 export class ThreadService {
-  http = inject(HttpClient);
-  private readonly baseUrl = `${environment.apiUrl}/api/threads/`;
+  private readonly http = inject(HttpClient);
+  private readonly baseUrl = `${environment.apiUrl}/api/chat/channels`;
 
-  /**
-   * Signal que controla el threadId para obtener un thread específico
-   */
+  private readonly channelId = signal<string | null>(null);
   private readonly threadId = signal<string | null>(null);
 
-  /**
-   * Resource for fetching all threads
-   */
-  readonly threadsResource = httpResource<ApiResult<ApiThread>>(() => ({
-    url: this.baseUrl,
-  }));
+  readonly threadsResource = httpResource<ApiResult<ApiThread>>(() => {
+    const currentChannelId = this.channelId();
+    if (!currentChannelId) return undefined;
+
+    return {
+      url: this.getThreadsUrl(currentChannelId),
+    };
+  });
 
   readonly threads = computed<Thread[]>(() => {
     const apiThreadsRes = this.threadsResource.value();
     const apiThreads = apiThreadsRes?.results;
     if (!apiThreads) return [];
-    return apiThreads.map(ThreadMapper.toDomain) || [];
+    return apiThreads.map(ThreadMapper.toDomain);
   });
 
-  /**
-   * Resource for fetching a single thread by ID
-   */
-  readonly threadResource = httpResource<ApiThread>(() => ({
-    url: `${this.baseUrl}${this.threadId()}/`,
-  }));
+  readonly threadResource = httpResource<ApiThread>(() => {
+    const currentChannelId = this.channelId();
+    const currentThreadId = this.threadId();
+    if (!currentChannelId || !currentThreadId) return undefined;
+
+    return {
+      url: this.getThreadUrl(currentChannelId, currentThreadId),
+    };
+  });
 
   readonly thread = computed<Thread | null>(() => {
     const apiThread = this.threadResource.value();
@@ -54,11 +56,14 @@ export class ThreadService {
     return ThreadMapper.toDomain(apiThread);
   });
 
-  /**
-   * Load a specific thread by ID
-   */
-  loadThread(id: string): void {
-    this.threadId.set(id);
+  loadChannel(channelId: string): void {
+    this.channelId.set(channelId);
+    this.threadsResource.reload();
+  }
+
+  loadThread(channelId: string, threadId: string): void {
+    this.channelId.set(channelId);
+    this.threadId.set(threadId);
     this.threadResource.reload();
   }
 
@@ -67,87 +72,67 @@ export class ThreadService {
     this.threadResource.reload();
   }
 
-  getThread(): Observable<Thread> {
-    return this.http.get<ApiThread>(`${this.baseUrl}${this.threadId()}/`).pipe(
+  resetChannel(): void {
+    this.channelId.set(null);
+    this.threadId.set(null);
+    this.threadsResource.reload();
+    this.threadResource.reload();
+  }
+
+  getThread(channelId: string, threadId: string): Observable<Thread> {
+    return this.http.get<ApiThread>(this.getThreadUrl(channelId, threadId)).pipe(
       map((apiThread) => ThreadMapper.toDomain(apiThread))
     );
   }
 
-  getThreads(): Observable<Thread[]> {
-    const response = this.http.get<ApiResult<ApiThread>>(`${this.baseUrl}`).pipe(
-      map((apiResult) => apiResult.results.map(ThreadMapper.toDomain))
+  getThreads(channelId: string): Observable<Thread[]> {
+    this.channelId.set(channelId);
+
+    return this.http.get<ApiResult<ApiThread>>(this.getThreadsUrl(channelId)).pipe(
+      map((apiResult) => apiResult.results.map(ThreadMapper.toDomain)),
+      tap(() => this.threadsResource.reload())
     );
-    response.subscribe({
-      next: () => {
-        this.threadsResource.reload();
-      },
-      error: (err) => {
-        throw new Error('Error al obtener threads, contacte un administrador');
-      }
-    });
-    return response;
   }
 
-  /**
-   * Create a new thread
-   */
-  async createThread(newThread: NewThread) {
+  createThread(channelId: string, newThread: NewThread): Observable<Thread> {
     const apiThread = ThreadMapper.toApi(newThread as Thread);
 
-    const response = await this.http.post<ApiThread>(`${this.baseUrl}`, apiThread);
-    response.subscribe({
-      next: (data) => {
-        const createdThread = ThreadMapper.toDomain(data);
-        this.loadThread(createdThread.id);
-      },
-      error: (err) => {
-        throw new Error('Error al crear thread, contacte un administrador');
-      },
-      complete: () => {
+    return this.http.post<ApiThread>(this.getThreadsUrl(channelId), apiThread).pipe(
+      map((data) => ThreadMapper.toDomain(data)),
+      tap((createdThread) => {
+        this.loadThread(channelId, createdThread.id);
         this.threadsResource.reload();
-      }
-    });
-    return response;
+      })
+    );
   }
 
-  /**
-   * Update a thread
-   */
-  async updateThread(thread: Thread): Promise<Observable<ApiThread>> {
+  updateThread(channelId: string, threadId: string, thread: Partial<Thread>): Observable<Thread> {
     const apiThread = ThreadMapper.toApi(thread);
-    const response = await this.http.put<ApiThread>(`${this.baseUrl}${this.threadId()}/`, apiThread);
-    response.subscribe({
-      next: (data) => {
-        const updatedThread = ThreadMapper.toDomain(data);
-        this.loadThread(updatedThread.id);
-      },
-      error: (err) => {
-        throw new Error('Error al actualizar thread, contacte un administrador');
-      },
-      complete: () => {
+
+    return this.http.put<ApiThread>(this.getThreadUrl(channelId, threadId), apiThread).pipe(
+      map((data) => ThreadMapper.toDomain(data)),
+      tap((updatedThread) => {
+        this.loadThread(channelId, updatedThread.id);
         this.threadResource.reload();
         this.threadsResource.reload();
-      }
-    });
-    return response;
+      })
+    );
   }
 
-  /**
-   * Delete a thread
-   */
-  async deleteThread(id: string): Promise<Observable<any>> {
-    const response = await this.http.delete(`${this.baseUrl}${id}/`);
-    response.subscribe({
-      next: () => {
+  deleteThread(channelId: string, threadId: string): Observable<void> {
+    return this.http.delete<void>(this.getThreadUrl(channelId, threadId)).pipe(
+      tap(() => {
         this.resetThread();
-      },
-      error: (err) => {
-        throw new Error('Error al eliminar thread, contacte un administrador');
-      },
-      complete: () => {
         this.threadsResource.reload();
-      }
-    });
-    return response;
+      })
+    );
+  }
+
+  private getThreadsUrl(channelId: string): string {
+    return `${this.baseUrl}/${channelId}/threads/`;
+  }
+
+  private getThreadUrl(channelId: string, threadId: string): string {
+    return `${this.getThreadsUrl(channelId)}${threadId}/`;
   }
 }

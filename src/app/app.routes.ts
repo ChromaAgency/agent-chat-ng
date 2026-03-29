@@ -98,6 +98,40 @@ export const routes: Routes = [
               },
             ],
           },
+          // Flows
+          {
+            path: 'flows',
+            loadComponent: () =>
+              import('./features/flows/flow-layout.component').then((m) => m.FlowLayoutComponent),
+            children: [
+              {
+                path: '',
+                loadComponent: () =>
+                  import('./features/flows/flow-list.component').then((m) => m.FlowListComponent),
+              },
+              {
+                path: 'new',
+                loadComponent: () =>
+                  import('./features/flows/flow-builder-page.component').then(
+                    (m) => m.FlowBuilderPageComponent
+                  ),
+              },
+              {
+                path: ':id/edit',
+                loadComponent: () =>
+                  import('./features/flows/flow-builder-page.component').then(
+                    (m) => m.FlowBuilderPageComponent
+                  ),
+              },
+              {
+                path: ':id/sessions',
+                loadComponent: () =>
+                  import('./features/flows/flow-sessions.component').then(
+                    (m) => m.FlowSessionsComponent
+                  ),
+              },
+            ],
+          },
           // Chats
           {
             path: 'chats',
@@ -112,7 +146,7 @@ export const routes: Routes = [
                   ),
               },
               {
-                path: ':id',
+                path: ':channelId/:threadId',
                 loadComponent: () =>
                   import('./features/chats/chat-page.component').then(
                     (m) => m.ChatPageComponent

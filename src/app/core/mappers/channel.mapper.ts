@@ -16,6 +16,7 @@ export class ChannelMapper {
       createdAt: new Date(apiChannel.created_at),
       agent: apiChannel.agent,
       accessToken: apiChannel.access_token,
+      flow: apiChannel.flow ?? null,
     };
   }
 

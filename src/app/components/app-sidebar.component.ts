@@ -1,6 +1,6 @@
 import { Component, computed, HostListener, inject, signal } from '@angular/core';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
-import {  lucideCommand, lucideGauge, lucideMessageSquare, lucideFolderOpen, lucideSettings2, lucideSettings, lucideCircleHelp, lucideSearch } from '@ng-icons/lucide';
+import {  lucideCommand, lucideGauge, lucideMessageSquare, lucideFolderOpen, lucideSettings2, lucideSettings, lucideCircleHelp, lucideSearch, lucideGitBranch } from '@ng-icons/lucide';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { AuthService } from '../core/services/auth.service';
 import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
@@ -20,7 +20,8 @@ import { lastValueFrom } from 'rxjs';
     lucideSettings2,
     lucideSettings,
     lucideCircleHelp,
-    lucideSearch
+    lucideSearch,
+    lucideGitBranch
   })],
 
   template: `
@@ -160,6 +161,11 @@ export class AppSidebarComponent {
       title: 'Agentes',
       url: '/app/agents',
       icon: 'lucideSettings2',
+    },
+    {
+      title: 'Flujos',
+      url: '/app/flows',
+      icon: 'lucideGitBranch',
     },
   ]);
 
