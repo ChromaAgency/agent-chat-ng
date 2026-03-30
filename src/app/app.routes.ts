@@ -23,6 +23,13 @@ export const routes: Routes = [
           import('./features/landing/oauth-callback.component').then((m) => m.OAuthCallbackComponent),
       },
       {
+        path: 'whatsapp/embedded-signup/callback',
+        loadComponent: () =>
+          import('./features/channels/whatsapp-embedded-signup-callback.component').then(
+            (m) => m.WhatsAppEmbeddedSignupCallbackComponent
+          ),
+      },
+      {
         path: 'app',
         canActivateChild: [isLoggedInGuard],
         loadComponent: () =>

@@ -1,7 +1,6 @@
-import { Component, signal, computed } from '@angular/core';
+import { Component, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { resource } from '@angular/core';
 import { ChannelService } from '../../core/services/channel.service';
 import type { Channel } from '../../models/channel.types';
 import { injectQuery } from '@tanstack/angular-query-experimental';
@@ -51,7 +50,7 @@ import { HlmButton } from '@spartan-ng/helm/button';
           <div class="text-center">
             <p class="text-muted-foreground mb-4">No hay canales configurados</p>
             <a 
-              routerLink="/channels/new" 
+              routerLink="/app/channels/new" 
               class="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90"
             >
               Crear tu primer canal
@@ -91,17 +90,23 @@ import { HlmButton } from '@spartan-ng/helm/button';
                     <span class="ml-2 font-mono text-xs">{{ truncateId(channel.externalId) }}</span>
                   </div>
                 }
-                @if (channel.agent) {
+                @if (channel.agent != null && channel.agent !== '') {
                   <div>
                     <span class="text-muted-foreground">Agente:</span>
                     <span class="ml-2">ID {{ channel.agent }}</span>
+                  </div>
+                }
+                @if (channel.flow != null) {
+                  <div>
+                    <span class="text-muted-foreground">Flow:</span>
+                    <span class="ml-2">ID {{ channel.flow }}</span>
                   </div>
                 }
               </div>
 
               <div class="flex gap-2 pt-4 border-t border-border">
                 <a 
-                  [routerLink]="['/channels', channel.id, 'edit']" 
+                  [routerLink]="['/app/channels', channel.id, 'edit']" 
                   class="inline-flex h-8 flex-1 items-center justify-center rounded-md border border-input bg-background px-3 text-sm hover:bg-accent hover:text-accent-foreground"
                 >
                   Editar
@@ -149,7 +154,7 @@ import { HlmButton } from '@spartan-ng/helm/button';
   `,
 })
 export class ChannelListComponent {
-  private channelService = new ChannelService();
+  private readonly channelService = inject(ChannelService);
   private channelQuery = injectQuery(() => ({
     queryKey: ['channels'],
     queryFn: () => this.channelService.getAll(),

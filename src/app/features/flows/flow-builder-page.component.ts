@@ -4,7 +4,10 @@ import { FlowBuilderComponent } from './flow-builder.component';
 
 @Component({
   selector: 'app-flow-builder-page',
-  template: `<app-flow-builder [flowId]="id()" />`,
+  host: {
+    class: 'block h-full min-h-0',
+  },
+  template: `<app-flow-builder class="block h-full min-h-0" [flowId]="id()" />`,
   imports: [FlowBuilderComponent],
 })
 export class FlowBuilderPageComponent implements OnInit, OnDestroy {

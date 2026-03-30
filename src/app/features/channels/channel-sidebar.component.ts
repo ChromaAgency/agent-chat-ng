@@ -1,10 +1,9 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { PageSidebarComponent } from '../../components/page-sidebar.component';
 import { ChannelService } from '../../core/services/channel.service';
-import { HlmIcon } from '@spartan-ng/helm/icon';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus } from '@ng-icons/lucide';
 
@@ -32,7 +31,8 @@ import { lucidePlus } from '@ng-icons/lucide';
                     hlmInput
                     type="search"
                     placeholder="Search channels..."
-                    [(ngModel)]="searchQuery"
+                    [ngModel]="searchQuery()"
+                    (ngModelChange)="searchQuery.set($event)"
                     class="w-full"
                 />
             </div>
@@ -53,7 +53,7 @@ import { lucidePlus } from '@ng-icons/lucide';
                 } @else {
                     @for (channel of filteredChannels(); track channel.id) {
                         <a
-                            [routerLink]="['/channels', channel.id]"
+                            [routerLink]="['/app/channels', channel.id, 'edit']"
                             routerLinkActive="bg-accent"
                             class="block p-3 rounded-md hover:bg-accent/50 transition-colors cursor-pointer"
                         >
@@ -69,7 +69,7 @@ import { lucidePlus } from '@ng-icons/lucide';
                     hlmBtn
                     variant="outline"
                     class="w-full"
-                    [routerLink]="['/channels/new']"
+                    [routerLink]="['/app/channels/new']"
                 >
                     <ng-icon name="lucidePlus" class="mr-2" size="sm" />
                     New Channel
@@ -81,7 +81,7 @@ import { lucidePlus } from '@ng-icons/lucide';
 export class ChannelSidebarComponent {
     private channelService = inject(ChannelService);
 
-    searchQuery = '';
+    searchQuery = signal('');
 
     channels = computed(() => this.channelService.channels() || []);
     isLoading = computed(() => this.channelService.channelsResource.isLoading());
@@ -89,7 +89,7 @@ export class ChannelSidebarComponent {
 
     filteredChannels = computed(() => {
         const channels = this.channels();
-        const query = this.searchQuery.toLowerCase().trim();
+        const query = this.searchQuery().toLowerCase().trim();
         if (!query) return channels;
         return channels.filter(
             (c) =>

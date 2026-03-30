@@ -10,11 +10,13 @@ import {
   signal,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Subscription, lastValueFrom } from 'rxjs';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { MessageService } from '../../core/services/message.service';
 import { WebSocketService } from '../../core/services/websocket.service';
+import { AuthService } from '../../core/services/auth.service';
 import type { Message } from '../../models/message.types';
 import type { WsEvent } from '../../models/thread.types';
 
@@ -108,7 +110,7 @@ import type { WsEvent } from '../../models/thread.types';
             #messageInput
             type="text"
             [ngModel]="newMessageText()"
-            (ngModelChange)="newMessageText.set($event)"
+            (ngModelChange)="onMessageDraftChange($event)"
             (input)="onTypingInput()"
             (keydown.enter)="sendMessage()"
             (blur)="notifyTyping(false)"
@@ -123,6 +125,14 @@ import type { WsEvent } from '../../models/thread.types';
             {{ isSending() ? 'Enviando...' : 'Enviar' }}
           </button>
         </div>
+
+        @if (sendError()) {
+          <div class="px-4 pb-4">
+            <p class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+              {{ sendError() }}
+            </p>
+          </div>
+        }
       </div>
 
       <aside class="flex w-80 flex-col border-l border-gray-200 bg-white p-4">
@@ -170,14 +180,17 @@ import type { WsEvent } from '../../models/thread.types';
 export class ChatPageComponent implements OnDestroy {
   private readonly messageService = inject(MessageService);
   private readonly wsService = inject(WebSocketService);
+  private readonly authService = inject(AuthService);
 
   channelId = input.required<string>();
   threadId = input.required<string>();
 
-  currentUserId = 1;
+  currentUserIdFromToken = computed(() => this.getCurrentUserIdFromToken());
+  currentUserId = signal<number | null>(null);
   newMessageText = signal('');
   isSending = signal(false);
   isOtherUserTyping = signal(false);
+  sendError = signal<string | null>(null);
 
   @ViewChild('scrollArea') scrollArea!: ElementRef<HTMLDivElement>;
   @ViewChild('messagesEnd') messagesEnd!: ElementRef<HTMLDivElement>;
@@ -207,6 +220,27 @@ export class ChatPageComponent implements OnDestroy {
   });
 
   constructor() {
+    effect(() => {
+      const tokenUserId = this.currentUserIdFromToken();
+      const chatUserId = this.currentUserId();
+      const messages = this.messages();
+
+      if (chatUserId !== null || tokenUserId === null || messages.length === 0) {
+        return;
+      }
+
+      const sameSender = messages.find((message) => message.sender === tokenUserId);
+      if (sameSender) {
+        this.currentUserId.set(tokenUserId);
+        return;
+      }
+
+      const sameUser = messages.find((message) => message.user === tokenUserId);
+      if (sameUser) {
+        this.currentUserId.set(sameUser.sender);
+      }
+    });
+
     effect((onCleanup) => {
       const currentThreadId = this.threadId();
       this.channelId();
@@ -221,17 +255,20 @@ export class ChatPageComponent implements OnDestroy {
         },
       });
 
+      const currentUserId = this.currentUserId() ?? this.currentUserIdFromToken();
+
       this.wsService.send({
         type: 'join_thread',
         thread_id: Number(currentThreadId),
-        user_id: this.currentUserId,
+        ...(currentUserId !== null ? { user_id: currentUserId } : {}),
       });
 
       onCleanup(() => {
+        const cleanupUserId = this.currentUserId() ?? this.currentUserIdFromToken();
         this.wsService.send({
           type: 'leave_thread',
           thread_id: Number(currentThreadId),
-          user_id: this.currentUserId,
+          ...(cleanupUserId !== null ? { user_id: cleanupUserId } : {}),
         });
         this.wsSubscription?.unsubscribe();
         this.wsSubscription = null;
@@ -254,7 +291,22 @@ export class ChatPageComponent implements OnDestroy {
   }
 
   isCurrentUserMessage(message: Message): boolean {
-    return message.sender === this.currentUserId || message.user === this.currentUserId;
+    const chatUserId = this.currentUserId();
+    const tokenUserId = this.currentUserIdFromToken();
+
+    if (chatUserId === null && tokenUserId === null) {
+      return false;
+    }
+
+    if (chatUserId !== null && message.sender === chatUserId) {
+      return true;
+    }
+
+    if (tokenUserId !== null && message.user === tokenUserId) {
+      return true;
+    }
+
+    return false;
   }
 
   formatTime(time: string): string {
@@ -265,6 +317,10 @@ export class ChatPageComponent implements OnDestroy {
   }
 
   onTypingInput(): void {
+    if (this.sendError()) {
+      this.sendError.set(null);
+    }
+
     this.notifyTyping(true);
 
     if (this.outgoingTypingTimer) {
@@ -278,7 +334,9 @@ export class ChatPageComponent implements OnDestroy {
 
   notifyTyping(isTyping: boolean): void {
     const threadId = Number(this.threadId());
-    if (!Number.isFinite(threadId) || this.sentTypingState === isTyping) {
+    const currentUserId = this.currentUserId() ?? this.currentUserIdFromToken();
+
+    if (!Number.isFinite(threadId) || this.sentTypingState === isTyping || currentUserId === null) {
       return;
     }
 
@@ -286,7 +344,7 @@ export class ChatPageComponent implements OnDestroy {
     this.wsService.send({
       type: 'typing',
       thread_id: threadId,
-      user_id: this.currentUserId,
+      user_id: currentUserId,
       is_typing: isTyping,
     });
   }
@@ -295,23 +353,40 @@ export class ChatPageComponent implements OnDestroy {
     const content = this.newMessageText().trim();
     if (!content) return;
 
+    this.sendError.set(null);
     this.isSending.set(true);
 
     try {
-      await lastValueFrom(
+      const currentUserId = this.currentUserId() ?? this.currentUserIdFromToken();
+      if (currentUserId === null) {
+        this.sendError.set('No se pudo identificar el usuario actual. Recargá la sesión e intentá nuevamente.');
+        return;
+      }
+
+      const createdMessage = await lastValueFrom(
         this.messageService.create(this.channelId(), this.threadId(), {
           content,
-          sender: this.currentUserId,
+          sender: currentUserId,
         })
       );
+
+      this.currentUserId.set(createdMessage.sender);
 
       this.newMessageText.set('');
       this.notifyTyping(false);
       await this.messageQuery.refetch();
     } catch (error) {
+      this.sendError.set(this.buildSendErrorMessage(error));
       console.error('Error al enviar mensaje:', error);
     } finally {
       this.isSending.set(false);
+    }
+  }
+
+  onMessageDraftChange(value: string): void {
+    this.newMessageText.set(value);
+    if (this.sendError()) {
+      this.sendError.set(null);
     }
   }
 
@@ -325,7 +400,8 @@ export class ChatPageComponent implements OnDestroy {
         break;
       }
       case 'typing_indicator': {
-        const isOtherUser = event.user_id !== this.currentUserId;
+        const currentUserId = this.currentUserId() ?? this.currentUserIdFromToken();
+        const isOtherUser = currentUserId === null || event.user_id !== currentUserId;
         const sameThread = String(event.thread_id) === this.threadId();
         const shouldShow = isOtherUser && sameThread && event.is_typing;
 
@@ -368,5 +444,109 @@ export class ChatPageComponent implements OnDestroy {
       clearTimeout(this.incomingTypingTimer);
       this.incomingTypingTimer = null;
     }
+  }
+
+  private buildSendErrorMessage(error: unknown): string {
+    if (error instanceof HttpErrorResponse) {
+      if (error.status === 0) {
+        return 'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo nuevamente.';
+      }
+
+      const detail = this.extractApiErrorDetail(error.error);
+      if (detail) {
+        return detail;
+      }
+
+      if (error.status >= 500) {
+        return 'El servidor tuvo un problema al enviar el mensaje. Inténtalo nuevamente en unos segundos.';
+      }
+
+      return `No se pudo enviar el mensaje (HTTP ${error.status}).`;
+    }
+
+    if (error instanceof Error && error.message) {
+      return error.message;
+    }
+
+    return 'No se pudo enviar el mensaje. Inténtalo nuevamente.';
+  }
+
+  private extractApiErrorDetail(payload: unknown): string | null {
+    if (typeof payload === 'string' && payload.trim()) {
+      return payload.trim();
+    }
+
+    if (!payload || typeof payload !== 'object') {
+      return null;
+    }
+
+    const data = payload as Record<string, unknown>;
+
+    const detail = data['detail'];
+    if (typeof detail === 'string' && detail.trim()) {
+      return detail.trim();
+    }
+
+    const nonFieldErrors = data['non_field_errors'];
+    if (Array.isArray(nonFieldErrors)) {
+      const firstMessage = nonFieldErrors.find(
+        (entry): entry is string => typeof entry === 'string' && entry.trim().length > 0
+      );
+      if (firstMessage) {
+        return firstMessage.trim();
+      }
+    }
+
+    for (const value of Object.values(data)) {
+      if (typeof value === 'string' && value.trim()) {
+        return value.trim();
+      }
+
+      if (Array.isArray(value)) {
+        const firstMessage = value.find(
+          (entry): entry is string => typeof entry === 'string' && entry.trim().length > 0
+        );
+        if (firstMessage) {
+          return firstMessage.trim();
+        }
+      }
+    }
+
+    return null;
+  }
+
+  private getCurrentUserIdFromToken(): number | null {
+    const token = this.authService.getAccessToken();
+    if (!token) {
+      return null;
+    }
+
+    const parts = token.split('.');
+    if (parts.length < 2) {
+      return null;
+    }
+
+    try {
+      const base64Url = parts[1];
+      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+      const payload = JSON.parse(atob(padded)) as Record<string, unknown>;
+      const rawUserId = payload['user_id'] ?? payload['id'] ?? payload['sub'];
+
+      if (typeof rawUserId === 'number' && Number.isFinite(rawUserId)) {
+        return rawUserId;
+      }
+
+      if (typeof rawUserId === 'string') {
+        const parsed = Number(rawUserId.trim());
+        if (Number.isFinite(parsed)) {
+          return parsed;
+        }
+      }
+    } catch {
+      return null;
+    }
+
+    return null;
   }
 }

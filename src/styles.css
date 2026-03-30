@@ -79,6 +79,16 @@ color-scheme: dark;
 * {
 @apply border-border outline-ring/50;
 }
+html,
+body {
+height: 100%;
+}
+
+app-root {
+display: block;
+height: 100%;
+}
+
 body {
 @apply bg-background text-foreground;
 }

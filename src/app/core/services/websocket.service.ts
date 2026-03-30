@@ -15,7 +15,7 @@ export class WebSocketService {
   private readonly platformId = inject(PLATFORM_ID);
   private wsSubject: WebSocketSubject<WsEvent | WsCommand> | null = null;
 
-  connect(threadId: string): Observable<WsEvent> {
+  connect(threadId: string, token?: string): Observable<WsEvent> {
     if (!isPlatformBrowser(this.platformId)) {
       return EMPTY;
     }
@@ -23,7 +23,7 @@ export class WebSocketService {
     this.disconnect();
 
     this.wsSubject = webSocket<WsEvent | WsCommand>({
-      url: this.getThreadWsUrl(threadId),
+      url: this.getThreadWsUrl(threadId, token),
       deserializer: ({ data }) => JSON.parse(data) as WsEvent,
       serializer: (value) => JSON.stringify(value),
     });
@@ -40,11 +40,15 @@ export class WebSocketService {
     this.wsSubject?.next(command);
   }
 
-  private getThreadWsUrl(threadId: string): string {
+  private getThreadWsUrl(threadId: string, token?: string): string {
     const normalizedApiUrl = environment.apiUrl.replace(/\/$/, '');
     const wsBaseUrl = normalizedApiUrl
       .replace(/^https:\/\//, 'wss://')
       .replace(/^http:\/\//, 'ws://');
+
+    if (token) {
+      return `${wsBaseUrl}/ws/chat/${threadId}/?token=${encodeURIComponent(token)}`;
+    }
 
     return `${wsBaseUrl}/ws/chat/${threadId}/`;
   }

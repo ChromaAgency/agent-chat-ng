@@ -3,8 +3,8 @@
  */
 export const environment = {
   production: false,
-  apiUrl: 'https://quantum-agents-api.quantumcorp.com.mx', // Ajusta esto según tu configuración
+  apiUrl: 'http://localhost:8000', // Ajusta esto según tu configuración
   redirectUri: 'http://localhost:4200/oauth/callback',
-  clientId: 'h6NdZPcNBYx1S1rt2utGymQM5vxw1VDda0I0CjhB', // Reemplaza con tu client ID real
-  secretId: 'DCFV3q7240MelbwAtMDsegJXncyHQljHck3HC1XHDLPvaDIYxOCEevk0Fl9hKUTwu4t909Wvo9f9CRrDbsqIINzm5gdLnZ0peburAhgbFvT0jVNVbVlR6GHDT0YoUOrf', // Reemplaza con tu client secret real
+  clientId: 'biPbt6uHP3pjKAwkCjbZLG6xHPPMwdUcR5rY5Uy7', // Reemplaza con tu client ID real
+  secretId: 'NzbH8s9hd9v4hjma16pgk4CyCbXJPWDMu3V8AFzMJFuf1WbkUIYQ9WVKgDiSNnJc8cnL6AS6PkW955XA6HMU6C80bTYOeenubRuV5w6jOD4o9A4AL2z2HGKe0TOmHUi8', // Reemplaza con tu client secret real
 };

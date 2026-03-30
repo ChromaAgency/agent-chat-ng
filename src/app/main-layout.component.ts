@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, ViewEncapsulation } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AppSidebarComponent } from './components/app-sidebar.component';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
@@ -31,7 +32,7 @@ import { PageSidebarService } from './core/services/page-sidebar.service';
 
         <ng-container [ngComponentOutlet]="contentComponent()" />
       }
-      <main class="h-full w-full p-4" hlmSidebarInset>
+      <main [class]="insetMainClasses()" hlmSidebarInset>
         <router-outlet />
       </main>
     </app-sidebar>
@@ -39,6 +40,18 @@ import { PageSidebarService } from './core/services/page-sidebar.service';
 })
 export class MainLayoutComponent { 
   private pageSidebarService = inject(PageSidebarService);
+  private router = inject(Router);
+
   contentComponent = computed(() => this.pageSidebarService.content());
+  private isFlowBuilderRoute(): boolean {
+    const cleanUrl = this.router.url.split('?')[0];
+    return /^\/app\/flows\/(new|\d+\/edit)$/.test(cleanUrl);
+  }
+
+  insetMainClasses(): string {
+    return this.isFlowBuilderRoute()
+      ? 'w-full h-[calc(100svh-var(--header-height))] min-h-0 p-0 overflow-hidden'
+      : 'h-full w-full p-4';
+  }
 
 }

@@ -19,6 +19,9 @@ import { ChannelAssignDialogComponent } from './components/channel-assign-dialog
 
 @Component({
   selector: 'app-flow-builder',
+  host: {
+    class: 'block h-full min-h-0',
+  },
   templateUrl: './flow-builder.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [

@@ -5,6 +5,9 @@ import { FlowSidebarComponent } from './flow-sidebar.component';
 
 @Component({
   selector: 'flow-layout',
+  host: {
+    class: 'block h-full min-h-0',
+  },
   template: `<router-outlet />`,
   imports: [RouterModule],
 })

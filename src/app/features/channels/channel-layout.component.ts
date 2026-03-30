@@ -5,6 +5,7 @@ import { RouterModule } from '@angular/router';
 
 @Component({
     selector: 'channel-layout',
+    standalone: true,
     template: `<router-outlet />`,
     imports: [RouterModule]
 })
