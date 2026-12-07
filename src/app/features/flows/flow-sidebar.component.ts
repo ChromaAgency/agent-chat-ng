@@ -4,8 +4,11 @@ import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { PageSidebarComponent } from '../../components/page-sidebar.component';
 import { FlowService } from '../../core/services/flow.service';
+import { WorkspaceService } from '../../core/services/workspace.service';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus } from '@ng-icons/lucide';
+import { injectQuery } from '@tanstack/angular-query-experimental';
+import { lastValueFrom } from 'rxjs';
 
 @Component({
   selector: 'flow-sidebar',
@@ -26,7 +29,11 @@ import { lucidePlus } from '@ng-icons/lucide';
       </div>
 
       <div pageSidebarContent class="p-2">
-        @if (isLoading()) {
+        @if (!workspaceId()) {
+          <div class="flex items-center justify-center py-8 text-muted-foreground text-sm">
+            <span>Selecciona un workspace para ver flujos</span>
+          </div>
+        } @else if (isLoading()) {
           <div class="flex items-center justify-center py-8">
             <span class="text-muted-foreground text-sm">Cargando flujos...</span>
           </div>
@@ -71,12 +78,20 @@ import { lucidePlus } from '@ng-icons/lucide';
 })
 export class FlowSidebarComponent {
   private flowService = inject(FlowService);
+  private workspaceService = inject(WorkspaceService);
 
   searchQuery = signal('');
+  workspaceId = computed(() => this.workspaceService.activeWorkspaceId());
 
-  flows = computed(() => this.flowService.flows() || []);
-  isLoading = computed(() => this.flowService.flowsResource.isLoading());
-  isError = computed(() => this.flowService.flowsResource.error() !== undefined);
+  flowQuery = injectQuery(() => ({
+    queryKey: ['flows-sidebar', this.workspaceId()],
+    enabled: !!this.workspaceId(),
+    queryFn: () => lastValueFrom(this.flowService.getFlows()),
+  }));
+
+  flows = computed(() => this.flowQuery.data() || []);
+  isLoading = computed(() => this.flowQuery.isLoading());
+  isError = computed(() => this.flowQuery.error() !== null);
 
   filteredFlows = computed(() => {
     const flows = this.flows();

@@ -148,6 +148,11 @@ export class AppSidebarComponent {
       icon: 'lucideGauge',
     },
     {
+      title: 'Workspaces',
+      url: '/app/workspaces',
+      icon: 'lucideCommand',
+    },
+    {
       title: 'Chats',
       url: '/app/chats',
       icon: 'lucideMessageSquare',

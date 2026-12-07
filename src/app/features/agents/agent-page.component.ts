@@ -1,7 +1,6 @@
 import { Component, input, computed } from '@angular/core';
 import { Router } from '@angular/router';
 import { AgentFormComponent } from './agent-form.component';
-import { Agent } from '../../models/agent.types';
 
 /**
  * Página contenedora para el formulario de agentes
@@ -43,11 +42,11 @@ export class AgentPageComponent {
 
   onAgentSaved(): void {
     // Navegar de vuelta a la lista
-    this.router.navigate(['/agents']);
+    this.router.navigate(['/app/agents']);
   }
 
   onCancel(): void {
     // Navegar de vuelta a la lista
-    this.router.navigate(['/agents']);
+    this.router.navigate(['/app/agents']);
   }
 }

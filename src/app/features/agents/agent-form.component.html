@@ -19,7 +19,7 @@
 
   <!-- Formulario -->
   <form  (submit)="onSubmit($event)" class="agent-form">
-    
+
     <!-- Campo: Nombre -->
     <div class="form-field">
       <label for="name" class="form-label">
@@ -98,6 +98,200 @@
       ></textarea>
     </div>
 
+    <!-- Campo: Tools -->
+    <div class="form-field">
+      <label for="toolsSearch" class="form-label">
+        Tools <span class="required">*</span>
+      </label>
+      <p class="text-xs text-muted-foreground">Selecciona al menos un tool para poder guardar el agente.</p>
+
+      @if (selectedTools().length > 0) {
+        <div class="tools-chip-list">
+          @for (tool of selectedTools(); track tool.id) {
+            <span class="tool-chip">
+              <span>{{ formatToolLabel(tool) }}</span>
+              <button
+                type="button"
+                class="chip-remove"
+                (mousedown)="removeTool(tool.id, $event)"
+                aria-label="Remover tool"
+              >
+                x
+              </button>
+            </span>
+          }
+
+          <button type="button" class="clear-tools-btn" (click)="clearAllTools($event)">
+            Limpiar tools
+          </button>
+        </div>
+      }
+
+      <div class="combobox-wrapper">
+        <input
+          id="toolsSearch"
+          type="text"
+          class="form-input"
+          [value]="toolsSearchTerm()"
+          (input)="onToolsSearchChange($any($event.target).value)"
+          (focus)="showToolOptions.set(true)"
+          (blur)="onToolsInputBlur()"
+          autocomplete="off"
+          placeholder="Buscar tool por nombre o integración"
+        />
+
+        @if (showToolOptions()) {
+          <div class="combobox-options">
+            @if (isLoadingTools()) {
+              <div class="combobox-empty">Cargando tools...</div>
+            } @else if (loadToolsErrorMessage()) {
+              <div class="combobox-empty">{{ loadToolsErrorMessage() }}</div>
+            } @else if (filteredTools().length === 0) {
+              <div class="combobox-empty">
+                {{ availableTools().length === 0 ? 'No hay tools disponibles en el backend.' : 'No hay tools disponibles para ese filtro.' }}
+              </div>
+            } @else {
+              @for (tool of filteredTools(); track tool.id) {
+                <button
+                  type="button"
+                  class="combobox-option"
+                  (mousedown)="selectTool(tool, $event)"
+                >
+                  {{ formatToolLabel(tool) }}
+                </button>
+              }
+            }
+          </div>
+        }
+      </div>
+
+      @if (form.integrations().errors().length > 0) {
+        <span class="error-message">{{ getErrorsForField('integrations').join('\n') }}</span>
+      }
+    </div>
+
+    <!-- Modo de creación de prompt -->
+    <div class="form-field">
+      <label class="form-label">Modo de Prompt</label>
+      <div class="prompt-mode-toggle">
+        <button
+          type="button"
+          class="mode-btn"
+          [class.active]="promptMode() === 'advanced'"
+          (click)="setPromptMode('advanced')"
+        >
+          Avanzado
+        </button>
+        <button
+          type="button"
+          class="mode-btn"
+          [class.active]="promptMode() === 'helper'"
+          (click)="setPromptMode('helper')"
+        >
+          Helper
+        </button>
+      </div>
+    </div>
+
+    @if (promptMode() === 'helper') {
+      <div class="helper-grid">
+        <div class="form-field">
+          <label for="helperRole" class="form-label">Rol</label>
+          <textarea
+            id="helperRole"
+            class="form-textarea"
+            rows="2"
+            [value]="promptHelperModel().role"
+            (input)="updatePromptHelperField('role', $any($event.target).value)"
+            placeholder="Ej. Eres un agente de soporte técnico para onboarding"
+          ></textarea>
+        </div>
+
+        <div class="form-field">
+          <label for="helperObjective" class="form-label">Objetivo</label>
+          <textarea
+            id="helperObjective"
+            class="form-textarea"
+            rows="2"
+            [value]="promptHelperModel().objective"
+            (input)="updatePromptHelperField('objective', $any($event.target).value)"
+            placeholder="Ej. Resolver dudas de integración y guiar paso a paso"
+          ></textarea>
+        </div>
+
+        <div class="form-field">
+          <label for="helperContext" class="form-label">Contexto</label>
+          <textarea
+            id="helperContext"
+            class="form-textarea"
+            rows="3"
+            [value]="promptHelperModel().context"
+            (input)="updatePromptHelperField('context', $any($event.target).value)"
+            placeholder="Producto, alcance, audiencias, contexto relevante"
+          ></textarea>
+        </div>
+
+        <div class="form-field">
+          <label for="helperConstraints" class="form-label">Restricciones</label>
+          <textarea
+            id="helperConstraints"
+            class="form-textarea"
+            rows="3"
+            [value]="promptHelperModel().constraints"
+            (input)="updatePromptHelperField('constraints', $any($event.target).value)"
+            placeholder="Qué no debe hacer, límites y validaciones"
+          ></textarea>
+        </div>
+
+        <div class="form-field">
+          <label for="helperTone" class="form-label">Estilo de Respuesta</label>
+          <textarea
+            id="helperTone"
+            class="form-textarea"
+            rows="2"
+            [value]="promptHelperModel().tone"
+            (input)="updatePromptHelperField('tone', $any($event.target).value)"
+            placeholder="Tono, idioma, formato esperado"
+          ></textarea>
+        </div>
+
+        <div class="form-field">
+          <label for="helperOutput" class="form-label">Formato de Salida</label>
+          <textarea
+            id="helperOutput"
+            class="form-textarea"
+            rows="2"
+            [value]="promptHelperModel().outputFormat"
+            (input)="updatePromptHelperField('outputFormat', $any($event.target).value)"
+            placeholder="Ej. Lista numerada, JSON, pasos accionables"
+          ></textarea>
+        </div>
+
+        <div class="form-field helper-full-width">
+          <label for="helperExamples" class="form-label">Ejemplos</label>
+          <textarea
+            id="helperExamples"
+            class="form-textarea"
+            rows="3"
+            [value]="promptHelperModel().examples"
+            (input)="updatePromptHelperField('examples', $any($event.target).value)"
+            placeholder="Incluye ejemplos de entradas y salidas esperadas"
+          ></textarea>
+        </div>
+
+        <div class="helper-preview helper-full-width">
+          <p class="helper-preview-title">Preview</p>
+          <pre>{{ promptPreview() || 'Completa campos para generar el prompt.' }}</pre>
+        </div>
+
+        <div class="helper-full-width">
+          <button type="button" class="btn btn-secondary" (click)="generatePromptFromHelper()">
+            Generar prompt desde helper
+          </button>
+        </div>
+      </div>
+    }
+
     <!-- Campo: Prompt (Principal) -->
     <div class="form-field">
       <label for="prompt" class="form-label">
@@ -117,9 +311,9 @@
     </div>
 
     <!-- Error de envío -->
-    @if (error()) {
+    @if (errorMessage()) {
       <div class="alert alert-error">
-        <p>{{ error() }}</p>
+        <p>{{ errorMessage() }}</p>
       </div>
     }
 

@@ -8,6 +8,7 @@ import {
 } from '@tanstack/angular-query-experimental'
 import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
+import { workspaceInterceptor } from './core/interceptors/workspace.interceptor';
 import { provideHlmSidebarConfig } from '@spartan-ng/helm/sidebar';
 import { CookieService } from 'ngx-cookie-service';
 
@@ -16,7 +17,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes, withComponentInputBinding()),
     provideClientHydration(withEventReplay()),
-    provideHttpClient(withFetch(),withInterceptors([authInterceptor])),
+    provideHttpClient(withFetch(),withInterceptors([authInterceptor, workspaceInterceptor])),
     provideTanStackQuery(new QueryClient()),
      provideHlmSidebarConfig({
             sidebarWidth: '16rem',

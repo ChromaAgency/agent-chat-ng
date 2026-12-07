@@ -4,6 +4,7 @@ import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { PageSidebarComponent } from '../../components/page-sidebar.component';
 import { AgentService } from '../../core/services/agent.service';
+import { WorkspaceService } from '../../core/services/workspace.service';
 import { HlmIcon } from '@spartan-ng/helm/icon';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus } from '@ng-icons/lucide';
@@ -41,7 +42,11 @@ import { lastValueFrom } from 'rxjs';
             </div>
 
             <div pageSidebarContent class="p-2">
-                @if (isLoading()) {
+                @if (!workspaceId()) {
+                    <div class="flex items-center justify-center py-8 text-muted-foreground">
+                        <span>Selecciona un workspace para ver agentes</span>
+                    </div>
+                } @else if (isLoading()) {
                     <div class="flex items-center justify-center py-8">
                         <span>Loading agents...</span>
                     </div>
@@ -89,15 +94,18 @@ import { lastValueFrom } from 'rxjs';
 })
 export class AgentSidebarComponent {
     private agentService = inject(AgentService);
+    private workspaceService = inject(WorkspaceService);
 
     searchQuery = '';
+    workspaceId = computed(() => this.workspaceService.activeWorkspaceId());
     agentsQuery = injectQuery(() => ({
-        queryKey: ['agents'],
+        queryKey: ['agents-sidebar', this.workspaceId()],
+        enabled: !!this.workspaceId(),
         queryFn: () => lastValueFrom(this.agentService.getAgents()),
     }));
     agents = computed(() => this.agentsQuery.data() || []);
-    isLoading = computed(() => this.agentService.agentsResource.isLoading());
-    isError = computed(() => this.agentService.agentsResource.error() !== undefined);
+    isLoading = computed(() => this.agentsQuery.isLoading());
+    isError = computed(() => this.agentsQuery.error() !== null);
 
     filteredAgents = computed(() => {
         const agents = this.agents();

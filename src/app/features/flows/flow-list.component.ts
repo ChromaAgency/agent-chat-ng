@@ -2,6 +2,7 @@ import { Component, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FlowService } from '../../core/services/flow.service';
+import { WorkspaceService } from '../../core/services/workspace.service';
 import type { Flow } from '../../models/flow.types';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -38,9 +39,12 @@ import { lastValueFrom } from 'rxjs';
 })
 export class FlowListComponent {
   private flowService = inject(FlowService);
+  private workspaceService = inject(WorkspaceService);
+  workspaceId = computed(() => this.workspaceService.activeWorkspaceId());
 
   private flowQuery = injectQuery(() => ({
-    queryKey: ['flows'],
+    queryKey: ['flows', this.workspaceId()],
+    enabled: !!this.workspaceId(),
     queryFn: () => lastValueFrom(this.flowService.getFlows()),
   }));
 

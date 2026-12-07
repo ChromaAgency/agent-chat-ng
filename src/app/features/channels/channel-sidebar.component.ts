@@ -4,8 +4,11 @@ import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { PageSidebarComponent } from '../../components/page-sidebar.component';
 import { ChannelService } from '../../core/services/channel.service';
+import { WorkspaceService } from '../../core/services/workspace.service';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus } from '@ng-icons/lucide';
+import { injectQuery } from '@tanstack/angular-query-experimental';
+import { lastValueFrom } from 'rxjs';
 
 
 @Component({
@@ -38,7 +41,11 @@ import { lucidePlus } from '@ng-icons/lucide';
             </div>
 
             <div pageSidebarContent class="p-2">
-                @if (isLoading()) {
+                @if (!workspaceId()) {
+                    <div class="flex items-center justify-center py-8 text-muted-foreground">
+                        <span>Selecciona un workspace para ver canales</span>
+                    </div>
+                } @else if (isLoading()) {
                     <div class="flex items-center justify-center py-8">
                         <span>Loading channels...</span>
                     </div>
@@ -80,12 +87,19 @@ import { lucidePlus } from '@ng-icons/lucide';
 })
 export class ChannelSidebarComponent {
     private channelService = inject(ChannelService);
+    private workspaceService = inject(WorkspaceService);
 
     searchQuery = signal('');
+    workspaceId = computed(() => this.workspaceService.activeWorkspaceId());
+    channelsQuery = injectQuery(() => ({
+        queryKey: ['channels-sidebar', this.workspaceId()],
+        enabled: !!this.workspaceId(),
+        queryFn: () => lastValueFrom(this.channelService.getChannels()),
+    }));
 
-    channels = computed(() => this.channelService.channels() || []);
-    isLoading = computed(() => this.channelService.channelsResource.isLoading());
-    isError = computed(() => this.channelService.channelsResource.error() !== undefined);
+    channels = computed(() => this.channelsQuery.data() || []);
+    isLoading = computed(() => this.channelsQuery.isLoading());
+    isError = computed(() => this.channelsQuery.error() !== null);
 
     filteredChannels = computed(() => {
         const channels = this.channels();

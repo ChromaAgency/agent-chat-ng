@@ -46,6 +46,12 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
           },
+          // Workspaces
+          {
+            path: 'workspaces',
+            loadComponent: () =>
+              import('./features/workspaces/workspaces.component').then((m) => m.WorkspacesComponent),
+          },
           // Agents
           {
             path: 'agents',

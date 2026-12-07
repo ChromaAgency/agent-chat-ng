@@ -34,7 +34,7 @@ export class AgentListComponent {
   agentDelete = injectMutation(() => ({
     mutationFn: async (agentId: string) => {
       this.isFetchingAfterDelete.set(true);
-      return lastValueFrom(await this.agentService.deleteAgent(agentId));
+      return lastValueFrom(this.agentService.deleteAgent(agentId));
     },
     onSuccess: () => {
       this.agentToDelete.set(null);

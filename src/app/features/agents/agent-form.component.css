@@ -128,3 +128,148 @@
 .btn-secondary:hover:not(:disabled) {
   background-color: #e5e7eb;
 }
+
+.combobox-wrapper {
+  position: relative;
+}
+
+.combobox-options {
+  position: absolute;
+  z-index: 20;
+  margin-top: 0.25rem;
+  max-height: 14rem;
+  width: 100%;
+  overflow-y: auto;
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  background-color: #fff;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
+}
+
+.combobox-option {
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid #f3f4f6;
+  background: transparent;
+  text-align: left;
+  padding: 0.625rem 0.75rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.combobox-option:hover {
+  background: #eff6ff;
+}
+
+.combobox-empty {
+  padding: 0.75rem;
+  font-size: 0.8125rem;
+  color: #6b7280;
+}
+
+.tools-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.tool-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  background-color: #eef2ff;
+  color: #3730a3;
+  padding: 0.25rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+}
+
+.chip-remove {
+  border: none;
+  background: transparent;
+  color: #3730a3;
+  cursor: pointer;
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+.clear-tools-btn {
+  border: 1px solid #d1d5db;
+  background-color: #fff;
+  color: #374151;
+  border-radius: 999px;
+  padding: 0.25rem 0.625rem;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.prompt-mode-toggle {
+  display: inline-flex;
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.mode-btn {
+  border: none;
+  background: #fff;
+  color: #374151;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  padding: 0.5rem 0.875rem;
+  cursor: pointer;
+}
+
+.mode-btn.active {
+  background: #2563eb;
+  color: #fff;
+}
+
+.helper-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  border: 1px solid #dbeafe;
+  border-radius: 0.5rem;
+  background: #f8fbff;
+  padding: 1rem;
+}
+
+.helper-full-width {
+  grid-column: 1 / -1;
+}
+
+.helper-preview {
+  border: 1px dashed #bfdbfe;
+  border-radius: 0.5rem;
+  background: #fff;
+  padding: 0.75rem;
+}
+
+.helper-preview-title {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #1e3a8a;
+  text-transform: uppercase;
+}
+
+.helper-preview pre {
+  margin: 0.5rem 0 0;
+  white-space: pre-wrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+    'Courier New', monospace;
+  font-size: 0.8125rem;
+  color: #1f2937;
+}
+
+@media (max-width: 768px) {
+  .agent-form-container {
+    padding: 1rem;
+  }
+
+  .helper-grid {
+    grid-template-columns: 1fr;
+  }
+}
