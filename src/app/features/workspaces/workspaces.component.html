@@ -1,168 +1,160 @@
-<div class="workspace-page">
-  <section class="workspace-hero">
+<div class="qa-page">
+  <header class="qa-page-header">
     <div>
-      <p class="workspace-badge">Multi-Workspace</p>
-      <h1>Gestiona tus workspaces y miembros</h1>
-      <p class="workspace-subtitle">
-        Elige el workspace activo para toda la aplicacion, crea nuevos espacios y asigna usuarios por email.
-      </p>
+      <h1 class="qa-title">Workspaces</h1>
+      <p class="qa-subtitle">Elige el workspace activo, crea espacios y asigna usuarios</p>
     </div>
-    <button class="ghost-btn" (click)="refresh()">Refrescar datos</button>
-  </section>
+    <div class="flex items-center gap-2">
+      <button type="button" class="qa-btn-secondary" (click)="refresh()">Refrescar</button>
+      <button type="button" class="qa-btn-primary" (click)="focusCreate()">+ Crear workspace</button>
+    </div>
+  </header>
 
-  <section class="workspace-grid">
-    <article class="workspace-panel">
-      <header class="panel-header">
-        <h2>Seleccionar workspace</h2>
+  <div class="grid gap-5 lg:grid-cols-12">
+    <section class="qa-card lg:col-span-7">
+      <div class="border-border mb-3 flex items-center justify-between border-b pb-3">
+        <h2 class="font-heading text-lg font-semibold">Espacios de trabajo</h2>
         @if (isLoadingWorkspaces()) {
-          <span class="panel-status">Cargando...</span>
+          <span class="text-muted-foreground text-xs">Cargando...</span>
         }
-      </header>
+      </div>
 
       @if (!isLoadingWorkspaces() && !hasWorkspaces()) {
-        <p class="empty-state">Aun no tienes workspaces. Crea el primero para comenzar.</p>
+        <p class="text-muted-foreground py-8 text-center text-sm">
+          Aún no tienes workspaces. Crea el primero para comenzar.
+        </p>
       } @else {
-        <div class="workspace-list">
-          @for (workspace of workspaces(); track workspace.id) {
-            <button
-              class="workspace-card"
-              [class.active]="activeWorkspace()?.id === workspace.id"
-              (click)="selectWorkspace(workspace.id)"
-            >
-              <div class="workspace-card-title-row">
-                <h3>{{ workspace.name }}</h3>
-                @if (activeWorkspace()?.id === workspace.id) {
-                  <span class="active-pill">Activo</span>
-                }
-              </div>
-              <p>{{ workspace.description || 'Sin descripcion' }}</p>
-              <div class="workspace-card-meta">
-                <span>{{ workspace.slug || 'sin-slug' }}</span>
-                <span>{{ workspace.role || 'viewer' }}</span>
-              </div>
-            </button>
-          }
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse text-left text-sm">
+            <thead>
+              <tr class="border-border border-b">
+                <th class="text-muted-foreground py-2 pr-3 text-xs font-semibold">Nombre</th>
+                <th class="text-muted-foreground hidden px-3 py-2 text-xs font-semibold md:table-cell">Descripción</th>
+                <th class="text-muted-foreground px-3 py-2 text-xs font-semibold">Rol</th>
+                <th class="text-muted-foreground py-2 pl-3 text-right text-xs font-semibold">Activo</th>
+              </tr>
+            </thead>
+            <tbody class="divide-border divide-y">
+              @for (workspace of workspaces(); track workspace.id) {
+                <tr
+                  class="hover:bg-muted/50 cursor-pointer transition-colors"
+                  [class.bg-accent/20]="activeWorkspace()?.id === workspace.id"
+                  [class.shadow-[inset_3px_0_0_var(--primary)]]="activeWorkspace()?.id === workspace.id"
+                  (click)="selectWorkspace(workspace.id)"
+                >
+                  <td class="py-3 pr-3 font-semibold text-[var(--qa-navy-ink)]">{{ workspace.name }}</td>
+                  <td class="text-muted-foreground hidden max-w-xs truncate px-3 py-3 md:table-cell">
+                    {{ workspace.description || 'Sin descripción' }}
+                  </td>
+                  <td class="px-3 py-3"><span class="qa-chip-muted">{{ workspace.role || 'viewer' }}</span></td>
+                  <td class="py-3 pl-3 text-right">
+                    @if (activeWorkspace()?.id === workspace.id) {
+                      <span class="qa-status-online">
+                        <span class="bg-primary size-1.5 rounded-full"></span>
+                        Activo
+                      </span>
+                    } @else {
+                      <span class="text-muted-foreground text-xs">Activar</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
         </div>
       }
 
-      <div class="divider"></div>
-
-      <header class="panel-header">
-        <h2>Crear workspace</h2>
-      </header>
-      <div class="field-group">
-        <label for="workspace-name">Nombre</label>
-        <input
-          id="workspace-name"
-          type="text"
-          placeholder="Ej. Ventas Latam"
-          [ngModel]="createWorkspaceName()"
-          (ngModelChange)="createWorkspaceName.set($event); createWorkspaceError.set(null)"
-        />
-      </div>
-
-      <div class="field-group">
-        <label for="workspace-description">Descripcion</label>
-        <textarea
-          id="workspace-description"
-          rows="3"
-          placeholder="Contexto del workspace"
-          [ngModel]="createWorkspaceDescription()"
-          (ngModelChange)="createWorkspaceDescription.set($event)"
-        ></textarea>
-      </div>
-
-      @if (createWorkspaceError()) {
-        <p class="error-message">{{ createWorkspaceError() }}</p>
-      }
-
-      <button
-        class="primary-btn"
-        [disabled]="createWorkspaceMutation.isPending()"
-        (click)="createWorkspace()"
-      >
-        @if (createWorkspaceMutation.isPending()) {
-          Creando...
-        } @else {
-          Crear workspace
+      <div class="border-border mt-5 border-t pt-5" id="create-workspace">
+        <h3 class="font-heading mb-3 text-base font-semibold">Crear workspace</h3>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div class="field-group sm:col-span-1">
+            <label for="workspace-name">Nombre</label>
+            <input
+              id="workspace-name"
+              type="text"
+              placeholder="Ej. Ventas Latam"
+              [ngModel]="createWorkspaceName()"
+              (ngModelChange)="createWorkspaceName.set($event); createWorkspaceError.set(null)"
+            />
+          </div>
+          <div class="field-group sm:col-span-1">
+            <label for="workspace-description">Descripción</label>
+            <input
+              id="workspace-description"
+              type="text"
+              placeholder="Contexto del workspace"
+              [ngModel]="createWorkspaceDescription()"
+              (ngModelChange)="createWorkspaceDescription.set($event)"
+            />
+          </div>
+        </div>
+        @if (createWorkspaceError()) {
+          <p class="error-message mt-2">{{ createWorkspaceError() }}</p>
         }
-      </button>
-    </article>
+        <button
+          class="qa-btn-primary mt-3"
+          [disabled]="createWorkspaceMutation.isPending()"
+          (click)="createWorkspace()"
+        >
+          @if (createWorkspaceMutation.isPending()) {
+            Creando...
+          } @else {
+            Crear workspace
+          }
+        </button>
+      </div>
+    </section>
 
-    <article class="workspace-panel workspace-panel-wide">
-      <header class="panel-header">
+    <section class="qa-card lg:col-span-5">
+      <div class="border-border mb-3 flex items-center justify-between border-b pb-3">
         <div>
-          <h2>{{ activeWorkspace()?.name || 'Sin workspace activo' }}</h2>
-          <p class="workspace-subhead">
+          <h2 class="font-heading text-lg font-semibold">
+            Miembros{{ activeWorkspace() ? ' — ' + activeWorkspace()!.name : '' }}
+          </h2>
+          <p class="text-muted-foreground text-xs">
             @if (activeWorkspace()) {
-              Administra miembros e invitaciones del workspace seleccionado.
+              Administra invitaciones del workspace seleccionado.
             } @else {
-              Selecciona o crea un workspace para invitar usuarios.
+              Selecciona o crea un workspace.
             }
           </p>
         </div>
-      </header>
-
-      <section class="members-section">
-        <div class="members-title-row">
-          <h3>Miembros</h3>
-          @if (isLoadingMembers()) {
-            <span class="panel-status">Actualizando...</span>
-          }
-        </div>
-
-        @if (!activeWorkspace()) {
-          <p class="empty-state">No hay un workspace seleccionado.</p>
-        } @else if (!isLoadingMembers() && members().length === 0) {
-          <p class="empty-state">Todavia no hay miembros en este workspace.</p>
-        } @else {
-          <div class="members-table-wrap">
-            <table class="members-table">
-              <thead>
-                <tr>
-                  <th>Email</th>
-                  <th>Nombre</th>
-                  <th>Rol</th>
-                  <th>Estado</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (member of members(); track member.id) {
-                  <tr>
-                    <td>{{ member.email }}</td>
-                    <td>{{ member.name || '-' }}</td>
-                    <td><span class="role-pill">{{ member.role }}</span></td>
-                    <td>
-                      <span class="status-pill" [class.invited]="member.status === 'invited'">
-                        {{ member.status || 'active' }}
-                      </span>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
+        @if (activeWorkspace()) {
+          <span class="qa-chip-muted">{{ members().length }}</span>
         }
-      </section>
+      </div>
 
-      <section class="invite-section">
-        <h3>Invitar nuevo usuario</h3>
-        <div class="invite-grid">
-          <div class="field-group">
-            <label for="invite-email">Email</label>
-            <input
-              id="invite-email"
-              type="email"
-              placeholder="persona@empresa.com"
-              [ngModel]="inviteEmail()"
-              (ngModelChange)="inviteEmail.set($event); inviteError.set(null)"
-            />
-          </div>
+      @if (!activeWorkspace()) {
+        <p class="text-muted-foreground py-8 text-center text-sm">No hay un workspace seleccionado.</p>
+      } @else if (!isLoadingMembers() && members().length === 0) {
+        <p class="text-muted-foreground py-6 text-center text-sm">Todavía no hay miembros.</p>
+      } @else {
+        <ul class="divide-border mb-4 max-h-64 divide-y overflow-y-auto">
+          @for (member of members(); track member.id) {
+            <li class="flex items-center justify-between gap-2 py-2.5">
+              <div class="min-w-0">
+                <p class="truncate text-sm font-medium text-[var(--qa-navy-ink)]">{{ member.email }}</p>
+                <p class="text-muted-foreground text-xs">{{ member.name || '—' }}</p>
+              </div>
+              <span class="qa-chip-muted shrink-0">{{ member.role }}</span>
+            </li>
+          }
+        </ul>
+      }
 
-          <div class="field-group">
-            <label for="invite-role">Rol</label>
+      <div class="border-border border-t pt-4">
+        <h3 class="font-heading mb-3 text-sm font-semibold">Invitar miembro</h3>
+        <div class="grid gap-2">
+          <input
+            type="email"
+            placeholder="correo@empresa.com"
+            class="form-control"
+            [ngModel]="inviteEmail()"
+            (ngModelChange)="inviteEmail.set($event); inviteError.set(null)"
+          />
+          <div class="flex gap-2">
             <select
-              id="invite-role"
+              class="form-control flex-1"
               [ngModel]="inviteRole()"
               (ngModelChange)="inviteRole.set($event)"
             >
@@ -170,25 +162,23 @@
                 <option [value]="role">{{ role }}</option>
               }
             </select>
+            <button
+              class="qa-btn-primary"
+              [disabled]="inviteMemberMutation.isPending() || !activeWorkspace()"
+              (click)="inviteUser()"
+            >
+              @if (inviteMemberMutation.isPending()) {
+                Enviando...
+              } @else {
+                Invitar
+              }
+            </button>
           </div>
         </div>
-
         @if (inviteError()) {
-          <p class="error-message">{{ inviteError() }}</p>
+          <p class="error-message mt-2">{{ inviteError() }}</p>
         }
-
-        <button
-          class="primary-btn"
-          [disabled]="inviteMemberMutation.isPending() || !activeWorkspace()"
-          (click)="inviteUser()"
-        >
-          @if (inviteMemberMutation.isPending()) {
-            Enviando invitacion...
-          } @else {
-            Invitar usuario
-          }
-        </button>
-      </section>
-    </article>
-  </section>
+      </div>
+    </section>
+  </div>
 </div>

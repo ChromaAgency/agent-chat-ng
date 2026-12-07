@@ -17,60 +17,53 @@ import { lastValueFrom } from 'rxjs';
   providers: [provideIcons({ lucidePlus })],
   template: `
     <page-sidebar>
-      <div pageSidebarHeader class="p-4 border-b">
-        <h2 class="text-lg font-semibold mb-3">Flujos</h2>
+      <div pageSidebarHeader class="border-border border-b p-4">
+        <h2 class="qa-sidebar-title">Flujos</h2>
         <input
           type="search"
           placeholder="Buscar flujos..."
           [ngModel]="searchQuery()"
           (ngModelChange)="searchQuery.set($event)"
-          class="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm"
+          class="qa-sidebar-search"
         />
       </div>
 
       <div pageSidebarContent class="p-2">
         @if (!workspaceId()) {
-          <div class="flex items-center justify-center py-8 text-muted-foreground text-sm">
-            <span>Selecciona un workspace para ver flujos</span>
+          <div class="text-muted-foreground flex items-center justify-center px-2 py-8 text-center text-sm">
+            Selecciona un workspace para ver flujos
           </div>
         } @else if (isLoading()) {
-          <div class="flex items-center justify-center py-8">
-            <span class="text-muted-foreground text-sm">Cargando flujos...</span>
-          </div>
+          <div class="text-muted-foreground flex items-center justify-center py-8 text-sm">Cargando...</div>
         } @else if (isError()) {
-          <div class="flex items-center justify-center py-8 text-destructive text-sm">
-            <span>Error al cargar flujos</span>
-          </div>
+          <div class="text-destructive flex items-center justify-center py-8 text-sm">Error al cargar</div>
         } @else if (filteredFlows().length === 0) {
-          <div class="flex items-center justify-center py-8 text-muted-foreground text-sm">
-            <span>No se encontraron flujos</span>
-          </div>
+          <div class="text-muted-foreground flex items-center justify-center py-8 text-sm">Sin flujos</div>
         } @else {
           @for (flow of filteredFlows(); track flow.id) {
             <a
               [routerLink]="['/app/flows', flow.id, 'edit']"
-              routerLinkActive="bg-accent"
-              class="block p-3 rounded-md hover:bg-accent/50 transition-colors cursor-pointer"
+              routerLinkActive="bg-accent text-accent-foreground"
+              class="qa-sidebar-item"
             >
-              <div class="font-medium text-sm">{{ flow.name }}</div>
+              <div class="text-sm font-medium">{{ flow.name }}</div>
               @if (flow.description) {
-                <div class="text-xs text-muted-foreground truncate">{{ flow.description }}</div>
+                <div class="text-muted-foreground truncate text-xs">{{ flow.description }}</div>
               }
-              <div class="text-xs text-muted-foreground mt-1">
-                {{ flow.isActive ? 'Activo' : 'Inactivo' }}
+              <div class="mt-1">
+                <span [class]="flow.isActive ? 'qa-status-online' : 'qa-status-idle'">
+                  {{ flow.isActive ? 'published' : 'draft' }}
+                </span>
               </div>
             </a>
           }
         }
       </div>
 
-      <div pageSidebarFooter class="p-4 border-t">
-        <a
-          routerLink="/app/flows/new"
-          class="inline-flex w-full items-center justify-center gap-2 rounded-md border border-input bg-background px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground transition-colors"
-        >
+      <div pageSidebarFooter class="border-border border-t p-4">
+        <a routerLink="/app/flows/new" class="qa-btn-primary w-full">
           <ng-icon name="lucidePlus" size="14" />
-          Nuevo Flujo
+          Nuevo flujo
         </a>
       </div>
     </page-sidebar>

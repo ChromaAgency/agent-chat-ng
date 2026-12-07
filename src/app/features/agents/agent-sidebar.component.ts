@@ -30,63 +30,47 @@ import { lastValueFrom } from 'rxjs';
     ],
     template: `
         <page-sidebar>
-            <div pageSidebarHeader class="p-4 border-b">
-                <h2 class="text-lg font-semibold mb-3">Agents</h2>
+            <div pageSidebarHeader class="border-border border-b p-4">
+                <h2 class="qa-sidebar-title">Agentes</h2>
                 <input
-                    hlmInput
                     type="search"
-                    placeholder="Search agents..."
+                    placeholder="Buscar agentes..."
                     [(ngModel)]="searchQuery"
-                    class="w-full"
+                    class="qa-sidebar-search"
                 />
             </div>
 
             <div pageSidebarContent class="p-2">
                 @if (!workspaceId()) {
-                    <div class="flex items-center justify-center py-8 text-muted-foreground">
-                        <span>Selecciona un workspace para ver agentes</span>
+                    <div class="text-muted-foreground flex items-center justify-center px-2 py-8 text-center text-sm">
+                        Selecciona un workspace para ver agentes
                     </div>
                 } @else if (isLoading()) {
-                    <div class="flex items-center justify-center py-8">
-                        <span>Loading agents...</span>
-                    </div>
+                    <div class="text-muted-foreground flex items-center justify-center py-8 text-sm">Cargando...</div>
                 } @else if (isError()) {
-                    <div class="flex items-center justify-center py-8 text-red-500">
-                        <span>Error loading agents</span>
-                    </div>
+                    <div class="text-destructive flex items-center justify-center py-8 text-sm">Error al cargar</div>
                 } @else if (filteredAgents().length === 0) {
-                    <div class="flex items-center justify-center py-8 text-muted-foreground">
-                        <span>No agents found</span>
-                    </div>
+                    <div class="text-muted-foreground flex items-center justify-center py-8 text-sm">Sin agentes</div>
                 } @else {
                     @for (agent of filteredAgents(); track agent.id) {
                         <a
                             [routerLink]="['/app/agents/', agent.id, 'edit']"
-                            routerLinkActive="bg-accent"
-                            class="block p-3 rounded-md hover:bg-accent/50 transition-colors cursor-pointer"
+                            routerLinkActive="bg-accent text-accent-foreground"
+                            class="qa-sidebar-item"
                         >
                             <div class="font-medium">{{ agent.name }}</div>
                             @if (agent.description) {
-                                <div class="text-sm text-muted-foreground line-clamp-2">
-                                    {{ agent.description }}
-                                </div>
+                                <div class="text-muted-foreground line-clamp-2 text-sm">{{ agent.description }}</div>
                             }
                         </a>
                     }
                 }
             </div>
 
-            <div pageSidebarFooter class="p-4 border-t">
-                    
-                <a [routerLink]="['/app/agents/new']">
-                <button
-                    hlmBtn
-                    variant="outline"
-                    class="w-full"
-                >
-                    <ng-icon name="lucidePlus" class="mr-2" size="sm" />
-                    New Agent
-                </button>
+            <div pageSidebarFooter class="border-border border-t p-4">
+                <a routerLink="/app/agents/new" class="qa-btn-primary w-full">
+                    <ng-icon name="lucidePlus" size="14" />
+                    Nuevo agente
                 </a>
             </div>
         </page-sidebar>

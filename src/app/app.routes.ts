@@ -82,6 +82,29 @@ export const routes: Routes = [
               },
             ],
           },
+          // Tools
+          {
+            path: 'tools',
+            loadComponent: () =>
+              import('./features/tools/tool-layout.component').then((m) => m.ToolLayoutComponent),
+            children: [
+              {
+                path: '',
+                loadComponent: () =>
+                  import('./features/tools/tool-list.component').then((m) => m.ToolListComponent),
+              },
+              {
+                path: 'new',
+                loadComponent: () =>
+                  import('./features/tools/tool-page.component').then((m) => m.ToolPageComponent),
+              },
+              {
+                path: ':id/edit',
+                loadComponent: () =>
+                  import('./features/tools/tool-page.component').then((m) => m.ToolPageComponent),
+              },
+            ],
+          },
           // Channels
           {
             path: 'channels',

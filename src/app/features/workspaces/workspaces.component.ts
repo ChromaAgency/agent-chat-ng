@@ -111,6 +111,11 @@ export class WorkspacesComponent {
     this.workspaceService.refreshMembers();
   }
 
+  focusCreate(): void {
+    document.getElementById('create-workspace')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    queueMicrotask(() => document.getElementById('workspace-name')?.focus());
+  }
+
   private isEmail(value: string): boolean {
     return /^\S+@\S+\.\S+$/.test(value);
   }

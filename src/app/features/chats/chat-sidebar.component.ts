@@ -14,50 +14,60 @@ import { ThreadService } from '../../core/services/thread.service';
   imports: [CommonModule, FormsModule, RouterModule, PageSidebarComponent],
   template: `
     <page-sidebar>
-      <div pageSidebarHeader class="border-b p-4">
-        <h2 class="mb-3 text-lg font-semibold">Conversaciones</h2>
+      <div pageSidebarHeader class="border-border border-b p-4">
+        <h2 class="qa-sidebar-title">Conversaciones</h2>
         <input
           type="search"
           placeholder="Buscar conversación..."
           [(ngModel)]="searchQuery"
-          class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+          class="qa-sidebar-search mb-3"
         />
+        <div class="flex gap-1">
+          @for (filter of filters; track filter) {
+            <button
+              type="button"
+              class="rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors"
+              [class.bg-accent]="activeFilter === filter"
+              [class.text-accent-foreground]="activeFilter === filter"
+              [class.text-muted-foreground]="activeFilter !== filter"
+              [class.hover:bg-muted]="activeFilter !== filter"
+              (click)="activeFilter = filter"
+            >
+              {{ filter }}
+            </button>
+          }
+        </div>
       </div>
 
       <div pageSidebarContent class="p-2">
         @if (isLoading()) {
           <div class="flex items-center justify-center py-8">
-            <span class="text-sm text-muted-foreground">Cargando conversaciones...</span>
+            <span class="text-muted-foreground text-sm">Cargando conversaciones...</span>
           </div>
         } @else if (isError()) {
-          <div class="flex items-center justify-center py-8 text-red-500">
+          <div class="text-destructive flex items-center justify-center py-8">
             <span class="text-sm">Error cargando conversaciones</span>
           </div>
         } @else if (filteredThreads().length === 0) {
-          <div class="flex items-center justify-center py-8 text-muted-foreground">
+          <div class="text-muted-foreground flex items-center justify-center py-8">
             <span class="text-sm">No hay conversaciones</span>
           </div>
         } @else {
           @for (thread of filteredThreads(); track thread.id) {
             <a
               [routerLink]="['/app/chats', thread.channel, thread.id]"
-              routerLinkActive="bg-accent"
-              class="block cursor-pointer rounded-md p-3 transition-colors hover:bg-accent/50"
+              routerLinkActive="bg-accent text-accent-foreground"
+              class="hover:bg-accent/50 block cursor-pointer rounded-md p-3 transition-colors"
             >
               <div class="font-medium">{{ thread.title || 'Conversación #' + thread.id }}</div>
-              <div class="text-xs text-muted-foreground">Canal #{{ thread.channel }}</div>
+              <div class="text-muted-foreground text-xs">Canal #{{ thread.channel }}</div>
             </a>
           }
         }
       </div>
 
-      <div pageSidebarFooter class="border-t p-4">
-        <a
-          [routerLink]="['/app/chats']"
-          class="inline-flex w-full items-center justify-center rounded-md border border-input bg-background px-3 py-2 text-sm hover:bg-accent"
-        >
-          Ver todas
-        </a>
+      <div pageSidebarFooter class="border-border border-t p-4">
+        <a [routerLink]="['/app/chats']" class="qa-btn-secondary w-full">Ver todas</a>
       </div>
     </page-sidebar>
   `,
@@ -67,6 +77,8 @@ export class ChatSidebarComponent {
   private readonly channelService = inject(ChannelService);
 
   searchQuery = '';
+  readonly filters = ['Todos', 'Abiertos', 'Escalados'] as const;
+  activeFilter: (typeof this.filters)[number] = 'Todos';
 
   private readonly threadQuery = injectQuery(() => ({
     queryKey: ['chat-sidebar-threads-by-channel'],

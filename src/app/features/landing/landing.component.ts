@@ -3,11 +3,18 @@ import { CommonModule } from '@angular/common';
 import { environment } from '../../../environments/environment';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideArrowRight, lucideBot, lucideMessageSquare, lucideZap, lucideShield, lucideUsers } from '@ng-icons/lucide';
+import {
+  lucideArrowRight,
+  lucideBot,
+  lucideMessageSquare,
+  lucideZap,
+  lucideShield,
+  lucideGitBranch,
+} from '@ng-icons/lucide';
 
 @Component({
   selector: 'app-landing',
-  standalone: true,         
+  standalone: true,
   imports: [CommonModule, HlmButton, NgIcon],
   providers: [
     provideIcons({
@@ -16,161 +23,132 @@ import { lucideArrowRight, lucideBot, lucideMessageSquare, lucideZap, lucideShie
       lucideMessageSquare,
       lucideZap,
       lucideShield,
-      lucideUsers
-    })
+      lucideGitBranch,
+    }),
   ],
   template: `
-    <div class="min-h-screen bg-gradient-to-br from-black via-zinc-900 to-slate-900">
-      <!-- Navigation -->
-      <nav class="fixed w-full bg-black/80 backdrop-blur-md shadow-sm border-b border-zinc-800 z-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="flex justify-between items-center h-16">
-            <div class="flex items-center space-x-2">
-                <img src="logo-qc-white.webp" alt="AgentChat Logo" class="w-50"/>
+    <div class="qa-landing min-h-screen">
+      <nav class="border-border/80 bg-card/90 sticky top-0 z-50 border-b backdrop-blur-md">
+        <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+          <div class="flex items-center gap-3">
+            <div class="bg-sidebar-primary text-sidebar-primary-foreground flex size-9 items-center justify-center rounded-lg">
+              <img src="qc-round-black.webp" alt="" class="h-5 w-5 brightness-0 invert" />
             </div>
-            <button
-              hlmBtn
-              variant="default"
-              size="lg"
-              (click)="handleLogin()"
-              class="bg-white text-black hover:bg-zinc-200 transition-colors"
-            >
-              Sign In
-              <ng-icon name="lucideArrowRight" class="ml-2" />
-            </button>
+            <div class="leading-tight">
+              <p class="font-heading text-sm font-semibold tracking-tight">Quantum Agents</p>
+              <p class="text-muted-foreground text-xs">AI Operations</p>
+            </div>
           </div>
+          <button hlmBtn (click)="handleLogin()" class="qa-btn-primary border-0">
+            Iniciar sesión
+            <ng-icon name="lucideArrowRight" class="ml-1" />
+          </button>
         </div>
       </nav>
 
-      <!-- Hero Section -->
-      <main class="pt-24 pb-16 px-4 sm:px-6 lg:px-8">
-        <div class="max-w-7xl mx-auto">
-          <!-- Hero Content -->
-          <div class="text-center mb-16 mt-12">
-            <h1 class="text-5xl md:text-7xl font-extrabold mb-6">
-              <span class="bg-gradient-to-r from-white via-zinc-200 to-zinc-300 bg-clip-text text-transparent">
-                Intelligent Agents
-              </span>
-              <br />
-              <span class="text-white">for Modern Teams</span>
-            </h1>
-            <p class="text-xl md:text-2xl text-zinc-400 mb-8 max-w-3xl mx-auto">
-              Build, deploy, and manage AI-powered conversational agents that transform how your team communicates and collaborates.
-            </p>
-            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
-              <button
-                hlmBtn
-                variant="default"
-                size="lg"
-                (click)="handleLogin()"
-                class="bg-white text-black hover:bg-zinc-200 shadow-lg hover:shadow-2xl transition-all duration-300 text-lg px-8 py-6"
-              >
-                Get Started Free
-                <ng-icon name="lucideArrowRight" class="ml-2" />
-              </button>
-              <button
-                hlmBtn
-                variant="outline"
-                size="lg"
-                class="text-lg px-8 py-6 border-zinc-600  hover:bg-zinc-800 hover:text-white transition-all duration-300"
-              >
-                Watch Demo
-              </button>
-            </div>
-          </div>
-
-          <!-- Features Grid -->
-          <div class="grid md:grid-cols-3 gap-8 mb-16">
-            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
-              <div class="bg-white rounded-full w-16 h-16 flex items-center justify-center mb-6">
-                <ng-icon name="lucideBot" class="text-black text-3xl" />
-              </div>
-              <h3 class="text-2xl font-bold text-white mb-3">Smart Agents</h3>
-              <p class="text-zinc-400 leading-relaxed">
-                Create intelligent agents that understand context, learn from interactions, and provide personalized responses.
-              </p>
-            </div>
-
-            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
-              <div class="bg-white rounded-full w-16 h-16 flex items-center justify-center mb-6">
-                <ng-icon name="lucideMessageSquare" class="text-black text-3xl" />
-              </div>
-              <h3 class="text-2xl font-bold text-white mb-3">Multi-Channel</h3>
-              <p class="text-zinc-400 leading-relaxed">
-                Deploy your agents across multiple channels and platforms with a unified management interface.
-              </p>
-            </div>
-
-            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
-              <div class="bg-white rounded-full w-16 h-16 flex items-center justify-center mb-6">
-                <ng-icon name="lucideZap" class="text-black text-3xl" />
-              </div>
-              <h3 class="text-2xl font-bold text-white mb-3">Lightning Fast</h3>
-              <p class="text-zinc-400 leading-relaxed">
-                Built with performance in mind. Get instant responses and real-time updates across all your conversations.
-              </p>
-            </div>
-          </div>
-
-          <!-- Additional Features -->
-          <div class="grid md:grid-cols-2 gap-8 mb-16">
-            <div class="bg-white rounded-2xl p-8 text-black shadow-lg border-2 border-zinc-800">
-              <ng-icon name="lucideShield" class="mb-4 text-3xl" />
-              <h3 class="text-2xl font-bold mb-3">Enterprise Security</h3>
-              <p class="text-zinc-700 leading-relaxed">
-                Bank-level encryption, secure OAuth authentication, and compliance with industry standards to keep your data safe.
-              </p>
-            </div>
-
-            <div class="bg-zinc-900 rounded-2xl p-8 text-white shadow-lg border-2 border-white">
-              <ng-icon name="lucideUsers" class="mb-4 text-3xl" />
-              <h3 class="text-2xl font-bold mb-3">Team Collaboration</h3>
-              <p class="text-zinc-300 leading-relaxed">
-                Collaborate seamlessly with your team. Share agents, manage permissions, and track performance together.
-              </p>
-            </div>
-          </div>
-
-          <!-- CTA Section -->
-          <div class="text-center bg-zinc-900 border-2 border-white rounded-2xl p-12 shadow-xl">
-            <h2 class="text-4xl font-bold text-white mb-4">
-              Ready to transform your workflow?
-            </h2>
-            <p class="text-xl text-zinc-400 mb-8">
-              Join thousands of teams already using AgentChat to automate and enhance their communications.
-            </p>
-            <button
-              hlmBtn
-              variant="default"
-              size="lg"
-              (click)="handleLogin()"
-              class="bg-white text-black hover:bg-zinc-200 shadow-lg hover:shadow-2xl transition-all duration-300 text-lg px-12 py-6"
-            >
-              Start Building Now
-              <ng-icon name="lucideArrowRight" class="ml-2" />
+      <main class="mx-auto max-w-6xl px-4 pt-20 pb-20 sm:px-6">
+        <section class="mb-20 max-w-3xl">
+          <p class="qa-eyebrow mb-4">Enterprise AI Ops</p>
+          <h1 class="font-heading text-foreground text-4xl font-semibold tracking-tight sm:text-5xl md:text-6xl">
+            Operá agentes de IA con control real
+          </h1>
+          <p class="text-muted-foreground mt-5 max-w-2xl text-lg leading-relaxed">
+            Workspaces, canales, tools y flujos en una consola clara. Menos ruido visual, más
+            telemetría accionable para equipos de operaciones.
+          </p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <button hlmBtn size="lg" (click)="handleLogin()" class="qa-btn-primary h-11 border-0 px-6 text-base">
+              Empezar
+              <ng-icon name="lucideArrowRight" class="ml-1" />
             </button>
+            <a href="#capacidades" class="qa-btn-secondary h-11 px-6 text-base">Ver capacidades</a>
           </div>
-        </div>
+        </section>
+
+        <section id="capacidades" class="mb-16 grid gap-4 md:grid-cols-3">
+          <article class="qa-card">
+            <div class="bg-accent text-accent-foreground mb-4 flex size-11 items-center justify-center rounded-lg">
+              <ng-icon name="lucideBot" class="text-xl" />
+            </div>
+            <h3 class="font-heading text-lg font-semibold">Agentes</h3>
+            <p class="text-muted-foreground mt-2 text-sm leading-relaxed">
+              Configurá prompts, tools y modelos. Seguimiento de volumen y estado online/idle.
+            </p>
+          </article>
+          <article class="qa-card">
+            <div class="bg-accent text-accent-foreground mb-4 flex size-11 items-center justify-center rounded-lg">
+              <ng-icon name="lucideMessageSquare" class="text-xl" />
+            </div>
+            <h3 class="font-heading text-lg font-semibold">Multi-canal</h3>
+            <p class="text-muted-foreground mt-2 text-sm leading-relaxed">
+              WhatsApp, Web, Email y Slack en el mismo hilo operativo, con contexto de workspace.
+            </p>
+          </article>
+          <article class="qa-card">
+            <div class="bg-accent text-accent-foreground mb-4 flex size-11 items-center justify-center rounded-lg">
+              <ng-icon name="lucideGitBranch" class="text-xl" />
+            </div>
+            <h3 class="font-heading text-lg font-semibold">Flujos</h3>
+            <p class="text-muted-foreground mt-2 text-sm leading-relaxed">
+              Orquestá handoffs, triaje y escalados con visibilidad de última ejecución.
+            </p>
+          </article>
+        </section>
+
+        <section class="grid gap-4 md:grid-cols-2">
+          <article class="border-border bg-card rounded-lg border p-8">
+            <ng-icon name="lucideShield" class="text-primary mb-3 text-2xl" />
+            <h3 class="font-heading text-xl font-semibold">Seguridad enterprise</h3>
+            <p class="text-muted-foreground mt-2 text-sm leading-relaxed">
+              OAuth, workspaces con roles y aislamiento de contexto por equipo.
+            </p>
+          </article>
+          <article class="bg-sidebar-primary text-sidebar-primary-foreground rounded-lg p-8">
+            <ng-icon name="lucideZap" class="mb-3 text-2xl opacity-90" />
+            <h3 class="font-heading text-xl font-semibold">Ops en tiempo real</h3>
+            <p class="mt-2 text-sm leading-relaxed opacity-80">
+              Latencia, conversaciones y actividad de agentes en un dashboard pensado para operar.
+            </p>
+          </article>
+        </section>
+
+        <section class="border-border bg-card mt-16 rounded-lg border p-10 text-center">
+          <h2 class="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
+            Listo para tu próximo workspace
+          </h2>
+          <p class="text-muted-foreground mx-auto mt-3 max-w-xl text-sm sm:text-base">
+            Entrá con tu cuenta Quantum y empezá a conectar canales y agentes.
+          </p>
+          <button hlmBtn size="lg" (click)="handleLogin()" class="qa-btn-primary mt-6 h-11 border-0 px-8">
+            Ir a la consola
+            <ng-icon name="lucideArrowRight" class="ml-1" />
+          </button>
+        </section>
       </main>
 
-      <!-- Footer -->
-      <footer class="bg-black border-t border-zinc-800 text-white py-8 mt-16">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <p class="text-zinc-500">
-            © {{ currentYear }} AgentChat. All rights reserved.
-          </p>
-        </div>
+      <footer class="border-border border-t py-8">
+        <p class="text-muted-foreground text-center text-sm">
+          © {{ currentYear }} Quantum Agents. Quantum Corp.
+        </p>
       </footer>
     </div>
   `,
+  styles: [
+    `
+      .qa-landing {
+        background:
+          radial-gradient(circle at 85% 10%, oklch(0.85 0.06 180 / 0.35), transparent 35%),
+          radial-gradient(circle at 8% 5%, oklch(0.82 0.05 250 / 0.28), transparent 30%),
+          oklch(0.965 0.005 250);
+      }
+    `,
+  ],
 })
 export class LandingComponent {
   currentYear = new Date().getFullYear();
 
-
   handleLogin(): void {
-    // Redirect to OAuth login
-    const codeChallenge = 'challenge'; // Implement PKCE code challenge generation as needed
+    const codeChallenge = 'challenge';
     window.location.href = `${environment.apiUrl}/o/authorize?client_id=${environment.clientId}&redirect_uri=${environment.redirectUri}&response_type=code&code_challenge=${codeChallenge}&code_challenge_method=plain`;
   }
 }

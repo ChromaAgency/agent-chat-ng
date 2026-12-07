@@ -49,48 +49,46 @@ import type { Thread } from '../../models/thread.types';
           </div>
         </div>
       } @else {
-        <div class="flex h-full flex-col bg-white">
-          <div class="border-b border-gray-200 p-4">
-            <h2 class="text-xl font-semibold">Conversaciones</h2>
-            <p class="text-muted-foreground text-sm">{{ threads().length }} conversación{{ threads().length !== 1 ? 'es' : '' }} activa{{ threads().length !== 1 ? 's' : '' }}</p>
+        <div class="bg-card border-border flex h-full flex-col overflow-hidden rounded-lg border">
+          <div class="border-border border-b p-4">
+            <h2 class="font-heading text-xl font-semibold tracking-tight">Conversaciones</h2>
+            <p class="text-muted-foreground text-sm">
+              {{ threads().length }} conversación{{ threads().length !== 1 ? 'es' : '' }} activa{{ threads().length !== 1 ? 's' : '' }}
+            </p>
           </div>
 
           <div class="flex-1 overflow-y-auto">
             @for (thread of threads(); track thread.id) {
               <a
                 [routerLink]="['/app/chats', thread.channel, thread.id]"
-                class="block border-b border-gray-100 p-4 transition-colors hover:bg-gray-50"
+                class="hover:bg-accent/40 border-border block border-b p-4 transition-colors last:border-0"
               >
                 <div class="flex items-start gap-3">
-                  <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-blue-500 to-blue-600 text-white">
-                    <span class="text-lg font-semibold">
+                  <div class="bg-primary text-primary-foreground flex h-11 w-11 shrink-0 items-center justify-center rounded-full">
+                    <span class="font-heading text-sm font-semibold">
                       {{ getInitials(thread.title || 'Usuario') }}
                     </span>
                   </div>
 
                   <div class="min-w-0 flex-1">
-                    <div class="mb-1 flex items-center justify-between">
-                      <h3 class="truncate font-semibold text-gray-900">
+                    <div class="mb-1 flex items-center justify-between gap-2">
+                      <h3 class="font-heading truncate font-semibold">
                         {{ thread.title || 'Conversación #' + thread.id }}
                       </h3>
-                      <span class="text-muted-foreground ml-2 text-xs">
+                      <span class="text-muted-foreground shrink-0 text-xs">
                         {{ formatDate(thread.updatedAt.toString()) }}
                       </span>
                     </div>
 
                     <div class="mb-2">
-                      <span class="bg-secondary text-secondary-foreground inline-flex items-center rounded-md px-2 py-0.5 text-xs">
-                        Canal ID: {{ thread.channel }}
-                      </span>
+                      <span class="qa-chip-muted">Canal {{ thread.channel }}</span>
                     </div>
 
                     @if (thread.lastMessage) {
-                      <p class="text-muted-foreground truncate text-sm">
-                        {{ thread.lastMessage }}
-                      </p>
+                      <p class="text-muted-foreground truncate text-sm">{{ thread.lastMessage }}</p>
                     }
 
-                    <div class="mt-2 flex items-center gap-3 text-xs text-gray-500">
+                    <div class="text-muted-foreground mt-2 flex items-center gap-3 text-xs">
                       @if (thread.messageCount !== undefined) {
                         <span>{{ thread.messageCount }} mensaje{{ thread.messageCount !== 1 ? 's' : '' }}</span>
                       }
@@ -101,7 +99,7 @@ import type { Thread } from '../../models/thread.types';
                   </div>
 
                   @if (thread.unreadCount && thread.unreadCount > 0) {
-                    <div class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-500 text-xs font-bold text-white">
+                    <div class="bg-primary text-primary-foreground flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full px-1.5 text-xs font-bold">
                       {{ thread.unreadCount > 9 ? '9+' : thread.unreadCount }}
                     </div>
                   }

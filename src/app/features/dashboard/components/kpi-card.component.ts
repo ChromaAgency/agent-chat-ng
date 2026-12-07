@@ -1,64 +1,37 @@
 import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideTrendingUp, lucideTrendingDown, lucideArrowUp, lucideArrowDown } from '@ng-icons/lucide';
+import {
+  lucideBot,
+  lucideMessageSquare,
+  lucideShare2,
+  lucideGauge,
+} from '@ng-icons/lucide';
 
 export interface KpiCardData {
   title: string;
   value: string;
-  change: string;
-  trend: 'up' | 'down';
-  description: string;
-  subtitle: string;
+  change?: string;
+  icon?: 'bot' | 'chat' | 'hub' | 'speed';
 }
 
-/**
- * KPI Card Component
- * Displays key performance indicators with trend indicators
- */
 @Component({
   selector: 'app-kpi-card',
   standalone: true,
   imports: [CommonModule, NgIcon],
-  providers: [
-    provideIcons({ lucideTrendingUp, lucideTrendingDown, lucideArrowUp, lucideArrowDown }),
-  ],
+  providers: [provideIcons({ lucideBot, lucideMessageSquare, lucideShare2, lucideGauge })],
   template: `
-    <div class="rounded-lg border bg-card p-6 shadow-sm transition-all hover:shadow-md">
+    <div class="border-border bg-card rounded-xl border p-6">
       <div class="flex items-center justify-between">
-        <h3 class="text-sm font-medium text-muted-foreground">{{ data.title }}</h3>
-        <div
-          class="flex items-center gap-1 text-sm"
-          [class.text-green-600]="data.trend === 'up'"
-          [class.text-red-600]="data.trend === 'down'"
-        >
-          <ng-icon
-            [name]="data.trend === 'up' ? 'lucideTrendingUp' : 'lucideTrendingDown'"
-            size="16"
-          />
-          <span class="font-medium">{{ data.change }}</span>
-        </div>
+        <span class="text-muted-foreground text-xs font-semibold tracking-wide">{{ data.title }}</span>
+        <ng-icon [name]="iconName()" class="text-primary text-[18px]" />
       </div>
-
-      <div class="mt-3">
-        <div class="text-3xl font-bold">{{ data.value }}</div>
+      <div class="mt-2 flex items-baseline gap-2">
+        <span class="qa-kpi-value">{{ data.value }}</span>
+        @if (data.change) {
+          <span class="qa-delta">{{ data.change }}</span>
+        }
       </div>
-
-      <div class="mt-4 flex items-center gap-2 text-xs">
-        <div
-          class="flex items-center gap-1"
-          [class.text-green-600]="data.trend === 'up'"
-          [class.text-red-600]="data.trend === 'down'"
-        >
-          <ng-icon
-            [name]="data.trend === 'up' ? 'lucideArrowUp' : 'lucideArrowDown'"
-            size="12"
-          />
-          <span class="font-medium">{{ data.description }}</span>
-        </div>
-      </div>
-
-      <p class="mt-1 text-xs text-muted-foreground">{{ data.subtitle }}</p>
     </div>
   `,
   styles: [
@@ -71,4 +44,17 @@ export interface KpiCardData {
 })
 export class KpiCardComponent {
   @Input({ required: true }) data!: KpiCardData;
+
+  iconName(): string {
+    switch (this.data.icon) {
+      case 'chat':
+        return 'lucideMessageSquare';
+      case 'hub':
+        return 'lucideShare2';
+      case 'speed':
+        return 'lucideGauge';
+      default:
+        return 'lucideBot';
+    }
+  }
 }

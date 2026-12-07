@@ -15,8 +15,8 @@ export const environment = {
   workspace: {
     basePath: '/api/workspaces',
     contextHeader: 'id',
-    headerRequiredPaths: ['/api/chat/', '/api/agents/', '/api/flows/', '/api/tools/'],
-    allowCrossOriginContextHeader: false,
+    headerRequiredPaths: ['/api/chat/', '/api/agents/', '/api/tools/', '/api/flows/'],
+    allowCrossOriginContextHeader: true,
     activeWorkspaceCookieName: 'active_workspace_id',
   },
 };

@@ -51,7 +51,7 @@ export class MainLayoutComponent {
   insetMainClasses(): string {
     return this.isFlowBuilderRoute()
       ? 'w-full h-[calc(100svh-var(--header-height))] min-h-0 p-0 overflow-hidden'
-      : 'h-full w-full p-4';
+      : 'qa-ops-canvas h-full w-full overflow-auto p-6';
   }
 
 }

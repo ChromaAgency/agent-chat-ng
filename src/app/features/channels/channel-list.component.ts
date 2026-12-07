@@ -17,112 +17,70 @@ import { HlmButton } from '@spartan-ng/helm/button';
   standalone: true,
   imports: [CommonModule, RouterLink, HlmButton],
   template: `
-    <!-- Estado de carga -->
-    @if (isLoading()) {
-      <div class="flex h-full items-center justify-center">
-        <div class="text-center">
-          <div class="mb-4 inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-current border-r-transparent"></div>
-          <p class="text-muted-foreground">Cargando canales...</p>
+    <div class="qa-page">
+      <header class="qa-page-header">
+        <div>
+          <h1 class="qa-title">Canales</h1>
+          <p class="qa-subtitle">Conecta WhatsApp, Web, Email y Slack al workspace</p>
         </div>
-      </div>
-    }
+        <a routerLink="/app/channels/new" class="qa-btn-primary">+ Conectar canal</a>
+      </header>
 
-    <!-- Estado de error -->
-    @else if (error()) {
-      <div class="flex h-full items-center justify-center p-4">
-        <div class="bg-destructive/10 text-destructive max-w-md rounded-lg border p-6">
-          <h3 class="mb-2 text-lg font-semibold">Error al cargar canales</h3>
-          <p class="text-muted-foreground mb-4">{{ error()?.message || 'Error al obtener canales' }}</p>
-          <button 
-            class="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90"
-            (click)="refresh()"
-          >
-            Reintentar
-          </button>
+      @if (isLoading()) {
+        <div class="qa-empty">
+          <div class="mb-3 inline-block h-8 w-8 animate-spin rounded-full border-4 border-current border-r-transparent"></div>
+          <p class="text-muted-foreground text-sm">Cargando canales...</p>
         </div>
-      </div>
-    }
-
-    <!-- Lista de canales -->
-    @else {
-      @if (channels().length === 0) {
-        <div class="flex h-full items-center justify-center">
-          <div class="text-center">
-            <p class="text-muted-foreground mb-4">No hay canales configurados</p>
-            <a 
-              routerLink="/app/channels/new" 
-              class="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90"
-            >
-              Crear tu primer canal
-            </a>
-          </div>
+      } @else if (error()) {
+        <div class="qa-error">
+          <h3 class="font-heading mb-2 text-lg font-semibold">Error al cargar canales</h3>
+          <p class="text-muted-foreground mb-4 text-sm">{{ error()?.message || 'Error al obtener canales' }}</p>
+          <button class="qa-btn-primary" (click)="refresh()">Reintentar</button>
+        </div>
+      } @else if (channels().length === 0) {
+        <div class="qa-empty">
+          <p class="text-muted-foreground mb-4 text-sm">No hay canales configurados</p>
+          <a routerLink="/app/channels/new" class="qa-btn-primary">Crear tu primer canal</a>
         </div>
       } @else {
-        <div class="grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           @for (channel of channels(); track channel.id) {
-            <div class="border-border bg-card hover:shadow-md rounded-lg border p-6 transition-shadow">
-              <div class="mb-4 flex items-start justify-between">
-                <div class="flex-1">
-                  <h3 class="text-lg font-semibold">{{ channel.name }}</h3>
-                  <div class="mt-2 flex flex-wrap gap-2">
-                    <span class="bg-secondary text-secondary-foreground inline-flex items-center rounded-md px-2 py-1 text-xs">
-                      {{ channel.channelType }}
-                    </span>
-                    @if (channel.channelIntegration) {
-                      <span class="bg-primary/10 text-primary inline-flex items-center rounded-md px-2 py-1 text-xs">
-                        {{ channel.channelIntegration }}
-                      </span>
-                    }
-                  </div>
+            <article class="qa-card flex flex-col">
+              <div class="mb-3">
+                <h3 class="font-heading text-lg font-semibold tracking-tight">{{ channel.name }}</h3>
+                <div class="mt-2 flex flex-wrap gap-2">
+                  <span class="qa-chip">{{ channel.channelType }}</span>
+                  @if (channel.channelIntegration) {
+                    <span class="qa-chip-muted">{{ channel.channelIntegration }}</span>
+                  }
                 </div>
               </div>
 
               @if (channel.description) {
-                <p class="text-muted-foreground mb-4 text-sm">
-                  {{ channel.description }}
-                </p>
+                <p class="text-muted-foreground mb-4 line-clamp-2 text-sm">{{ channel.description }}</p>
               }
 
-              <div class="mb-4 space-y-2 text-sm">
+              <div class="text-muted-foreground mb-4 mt-auto space-y-1.5 text-sm">
                 @if (channel.externalId) {
-                  <div>
-                    <span class="text-muted-foreground">ID Externo:</span>
-                    <span class="ml-2 font-mono text-xs">{{ truncateId(channel.externalId) }}</span>
-                  </div>
+                  <p><span class="font-medium">ID:</span> <span class="font-mono text-xs">{{ truncateId(channel.externalId) }}</span></p>
                 }
                 @if (channel.agent != null && channel.agent !== '') {
-                  <div>
-                    <span class="text-muted-foreground">Agente:</span>
-                    <span class="ml-2">ID {{ channel.agent }}</span>
-                  </div>
+                  <p><span class="font-medium">Agente:</span> {{ channel.agent }}</p>
                 }
                 @if (channel.flow != null) {
-                  <div>
-                    <span class="text-muted-foreground">Flow:</span>
-                    <span class="ml-2">ID {{ channel.flow }}</span>
-                  </div>
+                  <p><span class="font-medium">Flujo:</span> {{ channel.flow }}</p>
                 }
               </div>
 
-              <div class="flex gap-2 pt-4 border-t border-border">
-                <a 
-                  [routerLink]="['/app/channels', channel.id, 'edit']" 
-                  class="inline-flex h-8 flex-1 items-center justify-center rounded-md border border-input bg-background px-3 text-sm hover:bg-accent hover:text-accent-foreground"
-                >
-                  Editar
-                </a>
-                <button 
-                  hlmBtn variant="destructive"
-                  (click)="confirmDelete(channel)"
-                >
-                  Eliminar
-                </button>
+              <div class="border-border flex gap-2 border-t pt-4">
+                <a [routerLink]="['/app/channels', channel.id, 'edit']" class="qa-btn-secondary h-8 flex-1">Editar</a>
+                <button hlmBtn variant="destructive" (click)="confirmDelete(channel)">Eliminar</button>
               </div>
-            </div>
+            </article>
           }
         </div>
       }
-    }
+    </div>
 
     <!-- Modal de confirmación de eliminación -->
     @if (channelToDelete()) {

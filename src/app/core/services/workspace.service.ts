@@ -23,8 +23,8 @@ const DEFAULT_WORKSPACE_COOKIE = 'active_workspace_id';
 const DEFAULT_WORKSPACE_HEADER_REQUIRED_PATHS = [
   '/api/chat/',
   '/api/agents/',
-  '/api/flows/',
   '/api/tools/',
+  '/api/flows/',
 ];
 
 @Injectable({

@@ -1,5 +1,13 @@
+<div class="qa-page max-w-4xl">
+  <header class="qa-page-header mb-1">
+    <div>
+      <p class="qa-eyebrow">Agentes</p>
+      <h1 class="qa-title">{{ mode() === 'create' ? 'Nuevo agente' : 'Editar agente' }}</h1>
+      <p class="qa-subtitle">Prompt, tools y configuración del modelo.</p>
+    </div>
+  </header>
 <div class="agent-form-container">
-  <h2 class="form-title">
+  <h2 class="form-title sr-only">
     {{ mode() === 'create' ? 'Crear Nuevo Agente' : 'Editar Agente' }}
   </h2>
 
@@ -340,4 +348,5 @@
       </button>
     </div>
   </form>
+</div>
 </div>
