@@ -143,6 +143,16 @@ export class FlowService {
     this.flowsResource.reload();
   }
 
+  /** Upload media for flow message nodes; returns a public server URL. */
+  uploadMedia(file: File): Observable<{ url: string; path: string; content_type?: string | null; name?: string }> {
+    const body = new FormData();
+    body.append('file', file, file.name);
+    return this.http.post<{ url: string; path: string; content_type?: string | null; name?: string }>(
+      `${this.baseUrl}/media/upload/`,
+      body,
+    );
+  }
+
   private getAllListItems<T>(url: string): Observable<T[]> {
     return this.http.get<ApiResult<T> | T[]>(url).pipe(
       switchMap((firstPage) => {

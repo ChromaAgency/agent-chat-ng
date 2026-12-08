@@ -4,7 +4,23 @@
       <h1 class="qa-title">Agentes</h1>
       <p class="qa-subtitle">Configura agentes, herramientas y canales asignados</p>
     </div>
-    <a routerLink="/app/agents/new" class="qa-btn-primary">+ Nuevo agente</a>
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="relative w-56 sm:w-64">
+        <ng-icon
+          name="lucideSearch"
+          size="16"
+          class="text-muted-foreground pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
+        />
+        <input
+          type="search"
+          class="qa-input pl-9"
+          placeholder="Buscar agentes..."
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+        />
+      </div>
+      <a routerLink="/app/agents/new" class="qa-btn-primary shrink-0">+ Nuevo agente</a>
+    </div>
   </header>
 
   @if (isLoading() || isFetchingAfterDelete()) {
@@ -23,84 +39,55 @@
       <p class="text-muted-foreground mb-4 text-sm">No hay agentes creados</p>
       <a routerLink="/app/agents/new" class="qa-btn-primary">Crear tu primer agente</a>
     </div>
-  } @else {
-    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      @for (agent of agents(); track agent.id) {
-        <article class="qa-card flex flex-col">
-          <div class="mb-3 flex items-start justify-between gap-2">
-            <h3 class="font-heading text-lg font-semibold tracking-tight">{{ agent.name }}</h3>
-            <span class="qa-status-online">
-              <span class="bg-primary size-1.5 rounded-full"></span>
-              online
-            </span>
-          </div>
-
-          @if (agent.type) {
-            <span class="qa-chip mb-2 w-fit">{{ agent.type }}</span>
-          }
-
-          @if (agent.description) {
-            <p class="text-muted-foreground mb-3 line-clamp-3 text-sm">
-              {{ truncate(agent.description, 140) }}
-            </p>
-          }
-
-          @if (agent.integrations && agent.integrations.length > 0) {
-            <div class="mb-3 flex flex-wrap gap-1.5">
-              @for (integration of agent.integrations; track integration) {
-                <span class="qa-chip-muted">{{ integration }}</span>
-              }
-            </div>
-          }
-
-          <p class="text-muted-foreground mb-4 text-xs">
-            {{ agent.integrations?.length || 0 }} integraciones
-          </p>
-
-          <div class="border-border mt-auto flex gap-2 border-t pt-4">
-            <a [routerLink]="['/app/agents', agent.id, 'edit']" class="qa-btn-secondary h-8 flex-1">Editar</a>
-            <button hlmBtn variant="destructive" (click)="confirmDelete(agent)">Eliminar</button>
-          </div>
-        </article>
-      }
+  } @else if (filteredAgents().length === 0) {
+    <div class="qa-empty">
+      <p class="text-muted-foreground text-sm">Ningún agente coincide con “{{ searchQuery() }}”.</p>
     </div>
-
-    <section class="qa-card">
-      <div class="border-border mb-3 flex items-center justify-between border-b pb-3">
-        <h2 class="font-heading text-lg font-semibold">Configuración rápida</h2>
-      </div>
+  } @else {
+    <section class="qa-table-wrap">
       <div class="overflow-x-auto">
-        <table class="w-full border-collapse text-left text-sm">
+        <table class="w-full border-collapse text-left">
           <thead>
-            <tr class="border-border border-b">
-              <th class="text-muted-foreground py-2 pr-3 text-xs font-semibold">Agente</th>
-              <th class="text-muted-foreground px-3 py-2 text-xs font-semibold">Tipo</th>
-              <th class="text-muted-foreground px-3 py-2 text-xs font-semibold">Tools</th>
-              <th class="text-muted-foreground px-3 py-2 text-xs font-semibold">Canales</th>
-              <th class="text-muted-foreground py-2 pl-3 text-right text-xs font-semibold">Acciones</th>
+            <tr class="border-border bg-muted/50 border-b">
+              <th class="text-muted-foreground px-6 py-3 text-xs font-semibold">Nombre</th>
+              <th class="text-muted-foreground hidden px-6 py-3 text-xs font-semibold md:table-cell">Descripción</th>
+              <th class="text-muted-foreground px-6 py-3 text-xs font-semibold">Tipo</th>
+              <th class="text-muted-foreground px-6 py-3 text-xs font-semibold">Tools</th>
+              <th class="text-muted-foreground px-6 py-3 text-xs font-semibold">Canales</th>
+              <th class="text-muted-foreground px-6 py-3 text-right text-xs font-semibold">Acciones</th>
             </tr>
           </thead>
           <tbody class="divide-border divide-y">
-            @for (agent of agents(); track agent.id) {
-              <tr class="hover:bg-muted/50 transition-colors">
-                <td class="py-3 pr-3 font-medium text-[var(--qa-navy-ink)]">{{ agent.name }}</td>
-                <td class="text-muted-foreground px-3 py-3">{{ agent.type || '—' }}</td>
-                <td class="px-3 py-3 tabular-nums">{{ agent.integrations?.length || 0 }}</td>
-                <td class="px-3 py-3">
-                  <div class="flex flex-wrap gap-1">
-                    @if (agent.integrations?.length) {
-                      @for (integration of agent.integrations; track integration) {
-                        <span class="qa-chip-muted">{{ integration }}</span>
-                      }
-                    } @else {
-                      <span class="text-muted-foreground">—</span>
-                    }
+            @for (agent of filteredAgents(); track agent.id) {
+              <tr class="hover:bg-muted/40 transition-colors">
+                <td class="px-6 py-4">
+                  <div class="font-heading text-sm font-semibold whitespace-nowrap text-[var(--qa-navy-ink)]">
+                    {{ agent.name }}
                   </div>
+                  <div class="text-muted-foreground mt-0.5 text-[11px] tabular-nums">#{{ agent.id }}</div>
                 </td>
-                <td class="py-3 pl-3 text-right">
-                  <a [routerLink]="['/app/agents', agent.id, 'edit']" class="text-primary text-xs font-semibold hover:underline">
-                    Editar
-                  </a>
+                <td class="text-muted-foreground hidden max-w-sm truncate px-6 py-4 text-[13px] md:table-cell">
+                  {{ agent.description || truncate(agent.prompt, 80) || '—' }}
+                </td>
+                <td class="text-muted-foreground px-6 py-4 whitespace-nowrap text-[13px]">{{ agent.type || '—' }}</td>
+                <td class="px-6 py-4 tabular-nums whitespace-nowrap">{{ toolsCount(agent) }}</td>
+                <td class="text-muted-foreground px-6 py-4 whitespace-nowrap text-[13px]">—</td>
+                <td class="px-6 py-4 text-right whitespace-nowrap">
+                  <div class="inline-flex items-center gap-2">
+                    <a
+                      class="qa-btn-secondary h-8 px-3 text-xs"
+                      [routerLink]="['/app/agents', agent.id, 'edit']"
+                    >
+                      Editar
+                    </a>
+                    <button
+                      type="button"
+                      class="text-destructive hover:bg-destructive/10 h-8 rounded-xl px-2 text-xs font-semibold"
+                      (click)="confirmDelete(agent)"
+                    >
+                      Eliminar
+                    </button>
+                  </div>
                 </td>
               </tr>
             }
@@ -114,13 +101,12 @@
 @if (agentToDelete()) {
   <div class="bg-background/80 fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm" (click)="cancelDelete()">
     <div class="border-border bg-card w-full max-w-md rounded-xl border p-6" (click)="$event.stopPropagation()">
-      <h3 class="font-heading mb-4 text-lg font-semibold">Confirmar eliminación</h3>
-      <p class="text-muted-foreground mb-2 text-sm">
-        ¿Eliminar el agente <strong class="text-foreground">{{ agentToDelete()?.name }}</strong>?
+      <h3 class="font-heading mb-3 text-lg font-semibold text-[var(--qa-navy-ink)]">Eliminar agente</h3>
+      <p class="text-muted-foreground text-sm">
+        Esta acción eliminará <strong class="text-foreground">{{ agentToDelete()?.name }}</strong> de forma permanente.
       </p>
-      <p class="text-destructive mb-6 text-sm">Esta acción no se puede deshacer.</p>
-      <div class="flex gap-3">
-        <button class="qa-btn-secondary flex-1" (click)="cancelDelete()">Cancelar</button>
+      <div class="mt-5 flex gap-2">
+        <button type="button" class="qa-btn-secondary flex-1" (click)="cancelDelete()">Cancelar</button>
         <button hlmBtn variant="destructive" (click)="deleteAgent()">Eliminar</button>
       </div>
     </div>

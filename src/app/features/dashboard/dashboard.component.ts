@@ -2,14 +2,14 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucidePlus, lucideRefreshCw } from '@ng-icons/lucide';
+import { lucidePlus } from '@ng-icons/lucide';
 import { KpiCardComponent, KpiCardData } from './components/kpi-card.component';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
   imports: [CommonModule, RouterLink, NgIcon, KpiCardComponent],
-  providers: [provideIcons({ lucidePlus, lucideRefreshCw })],
+  providers: [provideIcons({ lucidePlus })],
   template: `
     <div class="qa-page">
       <header class="qa-page-header">
@@ -18,10 +18,6 @@ import { KpiCardComponent, KpiCardData } from './components/kpi-card.component';
           <p class="qa-subtitle">Estado de agentes, conversaciones y canales del workspace activo</p>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" class="qa-btn-secondary">
-            <ng-icon name="lucideRefreshCw" size="16" />
-            Actualizar
-          </button>
           <a routerLink="/app/agents/new" class="qa-btn-primary">
             <ng-icon name="lucidePlus" size="16" />
             Nuevo agente
@@ -41,7 +37,7 @@ import { KpiCardComponent, KpiCardData } from './components/kpi-card.component';
             <h2 class="font-heading text-lg font-semibold">Actividad reciente</h2>
             <span class="text-muted-foreground text-[11px] font-semibold">Tiempo real</span>
           </div>
-          <div class="divide-border mt-1 divide-y">
+          <div class="divide-border divide-y">
             @for (event of activity; track event.time + event.agent) {
               <div class="flex items-start gap-2 py-3">
                 <span
@@ -67,14 +63,14 @@ import { KpiCardComponent, KpiCardData } from './components/kpi-card.component';
             <h2 class="font-heading text-lg font-semibold">Agentes con más volumen</h2>
             <span class="text-muted-foreground text-[11px] font-semibold">Últimas 24h</span>
           </div>
-          <div class="mt-1 overflow-x-auto">
+          <div class="overflow-x-auto">
             <table class="w-full border-collapse text-left">
               <thead>
                 <tr class="border-border border-b">
-                  <th class="text-muted-foreground py-2.5 pr-3 text-xs font-semibold">Nombre</th>
-                  <th class="text-muted-foreground px-3 py-2.5 text-xs font-semibold">Canal</th>
-                  <th class="text-muted-foreground px-3 py-2.5 text-right text-xs font-semibold">Msgs 24h</th>
-                  <th class="text-muted-foreground py-2.5 pl-3 text-right text-xs font-semibold">Estado</th>
+                  <th class="text-muted-foreground py-3 pr-3 text-xs font-semibold">Nombre</th>
+                  <th class="text-muted-foreground px-3 py-3 text-xs font-semibold">Canal</th>
+                  <th class="text-muted-foreground px-3 py-3 text-right text-xs font-semibold">Msgs 24h</th>
+                  <th class="text-muted-foreground py-3 pl-3 text-right text-xs font-semibold">Estado</th>
                 </tr>
               </thead>
               <tbody class="divide-border divide-y">
@@ -92,7 +88,7 @@ import { KpiCardComponent, KpiCardData } from './components/kpi-card.component';
                           [class.bg-primary]="row.status === 'online'"
                           [class.bg-border]="row.status !== 'online'"
                         ></span>
-                        {{ row.status }}
+                        {{ statusLabel(row.status) }}
                       </span>
                     </td>
                   </tr>
@@ -106,6 +102,12 @@ import { KpiCardComponent, KpiCardData } from './components/kpi-card.component';
   `,
 })
 export class DashboardComponent {
+  statusLabel(status: string): string {
+    if (status === 'online') return 'En línea';
+    if (status === 'idle') return 'Inactivo';
+    return status;
+  }
+
   kpiData: KpiCardData[] = [
     { title: 'Agentes activos', value: '12', change: '+2', icon: 'bot' },
     { title: 'Conversaciones 24h', value: '1.842', change: '+8%', icon: 'chat' },

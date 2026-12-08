@@ -1,5 +1,5 @@
 <div class="qa-page max-w-4xl">
-  <header class="qa-page-header mb-1">
+  <header class="qa-page-header">
     <div>
       <p class="qa-eyebrow">Agentes</p>
       <h1 class="qa-title">{{ mode() === 'create' ? 'Nuevo agente' : 'Editar agente' }}</h1>
@@ -9,347 +9,308 @@
       <a class="qa-btn-secondary" [routerLink]="route">Abrir studio de voz</a>
     }
   </header>
-<div class="agent-form-container">
-  <h2 class="form-title sr-only">
-    {{ mode() === 'create' ? 'Crear Nuevo Agente' : 'Editar Agente' }}
-  </h2>
 
-  <!-- Error de carga -->
   @if (loadError) {
-    <div class="alert alert-error">
+    <div class="qa-error">
       <p>{{ loadError.message }}</p>
     </div>
   }
 
-  <!-- Loading state -->
   @if (isLoadingAgent) {
-    <div class="loading-spinner">
-      <p>Cargando agente...</p>
+    <div class="qa-empty">
+      <div class="mb-3 inline-block h-8 w-8 animate-spin rounded-full border-4 border-current border-r-transparent"></div>
+      <p class="text-muted-foreground text-sm">Cargando agente...</p>
     </div>
-  }
-
-  <!-- Formulario -->
-  <form  (submit)="onSubmit($event)" class="agent-form">
-
-    <!-- Campo: Nombre -->
-    <div class="form-field">
-      <label for="name" class="form-label">
-        Nombre <span class="required">*</span>
-      </label>
-      <input
-        id="name"
-        type="text"
-        [field]="form.name"
-        class="form-input"
-        [class.error]="form.name().errors().length > 0"
-        placeholder="Nombre del agente"
-      />
-      @if (form.name().errors().length > 0) {
-        <span class="error-message">{{ getErrorsForField('name').join('\n')}}</span>
-      }
-    </div>
-
-    <!-- Campo: Tipo -->
-    <div class="form-field">
-      <label for="type" class="form-label">Tipo</label>
-      <input
-        id="type"
-        type="text"
-        [field]="form.type"
-        class="form-input"
-        placeholder="Tipo de agente (opcional)"
-      />
-    </div>
-
-    <!-- Campo: Descripción -->
-    <div class="form-field">
-      <label for="description" class="form-label">Descripción</label>
-      <textarea
-        id="description"
-        class="form-textarea"
-        [field]="form.description"
-        rows="3"
-        placeholder="Descripción del agente"
-      ></textarea>
-    </div>
-
-    <!-- Campo: Skills -->
-    <div class="form-field">
-      <label for="skills" class="form-label">Habilidades</label>
-      <textarea
-        id="skills"
-        [field]="form.skills"
-        class="form-textarea"
-        rows="3"
-        placeholder="Habilidades del agente"
-      ></textarea>
-    </div>
-
-    <!-- Campo: Examples -->
-    <div class="form-field">
-      <label for="examples" class="form-label">Ejemplos</label>
-      <textarea
-        id="examples"
-        [field]="form.examples"
-        class="form-textarea"
-        rows="4"
-        placeholder="Ejemplos de uso"
-      ></textarea>
-    </div>
-
-    <!-- Campo: Output -->
-    <div class="form-field">
-      <label for="output" class="form-label">Formato de Salida</label>
-      <textarea
-        id="output"
-        [field]="form.output"
-        class="form-textarea"
-        rows="3"
-        placeholder="Formato de salida esperado"
-      ></textarea>
-    </div>
-
-    <!-- Campo: Tools -->
-    <div class="form-field">
-      <label for="toolsSearch" class="form-label">
-        Tools <span class="required">*</span>
-      </label>
-      <p class="text-xs text-muted-foreground">Selecciona al menos un tool para poder guardar el agente.</p>
-
-      @if (selectedTools().length > 0) {
-        <div class="tools-chip-list">
-          @for (tool of selectedTools(); track tool.id) {
-            <span class="tool-chip">
-              <span>{{ formatToolLabel(tool) }}</span>
-              <button
-                type="button"
-                class="chip-remove"
-                (mousedown)="removeTool(tool.id, $event)"
-                aria-label="Remover tool"
-              >
-                x
-              </button>
-            </span>
-          }
-
-          <button type="button" class="clear-tools-btn" (click)="clearAllTools($event)">
-            Limpiar tools
-          </button>
-        </div>
-      }
-
-      <div class="combobox-wrapper">
-        <input
-          id="toolsSearch"
-          type="text"
-          class="form-input"
-          [value]="toolsSearchTerm()"
-          (input)="onToolsSearchChange($any($event.target).value)"
-          (focus)="showToolOptions.set(true)"
-          (blur)="onToolsInputBlur()"
-          autocomplete="off"
-          placeholder="Buscar tool por nombre o integración"
-        />
-
-        @if (showToolOptions()) {
-          <div class="combobox-options">
-            @if (isLoadingTools()) {
-              <div class="combobox-empty">Cargando tools...</div>
-            } @else if (loadToolsErrorMessage()) {
-              <div class="combobox-empty">{{ loadToolsErrorMessage() }}</div>
-            } @else if (filteredTools().length === 0) {
-              <div class="combobox-empty">
-                {{ availableTools().length === 0 ? 'No hay tools disponibles en el backend.' : 'No hay tools disponibles para ese filtro.' }}
-              </div>
-            } @else {
-              @for (tool of filteredTools(); track tool.id) {
-                <button
-                  type="button"
-                  class="combobox-option"
-                  (mousedown)="selectTool(tool, $event)"
-                >
-                  {{ formatToolLabel(tool) }}
-                </button>
-              }
+  } @else {
+    <form (submit)="onSubmit($event)" class="qa-form">
+      <section class="qa-form-section">
+        <h2 class="qa-form-section-title">Identidad</h2>
+        <div class="grid gap-4 md:grid-cols-2">
+          <div class="qa-field">
+            <label for="name" class="qa-label">Nombre <span class="required">*</span></label>
+            <input
+              id="name"
+              type="text"
+              [field]="form.name"
+              class="qa-input"
+              [class.error]="form.name().errors().length > 0"
+              placeholder="Nombre del agente"
+            />
+            @if (form.name().errors().length > 0) {
+              <span class="qa-field-error">{{ getErrorsForField('name').join('\n') }}</span>
             }
           </div>
+
+          <div class="qa-field">
+            <label for="type" class="qa-label">Tipo</label>
+            <input
+              id="type"
+              type="text"
+              [field]="form.type"
+              class="qa-input"
+              placeholder="Tipo de agente (opcional)"
+            />
+          </div>
+        </div>
+
+        <div class="qa-field">
+          <label for="description" class="qa-label">Descripción</label>
+          <textarea
+            id="description"
+            class="qa-textarea"
+            [field]="form.description"
+            rows="3"
+            placeholder="Descripción del agente"
+          ></textarea>
+        </div>
+      </section>
+
+      <section class="qa-form-section">
+        <h2 class="qa-form-section-title">Capacidades</h2>
+        <div class="grid gap-4 md:grid-cols-2">
+          <div class="qa-field">
+            <label for="skills" class="qa-label">Habilidades</label>
+            <textarea
+              id="skills"
+              [field]="form.skills"
+              class="qa-textarea"
+              rows="3"
+              placeholder="Habilidades del agente"
+            ></textarea>
+          </div>
+          <div class="qa-field">
+            <label for="output" class="qa-label">Formato de salida</label>
+            <textarea
+              id="output"
+              [field]="form.output"
+              class="qa-textarea"
+              rows="3"
+              placeholder="Formato de salida esperado"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="qa-field">
+          <label for="examples" class="qa-label">Ejemplos</label>
+          <textarea
+            id="examples"
+            [field]="form.examples"
+            class="qa-textarea"
+            rows="4"
+            placeholder="Ejemplos de uso"
+          ></textarea>
+        </div>
+
+        <div class="qa-field">
+          <label for="toolsSearch" class="qa-label">Tools <span class="required">*</span></label>
+          <p class="qa-hint">Selecciona al menos un tool para poder guardar el agente.</p>
+
+          @if (selectedTools().length > 0) {
+            <div class="qa-chip-list">
+              @for (tool of selectedTools(); track tool.id) {
+                <span class="qa-tool-chip">
+                  <span>{{ formatToolLabel(tool) }}</span>
+                  <button type="button" (mousedown)="removeTool(tool.id, $event)" aria-label="Remover tool">×</button>
+                </span>
+              }
+              <button type="button" class="qa-btn-secondary h-7 text-[11px]" (click)="clearAllTools($event)">
+                Limpiar
+              </button>
+            </div>
+          }
+
+          <div class="qa-combobox">
+            <input
+              id="toolsSearch"
+              type="text"
+              class="qa-input"
+              [value]="toolsSearchTerm()"
+              (input)="onToolsSearchChange($any($event.target).value)"
+              (focus)="showToolOptions.set(true)"
+              (blur)="onToolsInputBlur()"
+              autocomplete="off"
+              placeholder="Buscar tool por nombre o integración"
+            />
+
+            @if (showToolOptions()) {
+              <div class="qa-combobox-options">
+                @if (isLoadingTools()) {
+                  <div class="qa-combobox-empty">Cargando tools...</div>
+                } @else if (loadToolsErrorMessage()) {
+                  <div class="qa-combobox-empty">{{ loadToolsErrorMessage() }}</div>
+                } @else if (filteredTools().length === 0) {
+                  <div class="qa-combobox-empty">
+                    {{
+                      availableTools().length === 0
+                        ? 'No hay tools disponibles en el backend.'
+                        : 'No hay tools disponibles para ese filtro.'
+                    }}
+                  </div>
+                } @else {
+                  @for (tool of filteredTools(); track tool.id) {
+                    <button type="button" class="qa-combobox-option" (mousedown)="selectTool(tool, $event)">
+                      {{ formatToolLabel(tool) }}
+                    </button>
+                  }
+                }
+              </div>
+            }
+          </div>
+
+          @if (form.integrations().errors().length > 0) {
+            <span class="qa-field-error">{{ getErrorsForField('integrations').join('\n') }}</span>
+          }
+        </div>
+      </section>
+
+      <section class="qa-form-section">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="qa-form-section-title mb-0 border-0 pb-0">Prompt</h2>
+          <div class="qa-segment">
+            <button
+              type="button"
+              [class.active]="promptMode() === 'advanced'"
+              (click)="setPromptMode('advanced')"
+            >
+              Avanzado
+            </button>
+            <button
+              type="button"
+              [class.active]="promptMode() === 'helper'"
+              (click)="setPromptMode('helper')"
+            >
+              Helper
+            </button>
+          </div>
+        </div>
+
+        @if (promptMode() === 'helper') {
+          <div class="grid gap-4 md:grid-cols-2">
+            <div class="qa-field">
+              <label for="helperRole" class="qa-label">Rol</label>
+              <textarea
+                id="helperRole"
+                class="qa-textarea"
+                rows="2"
+                [value]="promptHelperModel().role"
+                (input)="updatePromptHelperField('role', $any($event.target).value)"
+                placeholder="Ej. Eres un agente de soporte técnico"
+              ></textarea>
+            </div>
+            <div class="qa-field">
+              <label for="helperObjective" class="qa-label">Objetivo</label>
+              <textarea
+                id="helperObjective"
+                class="qa-textarea"
+                rows="2"
+                [value]="promptHelperModel().objective"
+                (input)="updatePromptHelperField('objective', $any($event.target).value)"
+                placeholder="Qué debe lograr el agente"
+              ></textarea>
+            </div>
+            <div class="qa-field md:col-span-2">
+              <label for="helperContext" class="qa-label">Contexto</label>
+              <textarea
+                id="helperContext"
+                class="qa-textarea"
+                rows="3"
+                [value]="promptHelperModel().context"
+                (input)="updatePromptHelperField('context', $any($event.target).value)"
+                placeholder="Producto, alcance, audiencias"
+              ></textarea>
+            </div>
+            <div class="qa-field">
+              <label for="helperConstraints" class="qa-label">Restricciones</label>
+              <textarea
+                id="helperConstraints"
+                class="qa-textarea"
+                rows="3"
+                [value]="promptHelperModel().constraints"
+                (input)="updatePromptHelperField('constraints', $any($event.target).value)"
+                placeholder="Límites y validaciones"
+              ></textarea>
+            </div>
+            <div class="qa-field">
+              <label for="helperTone" class="qa-label">Estilo</label>
+              <textarea
+                id="helperTone"
+                class="qa-textarea"
+                rows="3"
+                [value]="promptHelperModel().tone"
+                (input)="updatePromptHelperField('tone', $any($event.target).value)"
+                placeholder="Tono, idioma, formato"
+              ></textarea>
+            </div>
+            <div class="qa-field">
+              <label for="helperOutput" class="qa-label">Formato de salida</label>
+              <textarea
+                id="helperOutput"
+                class="qa-textarea"
+                rows="2"
+                [value]="promptHelperModel().outputFormat"
+                (input)="updatePromptHelperField('outputFormat', $any($event.target).value)"
+                placeholder="Lista, JSON, pasos..."
+              ></textarea>
+            </div>
+            <div class="qa-field">
+              <label for="helperExamples" class="qa-label">Ejemplos</label>
+              <textarea
+                id="helperExamples"
+                class="qa-textarea"
+                rows="2"
+                [value]="promptHelperModel().examples"
+                (input)="updatePromptHelperField('examples', $any($event.target).value)"
+                placeholder="Entradas y salidas esperadas"
+              ></textarea>
+            </div>
+            <div class="border-border bg-muted/40 md:col-span-2 rounded-xl border p-4">
+              <p class="qa-label mb-2">Preview</p>
+              <pre class="text-muted-foreground overflow-x-auto text-[12px] leading-5 whitespace-pre-wrap">{{
+                promptPreview() || 'Completa campos para generar el prompt.'
+              }}</pre>
+            </div>
+            <div class="md:col-span-2">
+              <button type="button" class="qa-btn-secondary" (click)="generatePromptFromHelper()">
+                Generar prompt desde helper
+              </button>
+            </div>
+          </div>
         }
-      </div>
 
-      @if (form.integrations().errors().length > 0) {
-        <span class="error-message">{{ getErrorsForField('integrations').join('\n') }}</span>
+        <div class="qa-field">
+          <label for="prompt" class="qa-label">Prompt <span class="required">*</span></label>
+          <textarea
+            id="prompt"
+            [field]="form.prompt"
+            class="qa-textarea min-h-48 font-mono text-[13px]"
+            rows="10"
+            [class.error]="form.prompt().errors().length > 0"
+            placeholder="Prompt principal del agente"
+          ></textarea>
+          @if (form.prompt().errors().length > 0) {
+            <span class="qa-field-error">{{ getErrorsForField('prompt').join('\n') }}</span>
+          }
+        </div>
+      </section>
+
+      @if (errorMessage()) {
+        <div class="qa-error max-w-none">
+          <p>{{ errorMessage() }}</p>
+        </div>
       }
-    </div>
 
-    <!-- Modo de creación de prompt -->
-    <div class="form-field">
-      <label class="form-label">Modo de Prompt</label>
-      <div class="prompt-mode-toggle">
-        <button
-          type="button"
-          class="mode-btn"
-          [class.active]="promptMode() === 'advanced'"
-          (click)="setPromptMode('advanced')"
-        >
-          Avanzado
+      <div class="qa-form-actions">
+        <button type="button" class="qa-btn-secondary" (click)="onCancel()" [disabled]="isLoading()">
+          Cancelar
         </button>
-        <button
-          type="button"
-          class="mode-btn"
-          [class.active]="promptMode() === 'helper'"
-          (click)="setPromptMode('helper')"
-        >
-          Helper
+        <button type="submit" class="qa-btn-primary" [disabled]="isLoading() || form().invalid()">
+          @if (isLoading()) {
+            Guardando...
+          } @else {
+            {{ mode() === 'create' ? 'Crear agente' : 'Actualizar agente' }}
+          }
         </button>
       </div>
-    </div>
-
-    @if (promptMode() === 'helper') {
-      <div class="helper-grid">
-        <div class="form-field">
-          <label for="helperRole" class="form-label">Rol</label>
-          <textarea
-            id="helperRole"
-            class="form-textarea"
-            rows="2"
-            [value]="promptHelperModel().role"
-            (input)="updatePromptHelperField('role', $any($event.target).value)"
-            placeholder="Ej. Eres un agente de soporte técnico para onboarding"
-          ></textarea>
-        </div>
-
-        <div class="form-field">
-          <label for="helperObjective" class="form-label">Objetivo</label>
-          <textarea
-            id="helperObjective"
-            class="form-textarea"
-            rows="2"
-            [value]="promptHelperModel().objective"
-            (input)="updatePromptHelperField('objective', $any($event.target).value)"
-            placeholder="Ej. Resolver dudas de integración y guiar paso a paso"
-          ></textarea>
-        </div>
-
-        <div class="form-field">
-          <label for="helperContext" class="form-label">Contexto</label>
-          <textarea
-            id="helperContext"
-            class="form-textarea"
-            rows="3"
-            [value]="promptHelperModel().context"
-            (input)="updatePromptHelperField('context', $any($event.target).value)"
-            placeholder="Producto, alcance, audiencias, contexto relevante"
-          ></textarea>
-        </div>
-
-        <div class="form-field">
-          <label for="helperConstraints" class="form-label">Restricciones</label>
-          <textarea
-            id="helperConstraints"
-            class="form-textarea"
-            rows="3"
-            [value]="promptHelperModel().constraints"
-            (input)="updatePromptHelperField('constraints', $any($event.target).value)"
-            placeholder="Qué no debe hacer, límites y validaciones"
-          ></textarea>
-        </div>
-
-        <div class="form-field">
-          <label for="helperTone" class="form-label">Estilo de Respuesta</label>
-          <textarea
-            id="helperTone"
-            class="form-textarea"
-            rows="2"
-            [value]="promptHelperModel().tone"
-            (input)="updatePromptHelperField('tone', $any($event.target).value)"
-            placeholder="Tono, idioma, formato esperado"
-          ></textarea>
-        </div>
-
-        <div class="form-field">
-          <label for="helperOutput" class="form-label">Formato de Salida</label>
-          <textarea
-            id="helperOutput"
-            class="form-textarea"
-            rows="2"
-            [value]="promptHelperModel().outputFormat"
-            (input)="updatePromptHelperField('outputFormat', $any($event.target).value)"
-            placeholder="Ej. Lista numerada, JSON, pasos accionables"
-          ></textarea>
-        </div>
-
-        <div class="form-field helper-full-width">
-          <label for="helperExamples" class="form-label">Ejemplos</label>
-          <textarea
-            id="helperExamples"
-            class="form-textarea"
-            rows="3"
-            [value]="promptHelperModel().examples"
-            (input)="updatePromptHelperField('examples', $any($event.target).value)"
-            placeholder="Incluye ejemplos de entradas y salidas esperadas"
-          ></textarea>
-        </div>
-
-        <div class="helper-preview helper-full-width">
-          <p class="helper-preview-title">Preview</p>
-          <pre>{{ promptPreview() || 'Completa campos para generar el prompt.' }}</pre>
-        </div>
-
-        <div class="helper-full-width">
-          <button type="button" class="btn btn-secondary" (click)="generatePromptFromHelper()">
-            Generar prompt desde helper
-          </button>
-        </div>
-      </div>
-    }
-
-    <!-- Campo: Prompt (Principal) -->
-    <div class="form-field">
-      <label for="prompt" class="form-label">
-        Prompt <span class="required">*</span>
-      </label>
-      <textarea
-        id="prompt"
-        [field]="form.prompt"
-        class="form-textarea"
-        rows="10"
-        [class.error]="form.prompt().errors().length > 0"
-        placeholder="Prompt principal del agente"
-      ></textarea>
-      @if (form.prompt().errors().length > 0) {
-        <span class="error-message">{{ getErrorsForField('prompt').join('\n') }}</span>
-      }
-    </div>
-
-    <!-- Error de envío -->
-    @if (errorMessage()) {
-      <div class="alert alert-error">
-        <p>{{ errorMessage() }}</p>
-      </div>
-    }
-
-    <!-- Botones de acción -->
-    <div class="form-actions">
-      <button
-        type="button"
-        class="btn btn-secondary"
-        (click)="onCancel()"
-        [disabled]="isLoading()"
-      >
-        Cancelar
-      </button>
-      <button
-        type="submit"
-        class="btn btn-primary"
-        [disabled]="isLoading() || form().invalid()"
-      >
-        @if (isLoading()) {
-          <span>Guardando...</span>
-        } @else {
-          <span>{{ mode() === 'create' ? 'Crear Agente' : 'Actualizar Agente' }}</span>
-        }
-      </button>
-    </div>
-  </form>
-</div>
+    </form>
+  }
 </div>

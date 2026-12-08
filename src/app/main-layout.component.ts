@@ -4,12 +4,11 @@ import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AppSidebarComponent } from './components/app-sidebar.component';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
-import { SiteHeader } from "./components/site-header.component";
+import { SiteHeader } from './components/site-header.component';
 import { PageSidebarService } from './core/services/page-sidebar.service';
 
 /**
- * MainLayout - Layout with sidebars and header
- * Angular version of agent-chat's sidebar_layout.tsx
+ * MainLayout - Stitch shell: full-height left rail + header only over content column.
  */
 @Component({
   selector: 'main-layout',
@@ -23,35 +22,43 @@ import { PageSidebarService } from './core/services/page-sidebar.service';
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    class: 'block [--header-height:--spacing(14)]',
+    class: 'block h-svh overflow-hidden [--header-height:--spacing(14)]',
   },
   template: `
-    <site-header header/>
-    <app-sidebar >
-      @if (contentComponent()) {
-
-        <ng-container [ngComponentOutlet]="contentComponent()" />
-      }
-      <main [class]="insetMainClasses()" hlmSidebarInset>
-        <router-outlet />
-      </main>
-    </app-sidebar>
+    <div hlmSidebarWrapper class="h-svh overflow-hidden">
+      <app-sidebar />
+      <div class="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <site-header />
+        <div class="flex min-h-0 flex-1 overflow-hidden">
+          @if (contentComponent()) {
+            <ng-container [ngComponentOutlet]="contentComponent()" />
+          }
+          <main [class]="insetMainClasses()">
+            <router-outlet />
+          </main>
+        </div>
+      </div>
+    </div>
   `,
 })
-export class MainLayoutComponent { 
+export class MainLayoutComponent {
   private pageSidebarService = inject(PageSidebarService);
   private router = inject(Router);
 
   contentComponent = computed(() => this.pageSidebarService.content());
-  private isFlowBuilderRoute(): boolean {
+
+  private isFullBleedRoute(): boolean {
     const cleanUrl = this.router.url.split('?')[0];
-    return /^\/app\/flows\/(new|\d+\/edit)$/.test(cleanUrl);
+    return (
+      /^\/app\/flows\/(new|\d+\/edit)$/.test(cleanUrl) ||
+      /^\/app\/flows\/\d+\/sessions$/.test(cleanUrl) ||
+      /^\/app\/chats\/[^/]+\/[^/]+$/.test(cleanUrl)
+    );
   }
 
   insetMainClasses(): string {
-    return this.isFlowBuilderRoute()
-      ? 'w-full h-[calc(100svh-var(--header-height))] min-h-0 p-0 overflow-hidden'
-      : 'qa-ops-canvas h-full w-full overflow-auto p-6';
+    return this.isFullBleedRoute()
+      ? 'flex min-h-0 w-full flex-1 flex-col overflow-hidden p-0'
+      : 'qa-ops-canvas min-h-0 w-full flex-1 overflow-auto p-6';
   }
-
 }

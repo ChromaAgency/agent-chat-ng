@@ -11,22 +11,12 @@ import { AgentFormComponent } from './agent-form.component';
   standalone: true,
   imports: [AgentFormComponent],
   template: `
-    <div class="page-container">
-      <app-agent-form
-        [agentId]="id()"
-        (agentSaved)="onAgentSaved()"
-        (cancelled)="onCancel()"
-      />
-    </div>
+    <app-agent-form
+      [agentId]="id()"
+      (agentSaved)="onAgentSaved()"
+      (cancelled)="onCancel()"
+    />
   `,
-  styles: [
-    `
-      .page-container {
-        min-height: 100vh;
-        background-color: #f9fafb;
-      }
-    `,
-  ],
 })
 export class AgentPageComponent {
   // Inputs desde el router (withComponentInputBinding)

@@ -1,4 +1,4 @@
-import { Component, computed, HostListener, inject, signal } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import {
   lucideCommand,
@@ -31,94 +31,75 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
     }),
   ],
   template: `
-    <div hlmSidebarWrapper class="flex-col">
-      <ng-content select="[header]" />
-      <div class="flex flex-1">
-        <hlm-sidebar [sidebarContainerClass]="sidebarContainerClass()">
-          <hlm-sidebar-header>
-            <ul hlmSidebarMenu>
-              <li hlmSidebarMenuItem>
-                <a hlmSidebarMenuButton size="lg" routerLink="/app/dashboard">
-                  <div
-                    class="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg"
-                  >
-                    <img src="qc-round-black.webp" alt="Quantum Agents" class="h-5 w-5 brightness-0 invert" />
-                  </div>
-                  <div class="grid flex-1 text-left text-sm leading-tight">
-                    <span class="font-heading truncate font-semibold">Quantum Agents</span>
-                    <span class="text-muted-foreground truncate text-xs">AI Operations</span>
-                  </div>
-                </a>
-              </li>
-            </ul>
-          </hlm-sidebar-header>
+    <hlm-sidebar variant="sidebar" collapsible="icon">
+      <hlm-sidebar-header class="gap-0 px-2 pt-4 pb-0">
+        <div class="flex items-center gap-1 px-1 group-data-[collapsible=icon]:justify-center">
+          <a
+            routerLink="/app/dashboard"
+            class="hover:bg-muted flex min-w-0 flex-1 items-center gap-2 rounded-xl px-2 py-2 transition-colors group-data-[collapsible=icon]:flex-none group-data-[collapsible=icon]:px-0"
+          >
+            <div
+              class="bg-[var(--qa-navy)] flex size-8 shrink-0 items-center justify-center rounded-xl text-white"
+            >
+              <img src="qc-round-black.webp" alt="Quantum Agents" class="h-5 w-5 brightness-0 invert" />
+            </div>
+            <div class="min-w-0 flex-1 text-left leading-tight group-data-[collapsible=icon]:hidden">
+              <div class="font-heading truncate text-sm font-semibold text-[var(--qa-navy-ink)]">
+                Quantum Agents
+              </div>
+              <div class="text-muted-foreground truncate text-[11px]">AI Operations</div>
+            </div>
+          </a>
+        </div>
+      </hlm-sidebar-header>
 
-          <hlm-sidebar-content>
-            <ul hlmSidebarMenu class="gap-1">
-              @for (item of navItems(); track item.url) {
-                <li hlmSidebarMenuItem>
-                  <a
-                    hlmSidebarMenuButton
-                    [routerLink]="item.url"
-                    routerLinkActive="bg-muted text-primary font-semibold"
-                  >
-                    <ng-icon [name]="item.icon" class="text-base" />
-                    <span>{{ item.title }}</span>
-                  </a>
-                </li>
-              }
-            </ul>
-          </hlm-sidebar-content>
+      <hlm-sidebar-content class="px-2 pt-6">
+        <ul hlmSidebarMenu class="gap-1">
+          @for (item of navItems(); track item.url) {
+            <li hlmSidebarMenuItem>
+              <a
+                hlmSidebarMenuButton
+                [routerLink]="item.url"
+                [attr.title]="item.title"
+                routerLinkActive="bg-muted text-primary font-semibold"
+                class="h-10 rounded-xl px-2"
+              >
+                <ng-icon [name]="item.icon" class="text-base" />
+                <span>{{ item.title }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      </hlm-sidebar-content>
 
-          <hlm-sidebar-footer>
-            <ul hlmSidebarMenu>
-              @if (currentUser(); as user) {
-                <li hlmSidebarMenuItem>
-                  <button hlmSidebarMenuButton class="w-full">
-                    <div class="flex min-w-0 flex-1 items-center gap-2">
-                      <hlm-avatar>
-                        <img src="/assets/avatar.png" alt="" hlmAvatarImage />
-                        <span class="text-sm font-medium" hlmAvatarFallback>
-                          {{ user.email.charAt(0).toUpperCase() }}
-                        </span>
-                      </hlm-avatar>
-                      <span class="truncate text-sm">{{ user.email }}</span>
-                    </div>
-                  </button>
-                </li>
-              }
-            </ul>
-          </hlm-sidebar-footer>
-        </hlm-sidebar>
-        <ng-content />
-      </div>
-    </div>
+      <hlm-sidebar-footer class="border-sidebar-border border-t px-2 py-3">
+        <ul hlmSidebarMenu>
+          @if (currentUser(); as user) {
+            <li hlmSidebarMenuItem>
+              <button hlmSidebarMenuButton class="w-full rounded-xl" [attr.title]="user.email">
+                <hlm-avatar>
+                  <img src="/assets/avatar.png" alt="" hlmAvatarImage />
+                  <span class="text-sm font-medium" hlmAvatarFallback>
+                    {{ user.email.charAt(0).toUpperCase() }}
+                  </span>
+                </hlm-avatar>
+                <span class="truncate text-xs font-semibold">{{ user.email }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      </hlm-sidebar-footer>
+    </hlm-sidebar>
   `,
 })
 export class AppSidebarComponent {
-  protected isScrolled = signal(false);
-  protected sidebarContainerClass = computed(() => {
-    const baseClass = 'transition-all duration-300 border-r border-sidebar-border';
-    if (this.isScrolled()) {
-      return `${baseClass} top-0 h-screen`;
-    }
-    return `${baseClass} top-[var(--header-height)] h-[calc(100svh-var(--header-height))]`;
-  });
-
-  @HostListener('window:scroll', [])
-  onWindowScroll() {
-    const scrollTop =
-      window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
-    this.isScrolled.set(scrollTop > 10);
-  }
-
   private authService = inject(AuthService);
 
   navItems = computed(() => [
-    { title: 'Dashboard', url: '/app/dashboard', icon: 'lucideGauge' },
+    { title: 'Operaciones', url: '/app/dashboard', icon: 'lucideGauge' },
     { title: 'Workspaces', url: '/app/workspaces', icon: 'lucideCommand' },
     { title: 'Chats', url: '/app/chats', icon: 'lucideMessageSquare' },
-    { title: 'Channels', url: '/app/channels', icon: 'lucideFolderOpen' },
+    { title: 'Canales', url: '/app/channels', icon: 'lucideFolderOpen' },
     { title: 'Agentes', url: '/app/agents', icon: 'lucideSettings2' },
     { title: 'Voz', url: '/app/voice/conversations', icon: 'lucideMic' },
     { title: 'Tools', url: '/app/tools', icon: 'lucideSettings' },
@@ -128,11 +109,24 @@ export class AppSidebarComponent {
   currentUser = computed(() => {
     const token = this.authService.getAccessToken();
     if (!token) return null;
-    return {
-      name: 'Usuario Demo',
-      email: 'usuario@quantumcorp.com',
-      avatar: undefined,
-    };
+    // ponytail: AuthService.getCurrentUser() is stubbed — decode JWT email claim when present
+    const email = this.emailFromAccessToken(token);
+    if (!email) return null;
+    return { email };
   });
 
+  private emailFromAccessToken(token: string): string | null {
+    const parts = token.split('.');
+    if (parts.length < 2) return null;
+    try {
+      const base64Url = parts[1];
+      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+      const payload = JSON.parse(atob(padded)) as Record<string, unknown>;
+      const raw = payload['email'];
+      return typeof raw === 'string' && raw.includes('@') ? raw : null;
+    } catch {
+      return null;
+    }
+  }
 }

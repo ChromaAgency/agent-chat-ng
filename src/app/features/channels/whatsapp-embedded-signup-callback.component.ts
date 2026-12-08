@@ -13,36 +13,24 @@ import { ChannelService } from '../../core/services/channel.service';
   standalone: true,
   imports: [CommonModule],
   template: `
-    <div class="min-h-screen flex items-center justify-center bg-background p-4">
-      <div class="w-full max-w-md rounded-lg border bg-card p-6 text-center shadow-sm">
+    <div class="bg-background flex min-h-screen items-center justify-center p-4">
+      <div class="qa-card w-full max-w-md text-center">
         @if (isLoading()) {
           <div class="mb-3 inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-current border-r-transparent"></div>
-          <h1 class="text-xl font-semibold">Conectando WhatsApp</h1>
-          <p class="text-muted-foreground mt-2 text-sm">
-            Estamos completando el Embedded Signup. Puedes dejar esta ventana abierta.
+          <h1 class="font-heading text-xl font-semibold text-[var(--qa-navy-ink)]">Conectando WhatsApp</h1>
+          <p class="qa-subtitle mt-2">
+            Estamos completando el registro embebido. Puedes dejar esta ventana abierta.
           </p>
         } @else if (error()) {
-          <h1 class="text-xl font-semibold text-destructive">No se pudo conectar WhatsApp</h1>
+          <h1 class="font-heading text-xl font-semibold text-destructive">No se pudo conectar WhatsApp</h1>
           <p class="text-muted-foreground mt-2 text-sm">{{ error() }}</p>
-          <button
-            type="button"
-            (click)="closeWindow()"
-            class="mt-4 inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 text-sm hover:bg-accent hover:text-accent-foreground"
-          >
-            Cerrar
-          </button>
+          <button type="button" class="qa-btn-secondary mt-5" (click)="closeWindow()">Cerrar</button>
         } @else {
-          <h1 class="text-xl font-semibold text-emerald-600">WhatsApp conectado</h1>
-          <p class="text-muted-foreground mt-2 text-sm">
-            El canal fue vinculado correctamente. Esta ventana se cerrará automáticamente.
+          <h1 class="font-heading text-xl font-semibold text-[var(--qa-navy-ink)]">WhatsApp conectado</h1>
+          <p class="qa-subtitle mt-2">
+            El canal quedó vinculado. Esta ventana se cerrará automáticamente.
           </p>
-          <button
-            type="button"
-            (click)="closeWindow()"
-            class="mt-4 inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-          >
-            Cerrar ahora
-          </button>
+          <button type="button" class="qa-btn-primary mt-5" (click)="closeWindow()">Cerrar ahora</button>
         }
       </div>
     </div>

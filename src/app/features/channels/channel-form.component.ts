@@ -43,25 +43,26 @@ type ChannelFormState = {
   standalone: true,
   imports: [CommonModule, FormsModule],
   template: `
-    <div class="bg-card w-full rounded-lg border p-6 shadow-sm">
-      @if (isLoadingChannel()) {
-        <div class="flex items-center justify-center py-10">
-          <div class="text-center">
-            <div class="mb-3 inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-current border-r-transparent"></div>
-            <p class="text-muted-foreground text-sm">Cargando canal...</p>
-          </div>
+    @if (isLoadingChannel()) {
+      <div class="qa-card flex items-center justify-center py-10">
+        <div class="text-center">
+          <div class="mb-3 inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-current border-r-transparent"></div>
+          <p class="text-muted-foreground text-sm">Cargando canal...</p>
         </div>
-      } @else {
-        <form (ngSubmit)="onSubmit()" #channelForm="ngForm" class="space-y-4">
-          @if (formError()) {
-            <div class="bg-destructive/10 text-destructive rounded-md border p-3 text-sm">
-              {{ formError() }}
-            </div>
-          }
+      </div>
+    } @else {
+      <form (ngSubmit)="onSubmit()" #channelForm="ngForm" class="qa-form w-full">
+        @if (formError()) {
+          <div class="bg-destructive/10 text-destructive rounded-xl border p-3 text-sm">
+            {{ formError() }}
+          </div>
+        }
 
+        <section class="qa-form-section">
+          <h2 class="qa-form-section-title">Identidad</h2>
           <div class="grid gap-4 md:grid-cols-2">
-            <div>
-              <label for="name" class="mb-2 block text-sm font-medium">Nombre del Canal</label>
+            <div class="qa-field">
+              <label for="name" class="qa-label">Nombre del Canal</label>
               <input
                 id="name"
                 name="name"
@@ -69,14 +70,14 @@ type ChannelFormState = {
                 required
                 [ngModel]="formData().name"
                 (ngModelChange)="updateField('name', $event)"
-                class="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+                class="qa-input"
                 placeholder="Ej: Website Support"
               />
             </div>
 
-            <div>
-              <label for="agent" class="mb-2 block text-sm font-medium">Agente</label>
-              <div class="relative">
+            <div class="qa-field">
+              <label for="agent" class="qa-label">Agente</label>
+              <div class="qa-combobox">
                 <input
                   id="agent"
                   name="agentSearch"
@@ -87,27 +88,23 @@ type ChannelFormState = {
                   (blur)="onAgentInputBlur()"
                   autocomplete="off"
                   placeholder="Buscar agente..."
-                  class="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+                  class="qa-input"
                 />
 
                 @if (showAgentOptions()) {
-                  <div class="bg-popover border-border absolute z-20 mt-1 max-h-56 w-full overflow-y-auto rounded-md border shadow-md">
-                    <button
-                      type="button"
-                      (mousedown)="clearAgent($event)"
-                      class="hover:bg-accent hover:text-accent-foreground block w-full px-3 py-2 text-left text-sm"
-                    >
+                  <div class="qa-combobox-options">
+                    <button type="button" (mousedown)="clearAgent($event)" class="qa-combobox-option">
                       Sin agente
                     </button>
 
                     @if (filteredAgents().length === 0) {
-                      <div class="text-muted-foreground px-3 py-2 text-sm">No hay agentes que coincidan.</div>
+                      <div class="qa-combobox-empty">No hay agentes que coincidan.</div>
                     } @else {
                       @for (agent of filteredAgents(); track agent.id) {
                         <button
                           type="button"
                           (mousedown)="selectAgent(agent, $event)"
-                          class="hover:bg-accent hover:text-accent-foreground block w-full px-3 py-2 text-left text-sm"
+                          class="qa-combobox-option"
                         >
                           {{ formatAgentLabel(agent) }}
                         </button>
@@ -118,40 +115,43 @@ type ChannelFormState = {
               </div>
 
               @if (selectedAgentLabel()) {
-                <p class="text-muted-foreground mt-1 text-xs">Seleccionado: {{ selectedAgentLabel() }}</p>
+                <p class="qa-hint">Seleccionado: {{ selectedAgentLabel() }}</p>
               }
 
               @if (isLoadingAgents()) {
-                <p class="text-muted-foreground mt-1 text-xs">Cargando agentes...</p>
+                <p class="qa-hint">Cargando agentes...</p>
               }
             </div>
           </div>
+        </section>
 
+        <section class="qa-form-section">
+          <h2 class="qa-form-section-title">Canal</h2>
           <div class="grid gap-4 md:grid-cols-3">
-            <div>
-              <label for="channelType" class="mb-2 block text-sm font-medium">Tipo de Canal</label>
+            <div class="qa-field">
+              <label for="channelType" class="qa-label">Tipo de Canal</label>
               <select
                 id="channelType"
                 name="channelType"
                 required
                 [ngModel]="formData().channelType"
                 (ngModelChange)="onChannelTypeChange($event)"
-                class="border-input bg-background ring-offset-background focus-visible:ring-ring h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+                class="qa-select"
               >
                 <option value="public">Public</option>
                 <option value="private">Private</option>
               </select>
             </div>
 
-            <div>
-              <label for="channelIntegration" class="mb-2 block text-sm font-medium">Integración</label>
+            <div class="qa-field">
+              <label for="channelIntegration" class="qa-label">Integración</label>
               <select
                 id="channelIntegration"
                 name="channelIntegration"
                 required
                 [ngModel]="formData().channelIntegration"
                 (ngModelChange)="onChannelIntegrationChange($event)"
-                class="border-input bg-background ring-offset-background focus-visible:ring-ring h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+                class="qa-select"
               >
                 <option value="web">Web</option>
                 <option value="whatsapp">WhatsApp</option>
@@ -160,9 +160,9 @@ type ChannelFormState = {
               </select>
             </div>
 
-            <div>
-              <label for="flowId" class="mb-2 block text-sm font-medium">Flow</label>
-              <div class="relative">
+            <div class="qa-field">
+              <label for="flowId" class="qa-label">Flow</label>
+              <div class="qa-combobox">
                 <input
                   id="flowId"
                   name="flowSearch"
@@ -173,27 +173,23 @@ type ChannelFormState = {
                   (blur)="onFlowInputBlur()"
                   autocomplete="off"
                   placeholder="Buscar flow..."
-                  class="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+                  class="qa-input"
                 />
 
                 @if (showFlowOptions()) {
-                  <div class="bg-popover border-border absolute z-20 mt-1 max-h-56 w-full overflow-y-auto rounded-md border shadow-md">
-                    <button
-                      type="button"
-                      (mousedown)="clearFlow($event)"
-                      class="hover:bg-accent hover:text-accent-foreground block w-full px-3 py-2 text-left text-sm"
-                    >
+                  <div class="qa-combobox-options">
+                    <button type="button" (mousedown)="clearFlow($event)" class="qa-combobox-option">
                       Sin flow
                     </button>
 
                     @if (filteredFlows().length === 0) {
-                      <div class="text-muted-foreground px-3 py-2 text-sm">No hay flows que coincidan.</div>
+                      <div class="qa-combobox-empty">No hay flows que coincidan.</div>
                     } @else {
                       @for (flow of filteredFlows(); track flow.id) {
                         <button
                           type="button"
                           (mousedown)="selectFlow(flow, $event)"
-                          class="hover:bg-accent hover:text-accent-foreground block w-full px-3 py-2 text-left text-sm"
+                          class="qa-combobox-option"
                         >
                           {{ formatFlowLabel(flow) }}
                         </button>
@@ -204,43 +200,78 @@ type ChannelFormState = {
               </div>
 
               @if (selectedFlowLabel()) {
-                <p class="text-muted-foreground mt-1 text-xs">Seleccionado: {{ selectedFlowLabel() }}</p>
+                <p class="qa-hint">Seleccionado: {{ selectedFlowLabel() }}</p>
               }
 
               @if (isLoadingFlows()) {
-                <p class="text-muted-foreground mt-1 text-xs">Cargando flows...</p>
+                <p class="qa-hint">Cargando flows...</p>
               }
             </div>
           </div>
+        </section>
 
-          <div>
-            <label for="description" class="mb-2 block text-sm font-medium">Descripción</label>
+        <section class="qa-form-section">
+          <h2 class="qa-form-section-title">Configuración</h2>
+
+          <div class="qa-field">
+            <label for="description" class="qa-label">Descripción</label>
             <textarea
               id="description"
               name="description"
               rows="3"
               [ngModel]="formData().description"
               (ngModelChange)="updateField('description', $event)"
-              class="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+              class="qa-textarea"
               placeholder="Canal para captar conversaciones desde el sitio web"
             ></textarea>
           </div>
 
+          <div class="grid gap-4 md:grid-cols-2">
+            <div class="qa-field">
+              <label for="externalId" class="qa-label">ID Externo</label>
+              <input
+                id="externalId"
+                name="externalId"
+                type="text"
+                required
+                [ngModel]="formData().externalId"
+                (ngModelChange)="updateField('externalId', $event)"
+                class="qa-input"
+                [placeholder]="isWebChannel() ? 'Ej: web-main' : 'ID de la plataforma'"
+              />
+            </div>
+            <div class="qa-field">
+              <label for="accessToken" class="qa-label">
+                {{ isWebChannel() ? 'Embed Key (access_token)' : 'Token de Acceso' }}
+              </label>
+              <input
+                id="accessToken"
+                name="accessToken"
+                type="password"
+                required
+                [ngModel]="formData().accessToken"
+                (ngModelChange)="updateField('accessToken', $event)"
+                class="qa-input"
+                [placeholder]="isWebChannel() ? 'Clave para inicializar /api/chat/channels/web' : 'Token de autenticación'"
+              />
+            </div>
+          </div>
+
           @if (isWebChannel()) {
-            <div class="rounded-lg border border-primary/30 bg-primary/5 p-4">
+            <div class="rounded-xl border border-primary/30 bg-primary/5 p-4">
               <h3 class="text-sm font-semibold">Configuración Web</h3>
-              <p class="text-muted-foreground mt-1 text-xs">
+              <p class="qa-hint mt-1">
                 Se generará un snippet JS desde backend para instalarlo en tu sitio.
               </p>
-              <div class="mt-3">
-                <label for="allowedDomains" class="mb-2 block text-sm font-medium">Dominios permitidos</label>
+              <div class="qa-field mt-3">
+                <label for="allowedDomains" class="qa-label">Dominios permitidos</label>
                 <input
                   id="allowedDomains"
                   name="allowedDomains"
                   type="text"
                   [ngModel]="formData().allowedDomainsInput"
                   (ngModelChange)="updateField('allowedDomainsInput', $event)"
-                  class="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+                  class="qa-input"
                   placeholder="example.com, app.example.com"
                 />
               </div>
@@ -248,9 +279,9 @@ type ChannelFormState = {
           }
 
           @if (isWhatsAppChannel()) {
-            <div class="rounded-lg border border-amber-400/40 bg-amber-500/10 p-4">
+            <div class="rounded-xl border border-amber-400/40 bg-amber-500/10 p-4">
               <h3 class="text-sm font-semibold">WhatsApp Embedded Signup</h3>
-              <p class="text-muted-foreground mt-1 text-xs">
+              <p class="qa-hint mt-1">
                 Este flujo está parcialmente implementado. Primero guarda el canal y luego conecta Meta.
               </p>
 
@@ -259,7 +290,7 @@ type ChannelFormState = {
                   type="button"
                   (click)="startWhatsAppEmbeddedSignup()"
                   [disabled]="!channelId() || isStartingWhatsApp()"
-                  class="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-3 text-sm hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50"
+                  class="qa-btn-secondary disabled:pointer-events-none disabled:opacity-50"
                 >
                   @if (isStartingWhatsApp()) {
                     Iniciando...
@@ -269,7 +300,7 @@ type ChannelFormState = {
                 </button>
 
                 @if (!channelId()) {
-                  <p class="text-muted-foreground text-xs self-center">
+                  <p class="qa-hint self-center">
                     Debes crear el canal antes de iniciar signup.
                   </p>
                 }
@@ -280,61 +311,24 @@ type ChannelFormState = {
               }
             </div>
           }
+        </section>
 
-          <div class="grid gap-4 md:grid-cols-2">
-            <div>
-              <label for="externalId" class="mb-2 block text-sm font-medium">ID Externo</label>
-              <input
-                id="externalId"
-                name="externalId"
-                type="text"
-                required
-                [ngModel]="formData().externalId"
-                (ngModelChange)="updateField('externalId', $event)"
-                class="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
-                [placeholder]="isWebChannel() ? 'Ej: web-main' : 'ID de la plataforma'"
-              />
-            </div>
-            <div>
-              <label for="accessToken" class="mb-2 block text-sm font-medium">
-                {{ isWebChannel() ? 'Embed Key (access_token)' : 'Token de Acceso' }}
-              </label>
-              <input
-                id="accessToken"
-                name="accessToken"
-                type="password"
-                required
-                [ngModel]="formData().accessToken"
-                (ngModelChange)="updateField('accessToken', $event)"
-                class="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
-                [placeholder]="isWebChannel() ? 'Clave para inicializar /api/chat/channels/web' : 'Token de autenticación'"
-              />
-            </div>
-          </div>
-
-          <div class="flex flex-wrap justify-end gap-2 pt-2">
-            <button
-              type="button"
-              (click)="onCancel()"
-              class="inline-flex h-10 items-center justify-center rounded-md border border-input bg-background px-4 text-sm hover:bg-accent hover:text-accent-foreground"
-            >
-              Cancelar
-            </button>
-            <button
-              type="submit"
-              [disabled]="isSaving() || !channelForm.valid"
-              class="inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-50"
-            >
-              @if (isSaving()) {
-                Guardando...
-              } @else {
-                {{ isEditMode() ? 'Actualizar Canal' : 'Crear Canal' }}
-              }
-            </button>
-          </div>
-        </form>
-      }
-    </div>
+        <div class="qa-form-actions">
+          <button type="button" (click)="onCancel()" class="qa-btn-secondary">Cancelar</button>
+          <button
+            type="submit"
+            [disabled]="isSaving() || !channelForm.valid"
+            class="qa-btn-primary disabled:pointer-events-none disabled:opacity-50"
+          >
+            @if (isSaving()) {
+              Guardando...
+            } @else {
+              {{ isEditMode() ? 'Actualizar Canal' : 'Crear Canal' }}
+            }
+          </button>
+        </div>
+      </form>
+    }
   `,
 })
 export class ChannelFormComponent implements OnDestroy {

@@ -8,23 +8,16 @@ import { AuthService } from '../../core/services/auth.service';
   standalone: true,
   imports: [CommonModule],
   template: `
-    <div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-black via-zinc-900 to-slate-900">
-      <div class="text-center">
-        <div class="mb-4 inline-block h-12 w-12 animate-spin rounded-full border-4 border-solid border-white border-r-transparent"></div>
-        <h2 class="text-2xl font-bold text-white mb-2">Signing you in...</h2>
-        <p class="text-zinc-400">Please wait while we complete the authentication process.</p>
-        
-        @if (error()) {
-          <div class="mt-6 p-4 bg-red-950 border border-red-800 rounded-lg">
-            <p class="text-red-200 font-medium mb-2">Authentication Error</p>
-            <p class="text-red-400 text-sm">{{ error() }}</p>
-            <button
-              (click)="redirectToHome()"
-              class="mt-4 px-4 py-2 bg-white text-black rounded-lg hover:bg-zinc-200 transition-colors"
-            >
-              Return to Home
-            </button>
-          </div>
+    <div class="bg-background flex min-h-screen items-center justify-center p-4">
+      <div class="qa-card w-full max-w-md text-center">
+        @if (!error()) {
+          <div class="mb-3 inline-block h-8 w-8 animate-spin rounded-full border-4 border-current border-r-transparent"></div>
+          <h1 class="qa-title text-xl">Iniciando sesión</h1>
+          <p class="qa-subtitle mt-2">Espera mientras completamos la autenticación.</p>
+        } @else {
+          <h1 class="qa-title text-xl text-destructive">Error de autenticación</h1>
+          <p class="text-muted-foreground mt-2 text-sm">{{ error() }}</p>
+          <button type="button" class="qa-btn-primary mt-5" (click)="redirectToHome()">Volver al inicio</button>
         }
       </div>
     </div>
@@ -36,38 +29,34 @@ export class OAuthCallbackComponent implements OnInit {
   authService = inject(AuthService);
 
   ngOnInit(): void {
-    // Process OAuth callback
     this.handleOAuthCallback();
   }
 
-    private handleOAuthCallback(): void {
-        const urlParams = new URLSearchParams(window.location.search);
-        const code = urlParams.get('code');
-        
-        if (!code) {
-            this.error.set('Missing authorization code.');
-            return;
-        }
+  private handleOAuthCallback(): void {
+    const urlParams = new URLSearchParams(window.location.search);
+    const code = urlParams.get('code');
 
-        // Exchange code for tokens via backend
-        this.authService.exchangeCodeForToken(code).subscribe({
-            next: (data) => {
-                if (data.access_token) {
-                    console.log('OAuth callback successful, access token received.');
-                    // Redirect to dashboard
-                    this.router.navigate(['/app/dashboard']);
-                } else {
-                    this.error.set('Authentication failed. Please try again.');
-                }
-            },
-            error: (err) => {
-                console.error('OAuth callback error:', err);
-                this.error.set('An unexpected error occurred during authentication.');
-            }
-        });
+    if (!code) {
+      this.error.set('Falta el código de autorización.');
+      return;
     }
 
+    this.authService.exchangeCodeForToken(code).subscribe({
+      next: (data) => {
+        if (data.access_token) {
+          void this.router.navigate(['/app/dashboard']);
+        } else {
+          this.error.set('No se pudo autenticar. Intenta de nuevo.');
+        }
+      },
+      error: (err) => {
+        console.error('OAuth callback error:', err);
+        this.error.set('Ocurrió un error inesperado durante la autenticación.');
+      },
+    });
+  }
+
   redirectToHome(): void {
-    this.router.navigate(['/']);
+    void this.router.navigate(['/']);
   }
 }

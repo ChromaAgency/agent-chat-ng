@@ -11,11 +11,14 @@ import type { Channel, WebChannelSnippet } from '../../models/channel.types';
   standalone: true,
   imports: [CommonModule, ChannelFormComponent],
   template: `
-    <div class="mx-auto flex w-full max-w-4xl flex-col gap-6 p-4 md:p-6">
-      <div>
-        <h1 class="text-2xl font-bold">{{ pageTitle() }}</h1>
-        <p class="text-muted-foreground mt-1 text-sm">{{ pageSubtitle() }}</p>
-      </div>
+    <div class="qa-page max-w-4xl">
+      <header class="qa-page-header">
+        <div>
+          <p class="qa-eyebrow">Canales</p>
+          <h1 class="qa-title">{{ pageTitle() }}</h1>
+          <p class="qa-subtitle">{{ pageSubtitle() }}</p>
+        </div>
+      </header>
 
       <app-channel-form
         [channelId]="id()"
@@ -24,58 +27,33 @@ import type { Channel, WebChannelSnippet } from '../../models/channel.types';
       />
 
       @if (showWebInstallation()) {
-        <section class="bg-card rounded-lg border p-6 shadow-sm">
-          <div class="mb-3 flex items-start justify-between gap-3">
+        <section class="qa-form-section">
+          <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 class="text-lg font-semibold">Instalacion en sitio web</h2>
-              <p class="text-muted-foreground mt-1 text-sm">
-                Copia y pega este snippet en tu sitio para habilitar el chat.
-              </p>
+              <h2 class="qa-form-section-title mb-0 border-0 pb-0">Instalación en sitio web</h2>
+              <p class="qa-hint mt-1">Copia y pega este snippet en tu sitio para habilitar el chat.</p>
             </div>
-            <button
-              type="button"
-              (click)="regenerateSnippet()"
-              [disabled]="isSnippetLoading()"
-              class="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-3 text-sm hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50"
-            >
+            <button type="button" (click)="regenerateSnippet()" [disabled]="isSnippetLoading()" class="qa-btn-secondary">
               Regenerar
             </button>
           </div>
 
           @if (snippetError()) {
-            <div class="bg-destructive/10 text-destructive mb-3 rounded-md border p-3 text-sm">
-              {{ snippetError() }}
-            </div>
+            <div class="qa-error max-w-none">{{ snippetError() }}</div>
           }
 
           @if (isSnippetLoading()) {
-            <p class="text-muted-foreground text-sm">Generando snippet...</p>
+            <p class="qa-hint">Generando snippet...</p>
           } @else if (webSnippet()) {
-            <textarea
-              readonly
-              rows="7"
-              [value]="webSnippet()?.snippet"
-              class="border-input bg-background font-mono text-foreground w-full rounded-md border p-3 text-xs"
-            ></textarea>
-
-            <div class="mt-3 flex flex-wrap gap-2">
-              <button
-                type="button"
-                (click)="copySnippet()"
-                class="inline-flex h-9 items-center justify-center rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-              >
-                Copiar snippet
-              </button>
-
+            <textarea readonly rows="7" [value]="webSnippet()?.snippet" class="qa-textarea font-mono text-[12px]"></textarea>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" (click)="copySnippet()" class="qa-btn-primary">Copiar snippet</button>
               @if (copied()) {
-                <span class="text-xs text-emerald-600 self-center">Snippet copiado al portapapeles.</span>
+                <span class="text-primary text-xs font-semibold">Copiado al portapapeles.</span>
               }
             </div>
-
             @if (webSnippet()?.scriptUrl) {
-              <p class="text-muted-foreground mt-3 text-xs">
-                Script URL: {{ webSnippet()?.scriptUrl }}
-              </p>
+              <p class="qa-hint">Script URL: {{ webSnippet()?.scriptUrl }}</p>
             }
           }
         </section>
@@ -102,7 +80,7 @@ export class ChannelPageComponent {
   readonly pageTitle = computed(() => (this.isEditMode() ? 'Editar Canal' : 'Crear Canal'));
   readonly pageSubtitle = computed(() =>
     this.isEditMode()
-      ? 'Actualiza la configuracion e instalacion del canal.'
+      ? 'Actualiza la configuración e instalación del canal.'
       : 'Configura un nuevo canal y conecta tus conversaciones.'
   );
 

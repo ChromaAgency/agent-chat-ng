@@ -10,12 +10,13 @@ import {
 import { Router } from '@angular/router';
 import { forkJoin, lastValueFrom } from 'rxjs';
 import { FlowService } from '../../core/services/flow.service';
-import { FlowCanvasState } from './services/flow-canvas.state';
+import { FlowCanvasState, getBranchOutputPorts } from './services/flow-canvas.state';
 import { FlowToolbarComponent } from './components/flow-toolbar.component';
 import { NodePaletteComponent } from './components/node-palette.component';
 import { FlowCanvasComponent } from './components/flow-canvas.component';
 import { NodePropertiesComponent } from './components/node-properties.component';
 import { ChannelAssignDialogComponent } from './components/channel-assign-dialog.component';
+import type { CanvasNode } from '../../models/flow.types';
 
 @Component({
   selector: 'app-flow-builder',
@@ -221,21 +222,15 @@ export class FlowBuilderComponent implements OnInit {
         throw new Error('Hay conexiones con nodos inexistentes.');
       }
 
-      if (sourceNode.nodeType !== 'condition' && edge.conditionBranch) {
+      const branchedPorts = this.branchPortsFor(sourceNode);
+      if (!branchedPorts && edge.conditionBranch) {
         throw new Error(
           `La conexión desde "${sourceNode.label}" no puede tener rama de condición.`
         );
       }
 
-      if (sourceNode.nodeType === 'condition') {
-        const config = sourceNode.config as {
-          branches?: Array<{ branch_id: string }>;
-          default_branch?: string;
-        };
-        const validBranches = new Set<string>([
-          ...(config.branches?.map((b) => b.branch_id) || []),
-          config.default_branch || 'default',
-        ]);
+      if (branchedPorts) {
+        const validBranches = new Set(branchedPorts);
         if (!edge.conditionBranch || !validBranches.has(edge.conditionBranch)) {
           throw new Error(
             `La conexión desde "${sourceNode.label}" usa una rama inválida.`
@@ -251,6 +246,10 @@ export class FlowBuilderComponent implements OnInit {
         usedConditionBranches.add(branchKey);
       }
     }
+  }
+
+  private branchPortsFor(node: CanvasNode): string[] | null {
+    return getBranchOutputPorts(node);
   }
 
   goBack(): void {
@@ -273,10 +272,16 @@ export class FlowBuilderComponent implements OnInit {
 
   @HostListener('keydown', ['$event'])
   onKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Delete' || event.key === 'Backspace') {
-      const target = event.target as HTMLElement;
-      if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') return;
+    const target = event.target as HTMLElement | null;
+    const tag = target?.tagName;
+    const typing =
+      tag === 'INPUT' ||
+      tag === 'TEXTAREA' ||
+      tag === 'SELECT' ||
+      !!target?.isContentEditable;
 
+    if ((event.key === 'Delete' || event.key === 'Backspace') && !typing) {
+      event.preventDefault();
       const selectedNode = this.state.selectedNodeId();
       if (selectedNode) {
         this.state.deleteNode(selectedNode);
@@ -288,8 +293,17 @@ export class FlowBuilderComponent implements OnInit {
       }
     }
 
+    if ((event.key === 'd' || event.key === 'D') && (event.metaKey || event.ctrlKey) && !typing) {
+      const selectedNode = this.state.selectedNodeId();
+      if (selectedNode) {
+        event.preventDefault();
+        this.state.duplicateNode(selectedNode);
+      }
+    }
+
     if (event.key === 'Escape') {
       this.state.selectNode(null);
+      this.state.selectEdge(null);
       this.state.drawingEdge.set(null);
     }
   }

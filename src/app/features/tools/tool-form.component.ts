@@ -24,36 +24,31 @@ type ToolFormState = {
   standalone: true,
   imports: [CommonModule, FormsModule],
   template: `
-    <div class="rounded-lg border bg-card p-6 shadow-sm">
+    <form (ngSubmit)="onSubmit()" class="qa-form" #toolForm="ngForm">
       @if (isLoadingTool()) {
-        <div class="flex items-center justify-center py-10">
-          <div class="text-center">
-            <div class="mb-3 inline-block h-8 w-8 animate-spin rounded-full border-4 border-current border-r-transparent"></div>
-            <p class="text-sm text-muted-foreground">Cargando tool...</p>
-          </div>
+        <div class="qa-empty">
+          <div class="mb-3 inline-block h-8 w-8 animate-spin rounded-full border-4 border-current border-r-transparent"></div>
+          <p class="text-muted-foreground text-sm">Cargando tool...</p>
         </div>
       } @else {
-        <form (ngSubmit)="onSubmit()" class="space-y-4" #toolForm="ngForm">
-          @if (formError()) {
-            <div class="rounded-md border bg-destructive/10 p-3 text-sm text-destructive">
-              {{ formError() }}
-            </div>
-          }
+        @if (formError()) {
+          <div class="qa-error max-w-none">{{ formError() }}</div>
+        }
+        @if (isViewer()) {
+          <div class="border-border rounded-xl border border-amber-400/40 bg-amber-500/10 p-4 text-sm text-amber-800">
+            Rol viewer: solo lectura en este workspace.
+          </div>
+        }
+        @if (!hasWorkspace()) {
+          <div class="border-border rounded-xl border border-amber-400/40 bg-amber-500/10 p-4 text-sm text-amber-800">
+            Selecciona un workspace para poder crear tools.
+          </div>
+        }
 
-          @if (isViewer()) {
-            <div class="rounded-md border bg-amber-500/10 p-3 text-sm text-amber-700">
-              Tienes rol viewer en este workspace. Solo puedes ver esta informacion.
-            </div>
-          }
-
-          @if (!hasWorkspace()) {
-            <div class="rounded-md border bg-amber-500/10 p-3 text-sm text-amber-700">
-              No hay workspace activo. Selecciona un workspace para poder crear tools.
-            </div>
-          }
-
-          <div>
-            <label for="name" class="mb-2 block text-sm font-medium">Nombre</label>
+        <section class="qa-form-section">
+          <h2 class="qa-form-section-title">Identidad</h2>
+          <div class="qa-field">
+            <label for="name" class="qa-label">Nombre <span class="required">*</span></label>
             <input
               id="name"
               name="name"
@@ -62,13 +57,12 @@ type ToolFormState = {
               [disabled]="isViewer() || isSaving()"
               [ngModel]="formData().name"
               (ngModelChange)="updateField('name', $event)"
-              class="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              class="qa-input"
               placeholder="Ej: Slots de citas"
             />
           </div>
-
-          <div>
-            <label for="description" class="mb-2 block text-sm font-medium">Descripcion</label>
+          <div class="qa-field">
+            <label for="description" class="qa-label">Descripción</label>
             <textarea
               id="description"
               name="description"
@@ -76,67 +70,61 @@ type ToolFormState = {
               [disabled]="isViewer() || isSaving()"
               [ngModel]="formData().description"
               (ngModelChange)="updateField('description', $event)"
-              class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-              placeholder="Describe que hace esta tool"
+              class="qa-textarea"
+              placeholder="Describe qué hace esta tool"
             ></textarea>
           </div>
-
-          <div>
-            <label for="integration" class="mb-2 block text-sm font-medium">Integration</label>
+          <div class="qa-field">
+            <label for="integration" class="qa-label">Integración</label>
             <select
               id="integration"
               name="integration"
               [disabled]="isViewer() || isSaving()"
               [ngModel]="formData().integration"
               (ngModelChange)="updateField('integration', $event)"
-              class="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              class="qa-select"
             >
-              <option value="">custom (sin integration)</option>
+              <option value="">custom (sin integración)</option>
               @for (integration of integrations; track integration) {
                 <option [value]="integration">{{ integration }}</option>
               }
             </select>
           </div>
+        </section>
 
-          <div>
-            <label for="parametersJson" class="mb-2 block text-sm font-medium">Parameters (JSON)</label>
+        <section class="qa-form-section">
+          <h2 class="qa-form-section-title">Parámetros</h2>
+          <div class="qa-field">
+            <label for="parametersJson" class="qa-label">JSON Schema <span class="required">*</span></label>
             <textarea
               id="parametersJson"
               name="parametersJson"
-              rows="12"
+              rows="14"
               required
               [disabled]="isViewer() || isSaving()"
               [ngModel]="formData().parametersJson"
               (ngModelChange)="updateField('parametersJson', $event)"
-              class="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-xs"
+              class="qa-textarea font-mono text-[12px]"
               placeholder='{"type":"object","properties":{}}'
             ></textarea>
-            <p class="mt-1 text-xs text-muted-foreground">
-              Debe ser un objeto JSON valido compatible con JSON Schema.
-            </p>
+            <p class="qa-hint">Debe ser un objeto JSON válido compatible con JSON Schema.</p>
           </div>
+        </section>
 
-          <div class="flex flex-wrap justify-end gap-2 pt-2">
+        <div class="qa-form-actions">
+          <button type="button" class="qa-btn-secondary" (click)="onCancel()">Volver</button>
+          @if (!isViewer()) {
             <button
-              type="button"
-              class="inline-flex h-10 items-center justify-center rounded-md border border-input bg-background px-4 text-sm hover:bg-accent hover:text-accent-foreground"
-              (click)="onCancel()"
+              type="submit"
+              [disabled]="isSaving() || !toolForm.valid"
+              class="qa-btn-primary"
             >
-              Volver
+              {{ isSaving() ? 'Guardando...' : isEditMode() ? 'Actualizar tool' : 'Crear tool' }}
             </button>
-            @if (!isViewer()) {
-              <button
-                type="submit"
-                [disabled]="isSaving() || !toolForm.valid"
-                class="inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-50"
-              >
-                {{ isSaving() ? 'Guardando...' : isEditMode() ? 'Actualizar Tool' : 'Crear Tool' }}
-              </button>
-            }
-          </div>
-        </form>
+          }
+        </div>
       }
-    </div>
+    </form>
   `,
 })
 export class ToolFormComponent {

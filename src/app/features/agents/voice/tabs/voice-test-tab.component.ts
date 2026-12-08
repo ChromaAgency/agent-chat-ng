@@ -9,7 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { Room, RoomEvent } from 'livekit-client';
+import { ConnectionState, Room, RoomEvent } from 'livekit-client';
 import { lastValueFrom } from 'rxjs';
 import { VoiceService } from '../../../../core/services/voice.service';
 import {
@@ -190,10 +190,10 @@ export class VoiceTestTabComponent implements OnDestroy {
   }
 
   private registerRoomListeners(room: Room): void {
-    room.on(RoomEvent.ConnectionStateChanged, (state) => {
-      if (state === 'connected') {
+    room.on(RoomEvent.ConnectionStateChanged, (state: ConnectionState) => {
+      if (state === ConnectionState.Connected) {
         this.connectionState.set('connected');
-      } else if (state === 'disconnected') {
+      } else if (state === ConnectionState.Disconnected) {
         this.connectionState.set('disconnected');
         this.stopTranscriptPolling();
       }

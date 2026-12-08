@@ -1,22 +1,11 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { PageSidebarService } from '../../core/services/page-sidebar.service';
-import { ChannelSidebarComponent } from './channel-sidebar.component';
+import { Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
 
+/** ponytail: no secondary list rail — Stitch Canales is single content column */
 @Component({
-    selector: 'channel-layout',
-    standalone: true,
-    template: `<router-outlet />`,
-    imports: [RouterModule]
+  selector: 'channel-layout',
+  standalone: true,
+  template: `<router-outlet />`,
+  imports: [RouterModule],
 })
-export class ChannelLayoutComponent implements OnInit {
-    private pageSidebarService = inject(PageSidebarService);
-
-        ngOnInit(): void {
-            this.pageSidebarService.setComponent(ChannelSidebarComponent);
-        }
-
-        ngOnDestroy(): void {
-            this.pageSidebarService.setComponent(null);
-        }
-}
+export class ChannelLayoutComponent {}

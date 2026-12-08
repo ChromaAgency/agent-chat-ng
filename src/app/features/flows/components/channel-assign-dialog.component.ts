@@ -19,42 +19,44 @@ import { ChannelService } from '../../../core/services/channel.service';
   imports: [CommonModule],
   template: `
     <div
-      class="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm"
+      class="bg-background/80 fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm"
       (click)="close.emit()"
     >
       <div
-        class="bg-card border-border w-full max-w-md rounded-lg border p-6 shadow-lg"
+        class="border-border bg-card w-full max-w-md rounded-xl border p-6"
         (click)="$event.stopPropagation()"
       >
-        <h3 class="mb-1 text-lg font-semibold">Asignar Canales</h3>
+        <h3 class="font-heading mb-1 text-lg font-semibold text-[var(--qa-navy-ink)]">Asignar canales</h3>
         <p class="text-muted-foreground mb-4 text-sm">
           Selecciona los canales que utilizarán este flujo.
         </p>
 
         @if (isLoading()) {
-          <div class="py-6 text-center text-sm text-muted-foreground">Cargando canales...</div>
+          <div class="text-muted-foreground py-6 text-center text-sm">Cargando canales...</div>
         } @else if (channels().length === 0) {
-          <div class="py-6 text-center text-sm text-muted-foreground">No hay canales disponibles.</div>
+          <div class="qa-empty border-0 bg-transparent p-4">
+            <p class="text-muted-foreground text-sm">No hay canales disponibles.</p>
+          </div>
         } @else {
-          <div class="max-h-64 overflow-y-auto rounded-md border border-input">
+          <div class="border-border max-h-64 overflow-y-auto rounded-xl border">
             @for (channel of channels(); track channel.id) {
               <label
-                class="flex items-center gap-3 px-4 py-3 hover:bg-accent cursor-pointer border-b last:border-b-0 border-border"
+                class="border-border hover:bg-muted/40 flex cursor-pointer items-center gap-3 border-b px-4 py-3 last:border-b-0"
               >
                 <input
                   type="checkbox"
-                  class="h-4 w-4 rounded border-input"
+                  class="border-border text-primary h-4 w-4 rounded"
                   [checked]="isSelected(channel.id)"
                   (change)="toggleChannel(channel.id)"
                 />
-                <div>
-                  <div class="text-sm font-medium">{{ channel.name }}</div>
+                <div class="min-w-0 flex-1">
+                  <div class="truncate text-sm font-semibold text-[var(--qa-navy-ink)]">{{ channel.name }}</div>
                   @if (channel.description) {
-                    <div class="text-xs text-muted-foreground">{{ channel.description }}</div>
+                    <div class="text-muted-foreground truncate text-xs">{{ channel.description }}</div>
                   }
                 </div>
                 @if (channel.flow && channel.flow !== flowId()) {
-                  <span class="ml-auto text-xs text-muted-foreground">otro flujo</span>
+                  <span class="text-muted-foreground shrink-0 text-xs">otro flujo</span>
                 }
               </label>
             }
@@ -62,23 +64,19 @@ import { ChannelService } from '../../../core/services/channel.service';
         }
 
         @if (saveError()) {
-          <p class="mt-3 text-sm text-destructive">{{ saveError() }}</p>
+          <p class="text-destructive mt-3 text-sm">{{ saveError() }}</p>
         }
 
-        <div class="mt-4 flex gap-3">
+        <div class="mt-5 flex gap-2">
+          <button type="button" class="qa-btn-secondary flex-1" (click)="close.emit()">Cancelar</button>
           <button
-            class="inline-flex h-9 flex-1 items-center justify-center rounded-md border border-input bg-background px-4 text-sm hover:bg-accent"
-            (click)="close.emit()"
-          >
-            Cancelar
-          </button>
-          <button
-            class="inline-flex h-9 flex-1 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+            type="button"
+            class="qa-btn-primary flex-1 disabled:opacity-60"
             [disabled]="isSaving()"
             (click)="save()"
           >
             @if (isSaving()) {
-              <div class="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-white border-r-transparent"></div>
+              <div class="h-4 w-4 animate-spin rounded-full border-2 border-white border-r-transparent"></div>
             }
             Guardar
           </button>
@@ -132,13 +130,10 @@ export class ChannelAssignDialogComponent implements OnInit {
   }
 
   toggleChannel(channelId: string): void {
-    const s = new Set(this.selectedIds());
-    if (s.has(channelId)) {
-      s.delete(channelId);
-    } else {
-      s.add(channelId);
-    }
-    this.selectedIds.set(s);
+    const next = new Set(this.selectedIds());
+    if (next.has(channelId)) next.delete(channelId);
+    else next.add(channelId);
+    this.selectedIds.set(next);
   }
 
   async save(): Promise<void> {
@@ -147,6 +142,7 @@ export class ChannelAssignDialogComponent implements OnInit {
       this.saveError.set('Guarda el flujo antes de asignar canales.');
       return;
     }
+
     this.isSaving.set(true);
     this.saveError.set(null);
 
@@ -154,15 +150,14 @@ export class ChannelAssignDialogComponent implements OnInit {
       const selected = this.selectedIds();
       const allChannels = this.channels();
       const occupiedByOtherFlow = allChannels.filter(
-        (channel) => selected.has(channel.id) && channel.flow != null && channel.flow !== flowId
+        (channel) => selected.has(channel.id) && channel.flow != null && channel.flow !== flowId,
       );
 
       if (occupiedByOtherFlow.length > 0) {
         const channelNames = occupiedByOtherFlow.map((c) => `- ${c.name}`).join('\n');
         const confirmed = window.confirm(
-          `Los siguientes canales ya están asignados a otro flujo y se reasignarán:\n\n${channelNames}\n\n¿Deseas continuar?`
+          `Los siguientes canales ya están asignados a otro flujo y se reasignarán:\n\n${channelNames}\n\n¿Deseas continuar?`,
         );
-
         if (!confirmed) {
           this.isSaving.set(false);
           return;
@@ -172,7 +167,6 @@ export class ChannelAssignDialogComponent implements OnInit {
       for (const channel of allChannels) {
         const shouldAssign = selected.has(channel.id);
         const isCurrentlyAssigned = channel.flow === flowId;
-
         if (shouldAssign && !isCurrentlyAssigned) {
           await lastValueFrom(this.channelService.assignFlow(channel.id, flowId));
         } else if (!shouldAssign && isCurrentlyAssigned) {
@@ -182,8 +176,9 @@ export class ChannelAssignDialogComponent implements OnInit {
 
       this.channelService.refresh();
       this.close.emit();
-    } catch (e: any) {
-      this.saveError.set(e?.message || 'Error al guardar asignación');
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : 'Error al guardar asignación';
+      this.saveError.set(message);
     } finally {
       this.isSaving.set(false);
     }

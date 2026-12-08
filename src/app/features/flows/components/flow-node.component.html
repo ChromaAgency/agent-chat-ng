@@ -1,6 +1,6 @@
 <div
-  class="absolute rounded-lg border-2 bg-card shadow-sm transition-shadow cursor-pointer select-none"
-  [class]="isSelected() ? 'border-primary shadow-md' : 'border-border hover:shadow-md'"
+  class="bg-card absolute cursor-pointer rounded-xl border-2 shadow-sm transition-shadow select-none"
+  [class]="isSelected() ? 'border-primary shadow-md ring-2 ring-primary/15' : 'border-border hover:shadow-md'"
   [style.left.px]="node().position.x"
   [style.top.px]="node().position.y"
   [style.width.px]="NODE_WIDTH"
@@ -9,42 +9,81 @@
 >
   <!-- Input port (left) -->
   <div
-    class="absolute left-0 top-1/2 -translate-x-1/2 -translate-y-1/2 h-3 w-3 rounded-full border-2 border-primary bg-card cursor-crosshair z-10 hover:bg-primary transition-colors"
+    class="border-primary bg-card hover:bg-primary absolute top-1/2 left-0 z-10 h-3 w-3 -translate-x-1/2 -translate-y-1/2 cursor-crosshair rounded-full border-2 transition-colors"
     (mousedown)="onPortMouseDown($event, 'input')"
     (mouseup)="onPortMouseUp($event, 'input')"
   ></div>
 
+  @if (isSelected()) {
+    <div
+      class="border-border bg-card absolute -top-3 right-2 z-20 flex items-center gap-0.5 rounded-xl border p-0.5 shadow-sm"
+      (click)="$event.stopPropagation()"
+      (mousedown)="$event.stopPropagation()"
+    >
+      @if (!node().isEntry) {
+        <button
+          type="button"
+          class="text-muted-foreground hover:bg-muted hover:text-foreground inline-flex size-7 items-center justify-center rounded-lg"
+          title="Marcar como entrada"
+          (click)="markEntry.emit(node().localId)"
+        >
+          <ng-icon name="lucideStar" size="13" />
+        </button>
+      }
+      <button
+        type="button"
+        class="text-muted-foreground hover:bg-muted hover:text-foreground inline-flex size-7 items-center justify-center rounded-lg"
+        title="Duplicar"
+        (click)="duplicate.emit(node().localId)"
+      >
+        <ng-icon name="lucideCopy" size="13" />
+      </button>
+      <button
+        type="button"
+        class="text-destructive hover:bg-destructive/10 inline-flex size-7 items-center justify-center rounded-lg"
+        title="Eliminar (Del)"
+        (click)="delete.emit(node().localId)"
+      >
+        <ng-icon name="lucideTrash2" size="13" />
+      </button>
+    </div>
+  }
+
   <!-- Node header -->
   <div
-    class="flex items-center gap-2 rounded-t-md px-3 py-2 cursor-grab active:cursor-grabbing"
+    class="flex cursor-grab items-center gap-2 rounded-t-[10px] px-3 py-2 active:cursor-grabbing"
     [class]="def.colorClass"
     (mousedown)="onHeaderMouseDown($event)"
   >
     <ng-icon [name]="def.icon" size="14" class="shrink-0" />
-    <span class="text-xs font-semibold truncate flex-1">{{ def.label }}</span>
+    <span class="flex-1 truncate text-xs font-semibold">{{ def.label }}</span>
     @if (node().isEntry) {
-      <ng-icon name="lucideStar" size="12" class="shrink-0 text-yellow-500" title="Nodo de entrada" />
+      <ng-icon name="lucideStar" size="12" class="text-primary shrink-0" title="Nodo de entrada" />
     }
   </div>
 
-  <!-- Node label -->
-  <div class="px-3 py-2">
-    <p class="text-sm font-medium truncate">{{ node().label }}</p>
+  <!-- Node body -->
+  <div class="flex flex-col gap-1 px-3 py-2.5">
+    <p class="truncate text-sm font-semibold text-[var(--qa-navy-ink)]">{{ node().label }}</p>
+    @if (preview()) {
+      <p class="text-muted-foreground line-clamp-2 text-[11px] leading-snug">{{ preview() }}</p>
+    }
   </div>
 
   <!-- Output ports (right) -->
   @for (portId of outputPorts; track portId; let i = $index) {
     <div
-      class="absolute right-0 translate-x-1/2 h-3 w-3 rounded-full border-2 border-primary bg-card cursor-crosshair z-10 hover:bg-primary transition-colors"
-      [style.top.px]="nodeHeight / (outputPorts.length + 1) * (i + 1)"
+      class="border-primary bg-card hover:bg-primary absolute right-0 z-10 h-3 w-3 translate-x-1/2 cursor-crosshair rounded-full border-2 transition-colors"
+      [style.top.px]="(nodeHeight / (outputPorts.length + 1)) * (i + 1)"
       [style.margin-top.px]="-6"
       (mousedown)="onPortMouseDown($event, portId)"
       (mouseup)="onPortMouseUp($event, portId)"
     >
       @if (portId !== 'output') {
         <span
-          class="absolute right-full top-1/2 -translate-y-1/2 mr-1.5 text-xs text-muted-foreground whitespace-nowrap"
-        >{{ portId }}</span>
+          class="text-muted-foreground absolute top-1/2 right-full mr-1.5 -translate-y-1/2 text-xs whitespace-nowrap"
+          >{{ portId }}</span
+        >
       }
     </div>
   }

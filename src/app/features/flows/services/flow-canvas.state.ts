@@ -6,11 +6,27 @@ export const NODE_WIDTH = 200;
 export const NODE_BASE_HEIGHT = 80;
 export const CONDITION_BRANCH_HEIGHT = 28;
 
-export function getNodeHeight(node: CanvasNode): number {
+/** Multi-output ports for branched nodes (condition / http success|error / …). */
+export function getBranchOutputPorts(node: CanvasNode): string[] | null {
   if (node.nodeType === 'condition') {
     const config = node.config as Partial<ConditionConfig>;
-    const branchCount = (config.branches?.length || 1) + 1; // +1 for default
-    return Math.max(NODE_BASE_HEIGHT, 40 + branchCount * CONDITION_BRANCH_HEIGHT);
+    const branches = config.branches || [];
+    const defaultBranch = config.default_branch || 'default';
+    return [...branches.map((b) => b.branch_id), defaultBranch];
+  }
+  if (node.nodeType === 'action' && node.config?.['action_type'] === 'http_request') {
+    return ['success', 'error'];
+  }
+  if (node.nodeType === 'validate') {
+    return ['ok', 'retry'];
+  }
+  return null;
+}
+
+export function getNodeHeight(node: CanvasNode): number {
+  const ports = getBranchOutputPorts(node);
+  if (ports && ports.length > 1) {
+    return Math.max(NODE_BASE_HEIGHT, 40 + ports.length * CONDITION_BRANCH_HEIGHT);
   }
   return NODE_BASE_HEIGHT;
 }
@@ -23,28 +39,19 @@ export function getPortPosition(
   const h = getNodeHeight(node);
   const x = side === 'input' ? node.position.x : node.position.x + NODE_WIDTH;
 
-  if (side === 'input' || node.nodeType !== 'condition') {
+  const branchPorts = side === 'output' ? getBranchOutputPorts(node) : null;
+  if (!branchPorts || branchPorts.length <= 1) {
     return { x, y: node.position.y + h / 2 };
   }
 
-  const config = node.config as Partial<ConditionConfig>;
-  const branches = config.branches || [];
-  const defaultBranch = config.default_branch || 'default';
-  const allPorts = [...branches.map((b) => b.branch_id), defaultBranch];
-  const idx = allPorts.indexOf(portId);
+  const idx = branchPorts.indexOf(portId);
   if (idx === -1) return { x, y: node.position.y + h / 2 };
-  const spacing = h / (allPorts.length + 1);
+  const spacing = h / (branchPorts.length + 1);
   return { x, y: node.position.y + spacing * (idx + 1) };
 }
 
 export function getOutputPorts(node: CanvasNode): string[] {
-  if (node.nodeType === 'condition') {
-    const config = node.config as Partial<ConditionConfig>;
-    const branches = config.branches || [];
-    const defaultBranch = config.default_branch || 'default';
-    return [...branches.map((b) => b.branch_id), defaultBranch];
-  }
-  return ['output'];
+  return getBranchOutputPorts(node) ?? ['output'];
 }
 
 /** Provided at FlowBuilderComponent level — fresh instance per builder session */
@@ -185,14 +192,12 @@ export class FlowCanvasState {
     );
 
     const updatedNode = this.nodes().find((n) => n.localId === localId);
-    if (!updatedNode || updatedNode.nodeType !== 'condition') return;
+    if (!updatedNode) return;
 
-    const config = updatedNode.config as Partial<ConditionConfig>;
-    const validPorts = new Set<string>([
-      ...(config.branches?.map((b) => b.branch_id) || []),
-      config.default_branch || 'default',
-    ]);
+    const branchPorts = getBranchOutputPorts(updatedNode);
+    if (!branchPorts) return;
 
+    const validPorts = new Set(branchPorts);
     const removedServerIds: number[] = [];
     this.edges.update((edges) =>
       edges.filter((edge) => {
@@ -211,6 +216,25 @@ export class FlowCanvasState {
     }
 
     this.recomputeConditionOrders(localId);
+  }
+
+  duplicateNode(localId: string): CanvasNode | null {
+    const source = this.nodes().find((n) => n.localId === localId);
+    if (!source) return null;
+
+    const copy: CanvasNode = {
+      localId: crypto.randomUUID(),
+      nodeType: source.nodeType,
+      label: `${source.label} (copia)`,
+      config: JSON.parse(JSON.stringify(source.config ?? {})),
+      position: { x: source.position.x + 40, y: source.position.y + 40 },
+      isEntry: false,
+      isDirty: false,
+      isNew: true,
+    };
+    this.nodes.update((nodes) => [...nodes, copy]);
+    this.selectNode(copy.localId);
+    return copy;
   }
 
   deleteNode(localId: string): void {

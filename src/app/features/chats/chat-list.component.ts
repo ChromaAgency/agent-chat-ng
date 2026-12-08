@@ -5,7 +5,6 @@ import { injectQuery } from '@tanstack/angular-query-experimental';
 import { lastValueFrom } from 'rxjs';
 import { ChannelService } from '../../core/services/channel.service';
 import { ThreadService } from '../../core/services/thread.service';
-import type { Thread } from '../../models/thread.types';
 
 /**
  * ChatListComponent - Lista de conversaciones/threads
@@ -15,56 +14,51 @@ import type { Thread } from '../../models/thread.types';
   standalone: true,
   imports: [CommonModule, RouterLink],
   template: `
-    @if (isLoading()) {
-      <div class="flex h-full items-center justify-center">
-        <div class="text-center">
-          <div class="mb-4 inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-current border-r-transparent"></div>
-          <p class="text-muted-foreground">Cargando conversaciones...</p>
+    <section class="qa-page">
+      <header class="qa-page-header">
+        <div>
+          <h1 class="qa-title">Conversaciones</h1>
+          <p class="qa-subtitle">Hilos activos en todos los canales del workspace</p>
         </div>
-      </div>
-    } @else if (error()) {
-      <div class="flex h-full items-center justify-center p-4">
-        <div class="bg-destructive/10 text-destructive max-w-md rounded-lg border p-6">
-          <h3 class="mb-2 text-lg font-semibold">Error al cargar conversaciones</h3>
-          <p class="text-muted-foreground mb-4">{{ error()?.message || 'Error al obtener threads' }}</p>
-          <button
-            class="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90"
-            (click)="refresh()"
-          >
-            Reintentar
-          </button>
+      </header>
+
+      @if (isLoading()) {
+        <div class="qa-empty">
+          <div class="mb-3 inline-block h-8 w-8 animate-spin rounded-full border-4 border-current border-r-transparent"></div>
+          <p class="text-muted-foreground text-sm">Cargando conversaciones...</p>
         </div>
-      </div>
-    } @else {
-      @if (threads().length === 0) {
-        <div class="flex h-full items-center justify-center">
-          <div class="text-center">
-            <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gray-100">
-              <svg class="h-8 w-8 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-              </svg>
-            </div>
-            <p class="text-muted-foreground mb-2 text-lg">No hay conversaciones activas</p>
-            <p class="text-muted-foreground text-sm">Las conversaciones aparecerán aquí cuando los usuarios envíen mensajes</p>
-          </div>
+      } @else if (error()) {
+        <div class="qa-error">
+          <p class="font-heading font-semibold">Error al cargar conversaciones</p>
+          <p class="mt-1 text-sm">{{ error()?.message || 'Error al obtener threads' }}</p>
+          <button class="qa-btn-primary mt-3" (click)="refresh()">Reintentar</button>
+        </div>
+      } @else if (threads().length === 0) {
+        <div class="qa-empty">
+          <p class="font-heading text-base font-semibold text-[var(--qa-navy-ink)]">No hay conversaciones activas</p>
+          <p class="text-muted-foreground mt-2 text-sm">
+            Las conversaciones aparecerán aquí cuando los usuarios envíen mensajes
+          </p>
         </div>
       } @else {
-        <div class="bg-card border-border flex h-full flex-col overflow-hidden rounded-lg border">
-          <div class="border-border border-b p-4">
-            <h2 class="font-heading text-xl font-semibold tracking-tight">Conversaciones</h2>
-            <p class="text-muted-foreground text-sm">
-              {{ threads().length }} conversación{{ threads().length !== 1 ? 'es' : '' }} activa{{ threads().length !== 1 ? 's' : '' }}
+        <section class="qa-table-wrap">
+          <div class="qa-table-head">
+            <h2 class="font-heading text-base font-semibold text-[var(--qa-navy-ink)]">Todas las conversaciones</h2>
+            <p class="text-muted-foreground mt-0.5 text-sm">
+              {{ threads().length }} conversación{{ threads().length !== 1 ? 'es' : '' }}
             </p>
           </div>
 
-          <div class="flex-1 overflow-y-auto">
+          <div class="divide-border max-h-[min(70vh,720px)] divide-y overflow-y-auto">
             @for (thread of threads(); track thread.id) {
               <a
                 [routerLink]="['/app/chats', thread.channel, thread.id]"
-                class="hover:bg-accent/40 border-border block border-b p-4 transition-colors last:border-0"
+                class="hover:bg-muted/40 block px-6 py-4 transition-colors"
               >
                 <div class="flex items-start gap-3">
-                  <div class="bg-primary text-primary-foreground flex h-11 w-11 shrink-0 items-center justify-center rounded-full">
+                  <div
+                    class="bg-primary text-primary-foreground flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
+                  >
                     <span class="font-heading text-sm font-semibold">
                       {{ getInitials(thread.title || 'Usuario') }}
                     </span>
@@ -72,34 +66,36 @@ import type { Thread } from '../../models/thread.types';
 
                   <div class="min-w-0 flex-1">
                     <div class="mb-1 flex items-center justify-between gap-2">
-                      <h3 class="font-heading truncate font-semibold">
+                      <h3 class="font-heading truncate font-semibold text-[var(--qa-navy-ink)]">
                         {{ thread.title || 'Conversación #' + thread.id }}
                       </h3>
-                      <span class="text-muted-foreground shrink-0 text-xs">
+                      <span class="text-muted-foreground shrink-0 text-xs tabular-nums">
                         {{ formatDate(thread.updatedAt.toString()) }}
                       </span>
                     </div>
 
-                    <div class="mb-2">
-                      <span class="qa-chip-muted">Canal {{ thread.channel }}</span>
+                    <div class="mb-2 flex flex-wrap items-center gap-2">
+                      <span class="qa-chip-muted border-border border">Canal #{{ thread.channel }}</span>
+                      @if (thread.status) {
+                        <span class="qa-chip">{{ thread.status }}</span>
+                      }
                     </div>
 
                     @if (thread.lastMessage) {
                       <p class="text-muted-foreground truncate text-sm">{{ thread.lastMessage }}</p>
                     }
 
-                    <div class="text-muted-foreground mt-2 flex items-center gap-3 text-xs">
-                      @if (thread.messageCount !== undefined) {
-                        <span>{{ thread.messageCount }} mensaje{{ thread.messageCount !== 1 ? 's' : '' }}</span>
-                      }
-                      @if (thread.status) {
-                        <span class="capitalize">{{ thread.status }}</span>
-                      }
-                    </div>
+                    @if (thread.messageCount !== undefined) {
+                      <p class="text-muted-foreground mt-2 text-xs">
+                        {{ thread.messageCount }} mensaje{{ thread.messageCount !== 1 ? 's' : '' }}
+                      </p>
+                    }
                   </div>
 
                   @if (thread.unreadCount && thread.unreadCount > 0) {
-                    <div class="bg-primary text-primary-foreground flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full px-1.5 text-xs font-bold">
+                    <div
+                      class="bg-primary text-primary-foreground flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full px-1.5 text-xs font-bold"
+                    >
                       {{ thread.unreadCount > 9 ? '9+' : thread.unreadCount }}
                     </div>
                   }
@@ -107,9 +103,9 @@ import type { Thread } from '../../models/thread.types';
               </a>
             }
           </div>
-        </div>
+        </section>
       }
-    }
+    </section>
   `,
 })
 export class ChatListComponent {

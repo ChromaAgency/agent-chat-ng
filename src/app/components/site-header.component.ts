@@ -2,16 +2,16 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideChevronDown, lucideSearch } from '@ng-icons/lucide';
+import { lucideChevronDown } from '@ng-icons/lucide';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { filter, map, startWith } from 'rxjs';
 import { WorkspaceService } from '../core/services/workspace.service';
 
 const PAGE_TITLES: Record<string, string> = {
-	dashboard: 'Dashboard',
+	dashboard: 'Operaciones',
 	workspaces: 'Workspaces',
 	chats: 'Chats',
-	channels: 'Channels',
+	channels: 'Canales',
 	agents: 'Agentes',
 	tools: 'Tools',
 	flows: 'Flujos',
@@ -20,25 +20,33 @@ const PAGE_TITLES: Record<string, string> = {
 @Component({
 	selector: 'site-header',
 	imports: [HlmSidebarImports, NgIcon],
-	providers: [provideIcons({ lucideSearch, lucideChevronDown })],
+	providers: [provideIcons({ lucideChevronDown })],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<header class="border-border bg-card flex w-full items-center border-b">
-			<div class="flex h-(--header-height) w-full items-center justify-between gap-3 px-6">
+		<header class="border-border bg-card flex h-(--header-height) w-full shrink-0 items-center border-b">
+			<div class="flex h-full w-full items-center justify-between gap-4 px-6">
 				<div class="flex min-w-0 items-center gap-3">
-					<button hlmSidebarTrigger></button>
-					<h1 class="font-heading text-[22px] font-semibold tracking-tight text-[var(--qa-navy-ink)]">
-						{{ pageTitle() }}
-					</h1>
+					<button
+						type="button"
+						hlmSidebarTrigger
+						aria-label="Alternar barra lateral"
+						class="text-muted-foreground hover:bg-muted hover:text-foreground inline-flex size-8 shrink-0 items-center justify-center rounded-lg"
+					></button>
+					@if (showCompactTitle()) {
+						<span class="text-muted-foreground truncate text-sm font-semibold">{{ pageTitle() }}</span>
+					}
 				</div>
 
 				<div class="flex items-center gap-4">
-					<label class="border-border bg-muted hover:bg-muted/80 relative inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold text-[var(--qa-navy-ink)] transition-colors">
-						<span class="bg-primary size-2 rounded-full"></span>
+					<label
+						class="border-border bg-muted hover:bg-muted/80 relative inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold text-[var(--qa-navy-ink)] transition-colors"
+					>
+						<span class="bg-primary size-2 shrink-0 rounded-full"></span>
 						<span class="max-w-40 truncate">Workspace: {{ activeWorkspaceName() }}</span>
 						<ng-icon name="lucideChevronDown" size="16" class="text-muted-foreground" />
 						<select
 							class="absolute inset-0 cursor-pointer opacity-0"
+							aria-label="Seleccionar workspace"
 							[value]="activeWorkspaceId() || ''"
 							(change)="onWorkspaceChange($event)"
 						>
@@ -51,19 +59,6 @@ const PAGE_TITLES: Record<string, string> = {
 							}
 						</select>
 					</label>
-
-					<div class="relative hidden w-64 lg:block">
-						<ng-icon
-							name="lucideSearch"
-							size="18"
-							class="text-muted-foreground pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
-						/>
-						<input
-							type="search"
-							placeholder="Buscar agentes, flujos..."
-							class="border-border bg-card focus:border-primary w-full rounded-xl border py-1.5 pr-3 pl-9 text-[13px] focus:ring-0 focus:outline-none"
-						/>
-					</div>
 				</div>
 			</div>
 		</header>
@@ -86,6 +81,17 @@ export class SiteHeader {
 		const path = this.currentPath().split('?')[0];
 		const segment = path.split('/').filter(Boolean)[1] || 'dashboard';
 		return PAGE_TITLES[segment] || 'Quantum Agents';
+	});
+
+	/** Full-bleed routes keep a compact label; list pages own the H1 via qa-title. */
+	showCompactTitle = computed(() => {
+		const path = this.currentPath().split('?')[0];
+		return (
+			/^\/app\/flows\/(new|\d+\/edit)$/.test(path) ||
+			/^\/app\/flows\/\d+\/sessions$/.test(path) ||
+			/^\/app\/chats\/[^/]+\/[^/]+$/.test(path) ||
+			/\/(new|edit)$/.test(path)
+		);
 	});
 
 	workspaces = computed(() => this.workspaceService.workspaces());

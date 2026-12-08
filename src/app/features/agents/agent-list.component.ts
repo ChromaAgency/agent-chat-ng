@@ -1,11 +1,14 @@
 import { Component, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AgentService } from '../../core/services/agent.service';
 import { Agent } from '../../models/agent.types';
 import { injectMutation, injectQuery } from '@tanstack/angular-query-experimental';
 import { lastValueFrom } from 'rxjs';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideSearch } from '@ng-icons/lucide';
 
 /**
  * Componente para listar todos los agentes
@@ -13,7 +16,8 @@ import { HlmButton } from '@spartan-ng/helm/button';
  */
 @Component({
   selector: 'app-agent-list',
-  imports: [CommonModule, RouterLink, HlmButton],
+  imports: [CommonModule, FormsModule, RouterLink, HlmButton, NgIcon],
+  providers: [provideIcons({ lucideSearch })],
   templateUrl: './agent-list.component.html',
   styleUrls: ['./agent-list.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -44,8 +48,22 @@ export class AgentListComponent {
   }))
 
   isFetchingAfterDelete = signal(false);
+  readonly searchQuery = signal('');
   // Acceso directo al resource
   readonly agents = computed<Agent[]>(() => this.agentQuery.data() || []);
+
+  readonly filteredAgents = computed(() => {
+    const query = this.searchQuery().toLowerCase().trim();
+    const list = this.agents();
+    if (!query) return list;
+    return list.filter(
+      (agent) =>
+        agent.name.toLowerCase().includes(query) ||
+        (agent.description || '').toLowerCase().includes(query) ||
+        (agent.type || '').toLowerCase().includes(query) ||
+        agent.prompt.toLowerCase().includes(query),
+    );
+  });
   // Signal para manejar confirmación de eliminación
   readonly agentToDelete = signal<Agent | null>(null);
 
@@ -90,5 +108,9 @@ export class AgentListComponent {
   truncate(text: string | undefined, maxLength: number): string {
     if (!text) return '';
     return text.length > maxLength ? text.substring(0, maxLength) + '...' : text;
+  }
+
+  toolsCount(agent: Agent): number {
+    return agent.integrations?.length ?? 0;
   }
 }

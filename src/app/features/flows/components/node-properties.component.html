@@ -1,347 +1,699 @@
-<aside class="flex w-72 flex-col border-l border-border bg-card overflow-y-auto">
-  <!-- Header -->
-  <div class="flex items-center gap-2 border-b border-border px-4 py-3">
+<aside class="border-border bg-card flex w-80 flex-col overflow-hidden border-l">
+  <div class="border-border bg-muted/40 flex shrink-0 items-center gap-2 border-b px-4 py-3">
     @if (def) {
-      <span class="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold" [class]="def.colorClass">
+      <span
+        class="inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-semibold"
+        [class]="def.colorClass"
+      >
         <ng-icon [name]="def.icon" size="12" />
         {{ def.label }}
       </span>
     }
-    <span class="flex-1 text-sm font-medium truncate">{{ node().label }}</span>
+    <div class="min-w-0 flex-1">
+      <p class="text-muted-foreground text-[10px] font-semibold tracking-wide uppercase">Propiedades</p>
+      <p class="font-heading truncate text-sm font-semibold text-[var(--qa-navy-ink)]">{{ node().label }}</p>
+    </div>
+    <button
+      type="button"
+      class="text-muted-foreground hover:bg-muted hover:text-foreground inline-flex size-8 items-center justify-center rounded-xl"
+      title="Duplicar nodo"
+      (click)="duplicateNode.emit(node().localId)"
+    >
+      <ng-icon name="lucideCopy" size="14" />
+    </button>
+    <button
+      type="button"
+      class="text-destructive hover:bg-destructive/10 inline-flex size-8 items-center justify-center rounded-xl"
+      title="Eliminar (Del)"
+      (click)="deleteNode.emit(node().localId)"
+    >
+      <ng-icon name="lucideTrash2" size="14" />
+    </button>
   </div>
 
-  <div class="flex flex-col gap-4 p-4">
-    <!-- Label -->
-    <div>
-      <label class="mb-1 block text-xs font-medium text-muted-foreground">Etiqueta</label>
+  <div class="flex flex-1 flex-col gap-5 overflow-y-auto p-4">
+    <div class="qa-field">
+      <label class="qa-label" for="node-label">Etiqueta</label>
       <input
+        id="node-label"
         type="text"
-        class="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+        class="qa-input"
         [value]="label()"
         (input)="label.set($any($event.target).value); emit()"
       />
     </div>
 
-    <!-- ── MESSAGE ── -->
     @if (node().nodeType === 'message') {
-      <div>
-        <label class="mb-1 block text-xs font-medium text-muted-foreground">Tipo de mensaje</label>
-        <select
-          class="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm"
-          [value]="msgConfig().message_type"
-          (change)="updateMessageTypeFromEvent($event)"
-        >
-          <option value="text">Texto</option>
-          <option value="image">Imagen</option>
-          <option value="audio">Audio</option>
-          <option value="video">Video</option>
-          <option value="document">Documento</option>
-        </select>
-      </div>
+      <section class="border-border bg-muted/20 flex flex-col gap-4 rounded-xl border p-3.5">
+        <h3 class="font-heading text-sm font-semibold text-[var(--qa-navy-ink)]">Mensaje</h3>
 
-      <div>
-        <label class="mb-1 block text-xs font-medium text-muted-foreground">Contenido</label>
-        <textarea
-          class="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm resize-none focus:outline-none focus:ring-1 focus:ring-ring"
-          rows="4"
-          [placeholder]="'Hola ' + tokenUserName + ', ¿en qué te puedo ayudar?'"
-          [value]="msgConfig().content"
-          (input)="updateMessageContentFromEvent($event)"
-        ></textarea>
-        <p class="mt-1 text-xs text-muted-foreground">Soporta interpolación: {{ tokenUserName }}, {{ tokenMessage }}</p>
-      </div>
-
-      @if (msgConfig().message_type !== 'text') {
-        <div>
-          <label class="mb-1 block text-xs font-medium text-muted-foreground">URL del medio</label>
-          <input
-            type="text"
-            class="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm"
-            placeholder="https://..."
-            [value]="msgConfig().media_url"
-            (input)="updateMessageMediaUrlFromEvent($event)"
-          />
-        </div>
-      }
-
-      <label class="flex items-center gap-2 cursor-pointer">
-        <input
-          type="checkbox"
-          class="h-4 w-4 rounded border-input"
-          [checked]="msgConfig().wait_for_response"
-          (change)="updateWaitForResponseFromEvent($event)"
-        />
-        <span class="text-sm">Esperar respuesta del usuario</span>
-      </label>
-    }
-
-    <!-- ── CONDITION ── -->
-    @if (node().nodeType === 'condition') {
-      @for (branch of condConfig().branches; track branch.branch_id; let bi = $index) {
-        <div class="rounded-md border border-border p-3">
-          <div class="mb-2 flex items-center justify-between">
-            <span class="text-xs font-semibold text-muted-foreground">{{ branch.branch_id }}</span>
-            <div class="flex gap-1">
-              <select
-                class="rounded border border-input bg-background px-1 py-0.5 text-xs"
-                [value]="branch.logic"
-                (change)="updateBranchLogic(bi, $any($event.target).value)"
-              >
-                <option value="AND">AND</option>
-                <option value="OR">OR</option>
-              </select>
+        <div class="qa-field">
+          <span class="qa-label">Tipo de mensaje</span>
+          <div class="qa-seg" role="group" aria-label="Tipo de mensaje">
+            @for (type of messageTypes; track type.value) {
               <button
-                class="inline-flex h-5 w-5 items-center justify-center rounded text-muted-foreground hover:text-destructive"
-                (click)="removeBranch(bi)"
+                type="button"
+                class="qa-seg-btn"
+                [class.qa-seg-btn-active]="msgConfig().message_type === type.value"
+                (click)="setMessageType(type.value)"
               >
-                <ng-icon name="lucideX" size="12" />
+                {{ type.label }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="qa-field">
+          <label class="qa-label" for="msg-content">Contenido</label>
+          <textarea
+            id="msg-content"
+            class="qa-textarea"
+            rows="4"
+            [placeholder]="'Hola ' + tokenUserName + ', ¿en qué te puedo ayudar?'"
+            [value]="msgConfig().content"
+            (focus)="trackField($event, { kind: 'content' })"
+            (click)="trackField($event, { kind: 'content' })"
+            (keyup)="trackField($event, { kind: 'content' })"
+            (input)="updateMessageContentFromEvent($event)"
+          ></textarea>
+          <div class="mt-2">
+            <p class="qa-label mb-1.5">Insertar variable</p>
+            <app-flow-token-picker
+              [options]="tokenOptions"
+              placeholder="Buscar variable…"
+              (picked)="insertToken($event)"
+            />
+          </div>
+        </div>
+
+        <div class="qa-field">
+          <span class="qa-label">Menú interactivo (WhatsApp)</span>
+          <div class="qa-seg" role="group" aria-label="Tipo de menú">
+            @for (k of interactiveKinds; track k.value) {
+              <button
+                type="button"
+                class="qa-seg-btn"
+                [class.qa-seg-btn-active]="interactiveKind() === k.value"
+                (click)="setInteractiveKind(k.value)"
+              >
+                {{ k.label }}
+              </button>
+            }
+          </div>
+          <p class="text-muted-foreground mt-1.5 text-[11px] leading-snug">
+            El id del botón/fila llega en {{ '{{message}}' }} para las condiciones. En otros canales se manda menú numerado.
+          </p>
+        </div>
+
+        @if (msgConfig().interactive?.kind === 'buttons') {
+          <div class="flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="qa-label mb-0">Botones (máx. 3)</span>
+              <button
+                type="button"
+                class="qa-btn-secondary h-8 px-2.5 text-xs"
+                [disabled]="(msgConfig().interactive?.buttons?.length ?? 0) >= 3"
+                (click)="addButton()"
+              >
+                <ng-icon name="lucidePlus" size="12" />
+                Agregar
               </button>
             </div>
-          </div>
-
-          @for (cond of branch.conditions; track $index; let ci = $index) {
-            <div class="mb-2 flex flex-col gap-1">
-              <input
-                type="text"
-                class="w-full rounded border border-input bg-background px-2 py-1 text-xs"
-                [placeholder]="tokenMessage"
-                [value]="cond.variable"
-                (input)="updateConditionField(bi, ci, 'variable', $any($event.target).value)"
-              />
-              <div class="flex gap-1">
-                <select
-                  class="flex-1 rounded border border-input bg-background px-1 py-1 text-xs"
-                  [value]="cond.operator"
-                  (change)="updateConditionField(bi, ci, 'operator', $any($event.target).value)"
-                >
-                  @for (op of operators; track op.value) {
-                    <option [value]="op.value">{{ op.label }}</option>
-                  }
-                </select>
+            @for (btn of msgConfig().interactive?.buttons || []; track $index) {
+              <div class="flex items-start gap-2">
+                <input
+                  type="text"
+                  class="qa-input h-9 min-w-0 flex-1"
+                  placeholder="id"
+                  [value]="btn.id"
+                  (input)="updateButtonField($index, 'id', $event)"
+                />
+                <input
+                  type="text"
+                  class="qa-input h-9 min-w-0 flex-[1.4]"
+                  placeholder="Título (máx. 20)"
+                  maxlength="20"
+                  [value]="btn.title"
+                  (input)="updateButtonField($index, 'title', $event)"
+                />
                 <button
-                  class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:text-destructive"
-                  (click)="removeCondition(bi, ci)"
+                  type="button"
+                  class="text-destructive hover:bg-destructive/10 inline-flex size-9 shrink-0 items-center justify-center rounded-xl"
+                  title="Quitar"
+                  (click)="removeButton($index)"
                 >
-                  <ng-icon name="lucideX" size="10" />
+                  <ng-icon name="lucideX" size="14" />
                 </button>
               </div>
+            }
+          </div>
+        }
+
+        @if (msgConfig().interactive?.kind === 'list') {
+          <div class="flex flex-col gap-2">
+            <div class="qa-field">
+              <label class="qa-label" for="list-btn-label">Texto del botón de lista</label>
               <input
+                id="list-btn-label"
                 type="text"
-                class="w-full rounded border border-input bg-background px-2 py-1 text-xs"
-                placeholder="valor"
-                [value]="cond.value"
-                (input)="updateConditionField(bi, ci, 'value', $any($event.target).value)"
+                class="qa-input h-9"
+                maxlength="20"
+                [value]="msgConfig().interactive?.list?.button_label || ''"
+                (input)="updateListButtonLabel($event)"
               />
             </div>
-          }
+            <div class="flex items-center justify-between">
+              <span class="qa-label mb-0">Filas (máx. 10)</span>
+              <button type="button" class="qa-btn-secondary h-8 px-2.5 text-xs" (click)="addListRow()">
+                <ng-icon name="lucidePlus" size="12" />
+                Agregar
+              </button>
+            </div>
+            @for (row of msgConfig().interactive?.list?.sections?.[0]?.rows || []; track $index) {
+              <div class="border-border flex flex-col gap-1.5 rounded-xl border p-2">
+                <div class="flex items-start gap-2">
+                  <input
+                    type="text"
+                    class="qa-input h-9 min-w-0 flex-1"
+                    placeholder="id"
+                    [value]="row.id"
+                    (input)="updateListRow($index, 'id', $event)"
+                  />
+                  <input
+                    type="text"
+                    class="qa-input h-9 min-w-0 flex-[1.4]"
+                    placeholder="Título"
+                    maxlength="24"
+                    [value]="row.title"
+                    (input)="updateListRow($index, 'title', $event)"
+                  />
+                  <button
+                    type="button"
+                    class="text-destructive hover:bg-destructive/10 inline-flex size-9 shrink-0 items-center justify-center rounded-xl"
+                    (click)="removeListRow($index)"
+                  >
+                    <ng-icon name="lucideX" size="14" />
+                  </button>
+                </div>
+                <input
+                  type="text"
+                  class="qa-input h-9"
+                  placeholder="Descripción (opcional)"
+                  maxlength="72"
+                  [value]="row.description || ''"
+                  (input)="updateListRow($index, 'description', $event)"
+                />
+              </div>
+            }
+          </div>
+        }
 
-          <button
-            class="mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
-            (click)="addCondition(bi)"
-          >
-            <ng-icon name="lucidePlus" size="10" />
-            Añadir condición
+        @if (msgConfig().message_type !== 'text') {
+          <div class="qa-field">
+            <label class="qa-label" for="msg-media">Medio</label>
+            <div
+              class="border-border hover:border-primary/40 rounded-xl border border-dashed p-3 transition-colors"
+              [class.border-primary]="mediaDropActive()"
+              [class.bg-primary/5]="mediaDropActive()"
+              (dragover)="onMediaDragOver($event)"
+              (dragleave)="onMediaDragLeave($event)"
+              (drop)="onMediaDrop($event)"
+            >
+              <div class="flex gap-2">
+                <input
+                  id="msg-media"
+                  type="text"
+                  class="qa-input min-w-0 flex-1"
+                  placeholder="https://… o soltá un archivo acá"
+                  [value]="msgConfig().media_url"
+                  (input)="updateMessageMediaUrlFromEvent($event)"
+                />
+                @if (msgConfig().media_url) {
+                  <button
+                    type="button"
+                    class="text-destructive hover:bg-destructive/10 inline-flex size-10 shrink-0 items-center justify-center rounded-xl"
+                    title="Quitar medio"
+                    (click)="clearMediaUrl()"
+                  >
+                    <ng-icon name="lucideX" size="14" />
+                  </button>
+                }
+              </div>
+              <div class="mt-2 flex items-center justify-between gap-2">
+                <p class="text-muted-foreground text-[11px] leading-snug">
+                  @if (mediaUploading()) {
+                    Subiendo al servidor…
+                  } @else {
+                    Arrastrá un archivo (se sube al server) o pegá una URL.
+                  }
+                </p>
+                <label
+                  class="qa-btn-secondary h-8 cursor-pointer px-2.5 text-xs"
+                  [class.pointer-events-none]="mediaUploading()"
+                  [class.opacity-60]="mediaUploading()"
+                >
+                  @if (mediaUploading()) {
+                    <div
+                      class="h-3 w-3 animate-spin rounded-full border-2 border-current border-r-transparent"
+                    ></div>
+                    Subiendo
+                  } @else {
+                    <ng-icon name="lucideUpload" size="12" />
+                    Archivo
+                  }
+                  <input
+                    type="file"
+                    class="sr-only"
+                    [accept]="mediaAccept()"
+                    [disabled]="mediaUploading()"
+                    (change)="onMediaFilePicked($event)"
+                  />
+                </label>
+              </div>
+              @if (mediaError()) {
+                <p class="text-destructive mt-2 text-xs">{{ mediaError() }}</p>
+              }
+              @if (msgConfig().message_type === 'image' && msgConfig().media_url) {
+                <img
+                  [src]="msgConfig().media_url"
+                  alt="Vista previa"
+                  class="border-border mt-2 max-h-32 w-full rounded-lg border object-contain"
+                />
+              }
+            </div>
+          </div>
+        }
+
+        <label
+          class="border-border bg-card hover:bg-muted/40 flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors"
+        >
+          <input
+            type="checkbox"
+            class="border-border text-primary size-4 rounded"
+            [checked]="msgConfig().wait_for_response"
+            (change)="updateWaitForResponseFromEvent($event)"
+          />
+          <span class="text-sm font-medium text-[var(--qa-navy-ink)]">Esperar respuesta del usuario</span>
+        </label>
+      </section>
+    }
+
+    @if (node().nodeType === 'condition') {
+      <section class="flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-heading text-sm font-semibold text-[var(--qa-navy-ink)]">Ramas</h3>
+          <button type="button" class="qa-btn-secondary h-8 px-2.5 text-xs" (click)="addBranch()">
+            <ng-icon name="lucidePlus" size="12" />
+            Rama
           </button>
         </div>
-      }
 
-      <div class="flex flex-col gap-2">
-        <button
-          class="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-          (click)="addBranch()"
-        >
-          <ng-icon name="lucidePlus" size="14" />
-          Añadir rama
-        </button>
-        <div>
-          <label class="mb-1 block text-xs font-medium text-muted-foreground">Rama por defecto</label>
+        @for (branch of condConfig().branches; track branch.branch_id; let bi = $index) {
+          <div class="border-border bg-muted/20 flex flex-col gap-3 rounded-xl border p-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="qa-chip-muted font-mono">{{ branch.branch_id }}</span>
+              <div class="flex items-center gap-1.5">
+                <select
+                  class="qa-select h-8 w-auto min-w-16 px-2 text-xs"
+                  [value]="branch.logic"
+                  (change)="updateBranchLogic(bi, $any($event.target).value)"
+                  aria-label="Lógica de rama"
+                >
+                  <option value="AND">AND</option>
+                  <option value="OR">OR</option>
+                </select>
+                <button
+                  type="button"
+                  class="text-muted-foreground hover:bg-destructive/10 hover:text-destructive inline-flex size-8 items-center justify-center rounded-xl"
+                  title="Eliminar rama"
+                  (click)="removeBranch(bi)"
+                >
+                  <ng-icon name="lucideX" size="14" />
+                </button>
+              </div>
+            </div>
+
+            @for (cond of branch.conditions; track $index; let ci = $index) {
+              <div class="border-border bg-card flex flex-col gap-2 rounded-xl border p-2.5">
+                <div class="qa-field">
+                  <label class="qa-label">Variable</label>
+                  <input
+                    type="text"
+                    class="qa-input"
+                    [placeholder]="tokenMessage"
+                    [value]="cond.variable"
+                    (focus)="trackField($event, { kind: 'condVar', bi, ci })"
+                    (click)="trackField($event, { kind: 'condVar', bi, ci })"
+                    (keyup)="trackField($event, { kind: 'condVar', bi, ci })"
+                    (input)="updateConditionField(bi, ci, 'variable', $any($event.target).value)"
+                  />
+                  <div class="mt-1.5">
+                    <app-flow-token-picker
+                      [options]="tokenOptions"
+                      placeholder="Buscar variable…"
+                      (picked)="insertTokenInto({ kind: 'condVar', bi, ci }, $event)"
+                    />
+                  </div>
+                </div>
+                <div class="flex items-end gap-2">
+                  <div class="qa-field min-w-0 flex-1">
+                    <label class="qa-label">Operador</label>
+                    <select
+                      class="qa-select"
+                      [value]="cond.operator"
+                      (change)="updateConditionField(bi, ci, 'operator', $any($event.target).value)"
+                    >
+                      @for (op of operators; track op.value) {
+                        <option [value]="op.value">{{ op.label }}</option>
+                      }
+                    </select>
+                  </div>
+                  <button
+                    type="button"
+                    class="text-muted-foreground hover:bg-destructive/10 hover:text-destructive mb-0.5 inline-flex size-10 shrink-0 items-center justify-center rounded-xl"
+                    title="Eliminar condición"
+                    (click)="removeCondition(bi, ci)"
+                  >
+                    <ng-icon name="lucideX" size="14" />
+                  </button>
+                </div>
+                <div class="qa-field">
+                  <label class="qa-label">Valor</label>
+                  <input
+                    type="text"
+                    class="qa-input"
+                    placeholder="valor"
+                    [value]="cond.value"
+                    (focus)="trackField($event, { kind: 'condValue', bi, ci })"
+                    (click)="trackField($event, { kind: 'condValue', bi, ci })"
+                    (keyup)="trackField($event, { kind: 'condValue', bi, ci })"
+                    (input)="updateConditionField(bi, ci, 'value', $any($event.target).value)"
+                  />
+                </div>
+              </div>
+            }
+
+            <button
+              type="button"
+              class="qa-btn-secondary h-8 w-full text-xs"
+              (click)="addCondition(bi)"
+            >
+              <ng-icon name="lucidePlus" size="12" />
+              Añadir condición
+            </button>
+          </div>
+        }
+
+        <div class="qa-field">
+          <label class="qa-label" for="default-branch">Rama por defecto</label>
           <input
+            id="default-branch"
             type="text"
-            class="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm"
+            class="qa-input"
             [value]="condConfig().default_branch"
             (input)="updateConditionDefaultBranchFromEvent($event)"
           />
         </div>
-      </div>
+      </section>
     }
 
-    <!-- ── ACTION ── -->
     @if (node().nodeType === 'action') {
-      <div>
-        <label class="mb-1 block text-xs font-medium text-muted-foreground">Tipo de acción</label>
-        <select
-          class="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm"
-          [value]="actionType()"
-          (change)="updateActionTypeFromEvent($event)"
-        >
-          <option value="set_variable">Establecer variable</option>
-          <option value="http_request">Petición HTTP</option>
-        </select>
-      </div>
+      <section class="border-border bg-muted/20 flex flex-col gap-4 rounded-xl border p-3.5">
+        <h3 class="font-heading text-sm font-semibold text-[var(--qa-navy-ink)]">Acción</h3>
 
-      @if (actionType() === 'set_variable') {
-        <div>
-          <label class="mb-1 block text-xs font-medium text-muted-foreground">Ámbito</label>
+        <div class="qa-field">
+          <label class="qa-label" for="action-type">Tipo de acción</label>
           <select
-            class="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm"
-            [value]="setVarConfig().scope"
-            (change)="updateSetVarScopeFromEvent($event)"
+            id="action-type"
+            class="qa-select"
+            [value]="actionType()"
+            (change)="updateActionTypeFromEvent($event)"
           >
-            <option value="session">Sesión (efímero)</option>
-            <option value="user">Usuario (persistente)</option>
+            <option value="set_variable">Establecer variable</option>
+            <option value="http_request">Petición HTTP</option>
           </select>
         </div>
-        <div>
-          <label class="mb-1 block text-xs font-medium text-muted-foreground">Nombre de variable</label>
-          <input
-            type="text"
-            class="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm"
-            placeholder="user_intent"
-            [value]="setVarConfig().key"
-            (input)="updateSetVarKeyFromEvent($event)"
-          />
-        </div>
-        <div>
-          <label class="mb-1 block text-xs font-medium text-muted-foreground">Valor</label>
-          <input
-            type="text"
-            class="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm"
-            [placeholder]="tokenMessage"
-            [value]="setVarConfig().value"
-            (input)="updateSetVarValueFromEvent($event)"
-          />
-        </div>
-      }
 
-      @if (actionType() === 'http_request') {
-        <div class="flex gap-2">
-          <div class="w-24">
-            <label class="mb-1 block text-xs font-medium text-muted-foreground">Método</label>
+        @if (actionType() === 'set_variable') {
+          <div class="qa-field">
+            <label class="qa-label" for="var-scope">Ámbito</label>
             <select
-              class="w-full rounded-md border border-input bg-background px-2 py-1.5 text-sm"
-              [value]="httpConfig().method"
-              (change)="updateHttpMethodFromEvent($event)"
+              id="var-scope"
+              class="qa-select"
+              [value]="setVarConfig().scope"
+              (change)="updateSetVarScopeFromEvent($event)"
             >
-              <option>GET</option><option>POST</option><option>PUT</option>
-              <option>PATCH</option><option>DELETE</option>
+              <option value="session">Sesión (efímero)</option>
+              <option value="user">Usuario (persistente)</option>
             </select>
           </div>
-          <div class="flex-1">
-            <label class="mb-1 block text-xs font-medium text-muted-foreground">URL</label>
+          <div class="qa-field">
+            <label class="qa-label" for="var-key">Nombre de variable</label>
             <input
+              id="var-key"
               type="text"
-              class="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm"
-              placeholder="https://api.example.com/..."
-              [value]="httpConfig().url"
-              (input)="updateHttpUrlFromEvent($event)"
+              class="qa-input"
+              placeholder="user_intent"
+              [value]="setVarConfig().key"
+              (input)="updateSetVarKeyFromEvent($event)"
+            />
+            <div class="mt-1.5">
+              <app-flow-token-picker
+                [options]="varKeyOptions"
+                placeholder="Buscar nombre…"
+                (picked)="applyVarKey($event)"
+              />
+            </div>
+          </div>
+          <div class="qa-field">
+            <label class="qa-label" for="var-value">Valor</label>
+            <input
+              id="var-value"
+              type="text"
+              class="qa-input"
+              [placeholder]="tokenMessage"
+              [value]="setVarConfig().value"
+              (focus)="trackField($event, { kind: 'setVarValue' })"
+              (click)="trackField($event, { kind: 'setVarValue' })"
+              (keyup)="trackField($event, { kind: 'setVarValue' })"
+              (input)="updateSetVarValueFromEvent($event)"
+            />
+            <div class="mt-1.5">
+              <app-flow-token-picker
+                [options]="tokenOptions"
+                placeholder="Buscar variable…"
+                (picked)="insertToken($event)"
+              />
+            </div>
+          </div>
+        }
+
+        @if (actionType() === 'http_request') {
+          <div class="grid grid-cols-[5.5rem_1fr] gap-2">
+            <div class="qa-field">
+              <label class="qa-label" for="http-method">Método</label>
+              <select
+                id="http-method"
+                class="qa-select"
+                [value]="httpConfig().method"
+                (change)="updateHttpMethodFromEvent($event)"
+              >
+                <option>GET</option>
+                <option>POST</option>
+                <option>PUT</option>
+                <option>PATCH</option>
+                <option>DELETE</option>
+              </select>
+            </div>
+            <div class="qa-field">
+              <label class="qa-label" for="http-url">URL</label>
+              <input
+                id="http-url"
+                type="text"
+                class="qa-input"
+                placeholder="https://api.example.com/..."
+                [value]="httpConfig().url"
+                (focus)="trackField($event, { kind: 'httpUrl' })"
+                (click)="trackField($event, { kind: 'httpUrl' })"
+                (keyup)="trackField($event, { kind: 'httpUrl' })"
+                (input)="updateHttpUrlFromEvent($event)"
+              />
+            </div>
+          </div>
+          <div class="qa-field">
+            <label class="qa-label" for="http-headers">Headers (JSON)</label>
+            <textarea
+              id="http-headers"
+              class="qa-textarea font-mono text-xs"
+              rows="3"
+              [value]="httpConfig().headers"
+              (input)="updateHttpHeadersFromEvent($event)"
+            ></textarea>
+          </div>
+          <div class="qa-field">
+            <label class="qa-label" for="http-body">Body</label>
+            <textarea
+              id="http-body"
+              class="qa-textarea font-mono text-xs"
+              rows="3"
+              [value]="httpConfig().body"
+              (focus)="trackField($event, { kind: 'httpBody' })"
+              (click)="trackField($event, { kind: 'httpBody' })"
+              (keyup)="trackField($event, { kind: 'httpBody' })"
+              (input)="updateHttpBodyFromEvent($event)"
+            ></textarea>
+            <div class="mt-1.5">
+              <app-flow-token-picker
+                [options]="tokenOptions"
+                placeholder="Buscar variable…"
+                (picked)="insertToken($event)"
+              />
+            </div>
+          </div>
+          <div class="qa-field">
+            <label class="qa-label" for="http-response">Variable de respuesta</label>
+            <input
+              id="http-response"
+              type="text"
+              class="qa-input"
+              placeholder="session.api_response"
+              [value]="httpConfig().response_variable"
+              (input)="updateHttpResponseVariableFromEvent($event)"
             />
           </div>
-        </div>
-        <div>
-          <label class="mb-1 block text-xs font-medium text-muted-foreground">Headers (JSON)</label>
-          <textarea
-            class="w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs font-mono resize-none"
-            rows="3"
-            [value]="httpConfig().headers"
-            (input)="updateHttpHeadersFromEvent($event)"
-          ></textarea>
-        </div>
-        <div>
-          <label class="mb-1 block text-xs font-medium text-muted-foreground">Body</label>
-          <textarea
-            class="w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs font-mono resize-none"
-            rows="3"
-            [value]="httpConfig().body"
-            (input)="updateHttpBodyFromEvent($event)"
-          ></textarea>
-        </div>
-        <div>
-          <label class="mb-1 block text-xs font-medium text-muted-foreground">Variable de respuesta</label>
-          <input
-            type="text"
-            class="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm"
-            placeholder="session.api_response"
-            [value]="httpConfig().response_variable"
-            (input)="updateHttpResponseVariableFromEvent($event)"
-          />
-        </div>
-        <div>
-          <label class="mb-1 block text-xs font-medium text-muted-foreground">Timeout (segundos)</label>
-          <input
-            type="number"
-            min="1"
-            class="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm"
-            [value]="httpConfig().timeout_seconds"
-            (input)="updateHttpTimeoutFromEvent($event)"
-          />
-        </div>
-      }
+          <div class="qa-field">
+            <label class="qa-label" for="http-timeout">Timeout (segundos)</label>
+            <input
+              id="http-timeout"
+              type="number"
+              min="1"
+              class="qa-input"
+              [value]="httpConfig().timeout_seconds"
+              (input)="updateHttpTimeoutFromEvent($event)"
+            />
+          </div>
+          <div class="flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="qa-label mb-0">Mapear JSON → variables</span>
+              <button type="button" class="qa-btn-secondary h-8 px-2.5 text-xs" (click)="addHttpMapRow()">
+                <ng-icon name="lucidePlus" size="12" />
+                Campo
+              </button>
+            </div>
+            <p class="text-muted-foreground text-[11px] leading-snug">
+              Conectá salidas <span class="font-mono">success</span> / <span class="font-mono">error</span> desde el nodo.
+              Path: <span class="font-mono">data.balance</span>
+            </p>
+            @for (row of httpConfig().response_map; track $index) {
+              <div class="flex items-start gap-2">
+                <input
+                  type="text"
+                  class="qa-input h-9 min-w-0 flex-1 font-mono text-xs"
+                  placeholder="path"
+                  [value]="row.path"
+                  (input)="updateHttpMapField($index, 'path', $event)"
+                />
+                <input
+                  type="text"
+                  class="qa-input h-9 min-w-0 flex-[1.3] font-mono text-xs"
+                  placeholder="session.variables.x"
+                  [value]="row.variable"
+                  (input)="updateHttpMapField($index, 'variable', $event)"
+                />
+                <button
+                  type="button"
+                  class="text-destructive hover:bg-destructive/10 inline-flex size-9 shrink-0 items-center justify-center rounded-xl"
+                  (click)="removeHttpMapRow($index)"
+                >
+                  <ng-icon name="lucideX" size="14" />
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </section>
     }
 
-    <!-- ── AGENT ── -->
     @if (node().nodeType === 'agent') {
-      <div>
-        <label class="mb-1 block text-xs font-medium text-muted-foreground">Modo</label>
-        <select
-          class="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm"
-          [value]="agentConfig().agent_mode"
-          (change)="updateAgentMode($any($event.target).value)"
-        >
-          <option value="transfer_full">Transferencia completa (permanente)</option>
-          <option value="single_response">Respuesta única (temporal)</option>
-        </select>
-      </div>
-      <div>
-        <label class="mb-1 block text-xs font-medium text-muted-foreground">Agente</label>
-        <select
-          class="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm"
-          [value]="agentConfig().agent_id"
-          (change)="updateAgentId($any($event.target).value)"
-        >
-          <option [value]="null">— Seleccionar agente —</option>
-          @for (agent of agents(); track agent.id) {
-            <option [value]="agent.id">{{ agent.name }}</option>
-          }
-        </select>
-      </div>
-      @if (agentConfig().agent_mode === 'single_response') {
-        <div>
-          <label class="mb-1 block text-xs font-medium text-muted-foreground">Variable de respuesta (opcional)</label>
-          <input
-            type="text"
-            class="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm"
-            placeholder="session.agent_reply"
-            [value]="agentConfig().response_variable || ''"
-            (input)="updateAgentResponseVariable($any($event.target).value)"
-          />
+      <section class="border-border bg-muted/20 flex flex-col gap-4 rounded-xl border p-3.5">
+        <h3 class="font-heading text-sm font-semibold text-[var(--qa-navy-ink)]">Agente IA</h3>
+
+        <div class="qa-field">
+          <label class="qa-label" for="agent-mode">Modo</label>
+          <select
+            id="agent-mode"
+            class="qa-select"
+            [value]="agentConfig().agent_mode"
+            (change)="updateAgentMode($any($event.target).value)"
+          >
+            <option value="transfer_full">Transferencia completa (permanente)</option>
+            <option value="single_response">Respuesta única (temporal)</option>
+          </select>
         </div>
-      }
+        <div class="qa-field">
+          <label class="qa-label" for="agent-id">Agente</label>
+          <select
+            id="agent-id"
+            class="qa-select"
+            [value]="agentConfig().agent_id"
+            (change)="updateAgentId($any($event.target).value)"
+          >
+            <option [value]="null">— Seleccionar agente —</option>
+            @for (agent of agents(); track agent.id) {
+              <option [value]="agent.id">{{ agent.name }}</option>
+            }
+          </select>
+        </div>
+        @if (agentConfig().agent_mode === 'single_response') {
+          <div class="qa-field">
+            <label class="qa-label" for="agent-response">Variable de respuesta (opcional)</label>
+            <input
+              id="agent-response"
+              type="text"
+              class="qa-input"
+              placeholder="session.agent_reply"
+              [value]="agentConfig().response_variable || ''"
+              (focus)="trackField($event, { kind: 'agentResponse' })"
+              (click)="trackField($event, { kind: 'agentResponse' })"
+              (keyup)="trackField($event, { kind: 'agentResponse' })"
+              (input)="updateAgentResponseVariableFromEvent($event)"
+            />
+          </div>
+        }
+      </section>
+    }
+  </div>
+
+  <div class="border-border bg-muted/30 flex shrink-0 flex-col gap-2 border-t p-3">
+    @if (!node().isEntry) {
+      <button type="button" class="qa-btn-secondary w-full" (click)="markEntry.emit(node().localId)">
+        <ng-icon name="lucideStar" size="14" />
+        Marcar como entrada
+      </button>
+    } @else {
+      <div class="qa-status-online justify-center py-2">
+        <ng-icon name="lucideStar" size="14" class="text-primary" />
+        Nodo de entrada
+      </div>
     }
 
-    <!-- Actions -->
-    <div class="flex flex-col gap-2 border-t border-border pt-3 mt-2">
-      @if (!node().isEntry) {
-        <button
-          class="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
-          (click)="markEntry.emit(node().localId)"
-        >
-          <ng-icon name="lucideStar" size="14" />
-          Marcar como nodo de entrada
-        </button>
-      } @else {
-        <span class="inline-flex items-center gap-2 text-sm text-yellow-600">
-          <ng-icon name="lucideStar" size="14" />
-          Nodo de entrada
-        </span>
-      }
-
+    <div class="grid grid-cols-2 gap-2">
+      <button type="button" class="qa-btn-secondary" (click)="duplicateNode.emit(node().localId)">
+        <ng-icon name="lucideCopy" size="14" />
+        Duplicar
+      </button>
       <button
-        class="inline-flex items-center gap-2 text-sm text-destructive hover:text-destructive/80"
+        type="button"
+        class="text-destructive hover:bg-destructive/10 inline-flex h-9 items-center justify-center gap-1.5 rounded-xl text-sm font-semibold transition-colors"
         (click)="deleteNode.emit(node().localId)"
       >
         <ng-icon name="lucideTrash2" size="14" />
-        Eliminar nodo
+        Eliminar
       </button>
     </div>
+    <p class="text-muted-foreground text-center text-[10px]">
+      Atajos: <kbd class="bg-muted rounded px-1">Del</kbd> borra ·
+      <kbd class="bg-muted rounded px-1">Esc</kbd> deselecciona
+    </p>
   </div>
 </aside>

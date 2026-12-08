@@ -108,15 +108,21 @@
 }
 
 .qa-ops-canvas {
-  background: linear-gradient(135deg, #f7f9fc 0%, #f7f9fc 55%, color-mix(in srgb, #89f5e7 20%, #f7f9fc) 100%);
+  background: linear-gradient(
+    135deg,
+    #f7f9fc 0%,
+    #f7f9fc 55%,
+    color-mix(in srgb, #89f5e7 20%, #f7f9fc) 100%
+  );
 }
 
+/* Stitch: margin=1.5rem, space-lg=1.5rem, gutter=1.25rem */
 .qa-page {
   @apply mx-auto flex w-full max-w-[1440px] flex-col gap-6;
 }
 
 .qa-page-header {
-  @apply flex flex-col justify-between gap-4 sm:flex-row sm:items-end;
+  @apply flex flex-col justify-between gap-4 sm:flex-row sm:items-center;
 }
 
 .qa-eyebrow {
@@ -126,11 +132,11 @@
 .qa-title {
   font-family: var(--font-heading);
   color: var(--qa-navy-ink);
-  @apply mt-1 text-[28px] leading-9 font-semibold tracking-tight;
+  @apply text-[28px] leading-9 font-semibold tracking-tight;
 }
 
 .qa-subtitle {
-  @apply text-muted-foreground mt-1 max-w-2xl text-sm;
+  @apply text-muted-foreground mt-1 max-w-2xl text-sm leading-5;
 }
 
 .qa-card {
@@ -150,41 +156,35 @@
 }
 
 .qa-status-online {
-  @apply bg-accent text-accent-foreground inline-flex items-center gap-1.5 rounded-lg px-2 py-0.5 text-[11px] font-semibold;
+  @apply border-border bg-muted text-[var(--qa-navy-ink)] inline-flex items-center gap-1.5 rounded-lg border px-2 py-0.5 text-[11px] font-semibold;
 }
 
 .qa-status-idle {
-  @apply bg-muted text-muted-foreground inline-flex items-center gap-1.5 rounded-lg px-2 py-0.5 text-[11px] font-semibold;
+  @apply border-border bg-muted text-muted-foreground inline-flex items-center gap-1.5 rounded-lg border px-2 py-0.5 text-[11px] font-semibold;
 }
 
 .qa-btn-primary {
-  @apply bg-primary text-primary-foreground inline-flex h-9 items-center justify-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold transition-colors hover:bg-[#005049];
+  @apply bg-primary text-primary-foreground inline-flex h-9 items-center justify-center gap-1.5 rounded-xl px-3.5 text-sm font-semibold transition-colors hover:bg-[#005049];
 }
 
 .qa-btn-secondary {
-  @apply border-border bg-card text-[var(--qa-navy)] hover:bg-muted inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border px-3.5 text-xs font-semibold transition-colors;
+  @apply border-border bg-card text-[var(--qa-navy)] hover:bg-muted inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border px-3.5 text-sm font-semibold transition-colors;
 }
 
 .qa-empty {
-  @apply border-border bg-card flex flex-col items-center justify-center rounded-xl border border-dashed px-6 py-16 text-center;
+  @apply border-border bg-card flex flex-col items-center justify-center rounded-xl border border-dashed p-6 text-center;
 }
 
 .qa-error {
   @apply border-destructive/30 bg-destructive/10 text-destructive mx-auto max-w-md rounded-xl border p-6;
 }
 
-.qa-sidebar-title {
-  font-family: var(--font-heading);
-  color: var(--qa-navy-ink);
-  @apply mb-3 text-lg font-semibold tracking-tight;
-}
-
 .qa-sidebar-search {
-  @apply border-border bg-card focus:border-primary w-full rounded-xl border px-3 py-1.5 text-sm focus:ring-0 focus:outline-none;
+  @apply border-border bg-card focus:border-primary w-full rounded-xl border px-3 py-1.5 text-[13px] focus:ring-0 focus:outline-none;
 }
 
 .qa-sidebar-item {
-  @apply hover:bg-muted block cursor-pointer rounded-xl p-3 transition-colors;
+  @apply hover:bg-muted block cursor-pointer rounded-xl px-3 py-2.5 transition-colors;
 }
 
 .qa-kpi-value {
@@ -199,4 +199,127 @@
 
 .qa-delta {
   @apply bg-accent text-accent-foreground inline-flex items-center rounded-lg px-2 py-0.5 text-[11px] font-semibold tabular-nums;
+}
+
+.qa-table-wrap {
+  @apply border-border bg-card overflow-hidden rounded-xl border;
+}
+
+.qa-table-head {
+  @apply border-border bg-muted/60 border-b px-6 py-4;
+}
+
+/* Forms / detail — Stitch density */
+.qa-form {
+  @apply flex flex-col gap-6;
+}
+
+.qa-form-section {
+  @apply border-border bg-card flex flex-col gap-4 rounded-xl border p-6;
+}
+
+.qa-form-section-title {
+  font-family: var(--font-heading);
+  color: var(--qa-navy-ink);
+  @apply border-border border-b pb-3 text-lg font-semibold tracking-tight;
+}
+
+.qa-field {
+  @apply flex flex-col gap-1.5;
+}
+
+.qa-label {
+  @apply text-muted-foreground text-xs font-semibold tracking-wide;
+}
+
+.qa-label .required {
+  @apply text-destructive;
+}
+
+.qa-input,
+.qa-textarea,
+.qa-select {
+  @apply border-border bg-card text-foreground placeholder:text-muted-foreground focus:border-primary w-full rounded-xl border px-3 py-2 text-sm transition-colors focus:ring-0 focus:outline-none disabled:opacity-60;
+}
+
+.qa-input,
+.qa-select {
+  @apply h-10;
+}
+
+.qa-textarea {
+  @apply min-h-20 resize-y;
+}
+
+.qa-input.error,
+.qa-textarea.error {
+  @apply border-destructive;
+}
+
+.qa-hint {
+  @apply text-muted-foreground text-[12px] leading-4;
+}
+
+.qa-field-error {
+  @apply text-destructive text-xs;
+}
+
+.qa-form-actions {
+  @apply border-border bg-card sticky bottom-0 z-10 flex flex-wrap items-center justify-end gap-2 rounded-xl border px-6 py-4;
+}
+
+.qa-segment {
+  @apply border-border bg-muted inline-flex rounded-xl border p-0.5;
+}
+
+.qa-segment button {
+  @apply text-muted-foreground rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors;
+}
+
+.qa-segment button.active {
+  @apply bg-card text-primary shadow-sm;
+}
+
+.qa-combobox {
+  @apply relative;
+}
+
+.qa-combobox-options {
+  @apply border-border bg-card absolute z-20 mt-1 max-h-56 w-full overflow-y-auto rounded-xl border shadow-sm;
+}
+
+.qa-combobox-option {
+  @apply hover:bg-muted block w-full px-3 py-2 text-left text-sm;
+}
+
+.qa-combobox-empty {
+  @apply text-muted-foreground px-3 py-2 text-sm;
+}
+
+.qa-chip-list {
+  @apply mb-2 flex flex-wrap gap-1.5;
+}
+
+.qa-tool-chip {
+  @apply bg-muted text-[var(--qa-navy-ink)] inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-semibold;
+}
+
+.qa-tool-chip button {
+  @apply text-muted-foreground hover:text-destructive text-xs leading-none;
+}
+
+.qa-token-chip {
+  @apply border-border bg-card text-[var(--qa-navy)] hover:border-primary/40 hover:bg-primary/5 inline-flex items-center rounded-lg border px-2 py-1 font-mono text-[11px] font-semibold transition-colors;
+}
+
+.qa-seg {
+  @apply border-border bg-muted/40 grid grid-cols-5 gap-1 rounded-xl border p-1;
+}
+
+.qa-seg-btn {
+  @apply text-muted-foreground hover:bg-card inline-flex h-8 items-center justify-center rounded-lg px-1.5 text-[11px] font-semibold transition-colors;
+}
+
+.qa-seg-btn-active {
+  @apply bg-card text-[var(--qa-navy-ink)] shadow-sm;
 }

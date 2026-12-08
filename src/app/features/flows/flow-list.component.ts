@@ -1,5 +1,6 @@
 import { Component, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { FlowService } from '../../core/services/flow.service';
 import { WorkspaceService } from '../../core/services/workspace.service';
@@ -16,13 +17,14 @@ import {
   lucideCheckCircle,
   lucideCircle,
   lucideClock3,
+  lucideSearch,
 } from '@ng-icons/lucide';
 import { lastValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-flow-list',
   standalone: true,
-  imports: [CommonModule, RouterLink, HlmButton, NgIcon],
+  imports: [CommonModule, FormsModule, RouterLink, HlmButton, NgIcon],
   providers: [
     provideIcons({
       lucidePlus,
@@ -33,6 +35,7 @@ import { lastValueFrom } from 'rxjs';
       lucideCheckCircle,
       lucideCircle,
       lucideClock3,
+      lucideSearch,
     }),
   ],
   templateUrl: './flow-list.component.html',
@@ -51,6 +54,17 @@ export class FlowListComponent {
   isLoading = computed(() => this.flowQuery.isLoading());
   error = computed(() => this.flowQuery.error());
   flows = computed(() => this.flowQuery.data() ?? []);
+  readonly searchQuery = signal('');
+  readonly filteredFlows = computed(() => {
+    const query = this.searchQuery().toLowerCase().trim();
+    const flows = this.flows();
+    if (!query) return flows;
+    return flows.filter(
+      (flow) =>
+        flow.name.toLowerCase().includes(query) ||
+        (flow.description || '').toLowerCase().includes(query),
+    );
+  });
 
   flowToDelete = signal<Flow | null>(null);
   isDuplicating = signal<string | null>(null);

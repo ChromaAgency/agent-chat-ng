@@ -42,7 +42,15 @@
         (nodeUpdated)="state.updateNodeData($event.localId, $event)"
         (markEntry)="state.markNodeEntry($event)"
         (deleteNode)="state.deleteNode($event)"
+        (duplicateNode)="state.duplicateNode($event)"
       />
+    } @else if (!isLoading()) {
+      <aside class="border-border bg-card text-muted-foreground flex w-72 flex-col items-center justify-center gap-2 border-l px-6 text-center">
+        <p class="font-heading text-sm font-semibold text-[var(--qa-navy-ink)]">Sin nodo seleccionado</p>
+        <p class="text-xs leading-relaxed">
+          Clic en un nodo para editarlo. Del / Backspace borra el nodo o la conexión seleccionada.
+        </p>
+      </aside>
     }
   </div>
 </div>

@@ -22,20 +22,15 @@ import {
     provideIcons({ lucideArrowLeft, lucideSave, lucideLink, lucideCircleAlert, lucideClock3 }),
   ],
   template: `
-    <div class="flex h-12 items-center gap-3 border-b border-border bg-card px-4">
-      <!-- Back button -->
-      <button
-        class="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-input bg-background px-3 text-sm hover:bg-accent transition-colors"
-        (click)="back.emit()"
-      >
+    <div class="border-border bg-card flex h-14 items-center gap-3 border-b px-4">
+      <button type="button" class="qa-btn-secondary h-9 shrink-0" (click)="back.emit()">
         <ng-icon name="lucideArrowLeft" size="14" />
         Volver
       </button>
 
-      <!-- Flow name input -->
       <input
         type="text"
-        class="h-8 rounded-md border border-input bg-background px-3 text-sm font-medium focus:outline-none focus:ring-1 focus:ring-ring min-w-50"
+        class="qa-input h-9 min-w-48 max-w-xs font-medium"
         [value]="flowName()"
         (input)="flowNameChange.emit($any($event.target).value)"
         placeholder="Nombre del flujo"
@@ -43,14 +38,13 @@ import {
 
       <input
         type="text"
-        class="h-8 rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-1 focus:ring-ring min-w-70"
+        class="qa-input text-muted-foreground h-9 min-w-56 max-w-sm"
         [value]="flowDescription()"
         (input)="flowDescriptionChange.emit($any($event.target).value)"
         placeholder="Descripción del flujo"
       />
 
-      <!-- Active toggle -->
-      <label class="flex items-center gap-2 cursor-pointer select-none text-sm">
+      <label class="flex cursor-pointer items-center gap-2 select-none">
         <div
           class="relative inline-flex h-5 w-9 cursor-pointer rounded-full transition-colors"
           [class]="isActive() ? 'bg-primary' : 'bg-muted'"
@@ -61,46 +55,37 @@ import {
             [style.transform]="isActive() ? 'translateX(16px)' : 'translateX(2px)'"
           ></span>
         </div>
-        <span class="text-muted-foreground">{{ isActive() ? 'Activo' : 'Inactivo' }}</span>
+        <span class="text-muted-foreground text-sm">{{ isActive() ? 'Activo' : 'Inactivo' }}</span>
       </label>
 
       <div class="flex-1"></div>
 
-      <!-- Error message -->
       @if (saveError()) {
-        <div class="flex items-center gap-1.5 text-destructive text-xs">
+        <div class="text-destructive flex items-center gap-1.5 text-xs">
           <ng-icon name="lucideCircleAlert" size="14" />
           {{ saveError() }}
         </div>
       }
 
-      <!-- Unsaved indicator -->
       @if (hasUnsavedChanges() && !isSaving()) {
-        <span class="text-xs text-muted-foreground">Cambios sin guardar</span>
+        <span class="text-muted-foreground text-xs">Cambios sin guardar</span>
       }
 
-      <!-- Assign channels -->
-      <button
-        class="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-input bg-background px-3 text-sm hover:bg-accent transition-colors"
-        (click)="assignChannels.emit()"
-      >
+      <button type="button" class="qa-btn-secondary h-9" (click)="assignChannels.emit()">
         <ng-icon name="lucideLink" size="14" />
         Canales
       </button>
 
       @if (canViewSessions()) {
-        <button
-          class="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-input bg-background px-3 text-sm hover:bg-accent transition-colors"
-          (click)="viewSessions.emit()"
-        >
+        <button type="button" class="qa-btn-secondary h-9" (click)="viewSessions.emit()">
           <ng-icon name="lucideClock3" size="14" />
           Sesiones
         </button>
       }
 
-      <!-- Save button -->
       <button
-        class="inline-flex h-8 items-center justify-center gap-1.5 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90 transition-colors disabled:opacity-60"
+        type="button"
+        class="qa-btn-primary h-9 disabled:opacity-60"
         [disabled]="isSaving()"
         (click)="save.emit()"
       >

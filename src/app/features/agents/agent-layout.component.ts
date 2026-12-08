@@ -1,21 +1,10 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { PageSidebarService } from '../../core/services/page-sidebar.service';
-import { AgentSidebarComponent } from './agent-sidebar.component';
-import { RouterModule } from "@angular/router";
+import { Component } from '@angular/core';
+import { RouterModule } from '@angular/router';
 
+/** ponytail: no secondary list rail — Stitch Agentes is single content column */
 @Component({
-    selector: 'agent-layout',
-    template: `<router-outlet />`,
-    imports: [RouterModule]
+  selector: 'agent-layout',
+  template: `<router-outlet />`,
+  imports: [RouterModule],
 })
-export class AgentLayoutComponent implements OnInit {
-    private pageSidebarService = inject(PageSidebarService);
-
-        ngOnInit(): void {
-            this.pageSidebarService.setComponent(AgentSidebarComponent);
-        }
-
-        ngOnDestroy(): void {
-            this.pageSidebarService.setComponent(null);
-        }
-}
+export class AgentLayoutComponent {}

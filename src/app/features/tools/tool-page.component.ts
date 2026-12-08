@@ -9,10 +9,13 @@ import { ToolFormComponent } from './tool-form.component';
   standalone: true,
   imports: [CommonModule, ToolFormComponent],
   template: `
-    <section class="mx-auto flex w-full max-w-4xl flex-col gap-6 p-4 md:p-6">
-      <header>
-        <h1 class="text-2xl font-bold">{{ pageTitle() }}</h1>
-        <p class="mt-1 text-sm text-muted-foreground">{{ pageSubtitle() }}</p>
+    <section class="qa-page max-w-4xl">
+      <header class="qa-page-header">
+        <div>
+          <p class="qa-eyebrow">Tools</p>
+          <h1 class="qa-title">{{ pageTitle() }}</h1>
+          <p class="qa-subtitle">{{ pageSubtitle() }}</p>
+        </div>
       </header>
 
       <app-tool-form
@@ -29,10 +32,10 @@ export class ToolPageComponent {
   readonly id = input<string | null>(null);
   readonly isEditMode = computed(() => !!this.id());
 
-  readonly pageTitle = computed(() => (this.isEditMode() ? 'Editar Tool' : 'Crear Tool'));
+  readonly pageTitle = computed(() => (this.isEditMode() ? 'Editar tool' : 'Crear tool'));
   readonly pageSubtitle = computed(() =>
     this.isEditMode()
-      ? 'Actualiza configuracion, parameters e integration de la tool.'
+      ? 'Actualiza configuración, parámetros e integración de la tool.'
       : 'Registra una nueva tool para usarla en tus agentes.'
   );
 

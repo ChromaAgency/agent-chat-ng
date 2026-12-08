@@ -1,29 +1,44 @@
-import { Component, signal, computed, inject } from '@angular/core';
+import { Component, signal, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ChannelService } from '../../core/services/channel.service';
 import type { Channel } from '../../models/channel.types';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideSearch } from '@ng-icons/lucide';
 
-/**
- * ChannelListComponent - Lista de canales
- * 
- * Equivalente a agent-chat/src/app/(protected)/channels/page.tsx
- * Muestra todos los canales disponibles con opción de crear nuevos
- */
 @Component({
   selector: 'app-channel-list',
   standalone: true,
-  imports: [CommonModule, RouterLink, HlmButton],
+  imports: [CommonModule, FormsModule, RouterLink, HlmButton, NgIcon],
+  providers: [provideIcons({ lucideSearch })],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="qa-page">
+    <section class="qa-page">
       <header class="qa-page-header">
         <div>
           <h1 class="qa-title">Canales</h1>
           <p class="qa-subtitle">Conecta WhatsApp, Web, Email y Slack al workspace</p>
         </div>
-        <a routerLink="/app/channels/new" class="qa-btn-primary">+ Conectar canal</a>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="relative w-56 sm:w-64">
+            <ng-icon
+              name="lucideSearch"
+              size="16"
+              class="text-muted-foreground pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
+            />
+            <input
+              type="search"
+              class="qa-input pl-9"
+              placeholder="Buscar canales..."
+              [ngModel]="searchQuery()"
+              (ngModelChange)="searchQuery.set($event)"
+            />
+          </div>
+          <a routerLink="/app/channels/new" class="qa-btn-primary shrink-0">+ Conectar canal</a>
+        </div>
       </header>
 
       @if (isLoading()) {
@@ -33,77 +48,105 @@ import { HlmButton } from '@spartan-ng/helm/button';
         </div>
       } @else if (error()) {
         <div class="qa-error">
-          <h3 class="font-heading mb-2 text-lg font-semibold">Error al cargar canales</h3>
-          <p class="text-muted-foreground mb-4 text-sm">{{ error()?.message || 'Error al obtener canales' }}</p>
-          <button class="qa-btn-primary" (click)="refresh()">Reintentar</button>
+          <p class="font-heading font-semibold">Error al cargar canales</p>
+          <p class="mt-1 text-sm">{{ error()?.message || 'Error al obtener canales' }}</p>
+          <button class="qa-btn-primary mt-3" (click)="refresh()">Reintentar</button>
         </div>
       } @else if (channels().length === 0) {
         <div class="qa-empty">
-          <p class="text-muted-foreground mb-4 text-sm">No hay canales configurados</p>
-          <a routerLink="/app/channels/new" class="qa-btn-primary">Crear tu primer canal</a>
+          <p class="text-muted-foreground text-sm">No hay canales configurados</p>
+          <a routerLink="/app/channels/new" class="qa-btn-primary mt-4">Crear tu primer canal</a>
+        </div>
+      } @else if (filteredChannels().length === 0) {
+        <div class="qa-empty">
+          <p class="text-muted-foreground text-sm">Ningún canal coincide con “{{ searchQuery() }}”.</p>
         </div>
       } @else {
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          @for (channel of channels(); track channel.id) {
-            <article class="qa-card flex flex-col">
-              <div class="mb-3">
-                <h3 class="font-heading text-lg font-semibold tracking-tight">{{ channel.name }}</h3>
-                <div class="mt-2 flex flex-wrap gap-2">
-                  <span class="qa-chip">{{ channel.channelType }}</span>
-                  @if (channel.channelIntegration) {
-                    <span class="qa-chip-muted">{{ channel.channelIntegration }}</span>
-                  }
-                </div>
-              </div>
-
-              @if (channel.description) {
-                <p class="text-muted-foreground mb-4 line-clamp-2 text-sm">{{ channel.description }}</p>
-              }
-
-              <div class="text-muted-foreground mb-4 mt-auto space-y-1.5 text-sm">
-                @if (channel.externalId) {
-                  <p><span class="font-medium">ID:</span> <span class="font-mono text-xs">{{ truncateId(channel.externalId) }}</span></p>
+        <section class="qa-table-wrap">
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse text-left">
+              <thead>
+                <tr class="border-border bg-muted/50 border-b">
+                  <th class="text-muted-foreground px-6 py-3 text-xs font-semibold">Nombre</th>
+                  <th class="text-muted-foreground px-6 py-3 text-xs font-semibold">Tipo</th>
+                  <th class="text-muted-foreground hidden px-6 py-3 text-xs font-semibold md:table-cell">
+                    Descripción
+                  </th>
+                  <th class="text-muted-foreground hidden px-6 py-3 text-xs font-semibold lg:table-cell">
+                    Agente / Flujo
+                  </th>
+                  <th class="text-muted-foreground px-6 py-3 text-right text-xs font-semibold">Acciones</th>
+                </tr>
+              </thead>
+              <tbody class="divide-border divide-y">
+                @for (channel of filteredChannels(); track channel.id) {
+                  <tr class="hover:bg-muted/40 transition-colors">
+                    <td class="px-6 py-4">
+                      <div class="font-heading text-sm font-semibold whitespace-nowrap text-[var(--qa-navy-ink)]">
+                        {{ channel.name }}
+                      </div>
+                      @if (channel.externalId) {
+                        <div class="text-muted-foreground mt-0.5 font-mono text-[11px]">
+                          {{ truncateId(channel.externalId) }}
+                        </div>
+                      }
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class="qa-chip-muted border-border border">{{ channel.channelIntegration || channel.channelType }}</span>
+                    </td>
+                    <td class="text-muted-foreground hidden max-w-sm truncate px-6 py-4 text-[13px] md:table-cell">
+                      {{ channel.description || '—' }}
+                    </td>
+                    <td class="text-muted-foreground hidden px-6 py-4 text-[13px] lg:table-cell">
+                      @if (channel.agent != null && channel.agent !== '') {
+                        Agente {{ channel.agent }}
+                      } @else if (channel.flow != null) {
+                        Flujo {{ channel.flow }}
+                      } @else {
+                        —
+                      }
+                    </td>
+                    <td class="px-6 py-4 text-right whitespace-nowrap">
+                      <div class="inline-flex items-center gap-2">
+                        <a
+                          class="qa-btn-secondary h-8 px-3 text-xs"
+                          [routerLink]="['/app/channels', channel.id, 'edit']"
+                        >
+                          Editar
+                        </a>
+                        <button
+                          type="button"
+                          class="text-destructive hover:bg-destructive/10 h-8 rounded-xl px-2 text-xs font-semibold"
+                          (click)="confirmDelete(channel)"
+                        >
+                          Eliminar
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
                 }
-                @if (channel.agent != null && channel.agent !== '') {
-                  <p><span class="font-medium">Agente:</span> {{ channel.agent }}</p>
-                }
-                @if (channel.flow != null) {
-                  <p><span class="font-medium">Flujo:</span> {{ channel.flow }}</p>
-                }
-              </div>
-
-              <div class="border-border flex gap-2 border-t pt-4">
-                <a [routerLink]="['/app/channels', channel.id, 'edit']" class="qa-btn-secondary h-8 flex-1">Editar</a>
-                <button hlmBtn variant="destructive" (click)="confirmDelete(channel)">Eliminar</button>
-              </div>
-            </article>
-          }
-        </div>
+              </tbody>
+            </table>
+          </div>
+        </section>
       }
-    </div>
+    </section>
 
-    <!-- Modal de confirmación de eliminación -->
     @if (channelToDelete()) {
-      <div class="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm" (click)="cancelDelete()">
-        <div class="bg-card border-border w-full max-w-md rounded-lg border p-6 shadow-lg" (click)="$event.stopPropagation()">
-          <h3 class="mb-4 text-lg font-semibold">Confirmar Eliminación</h3>
-          <p class="text-muted-foreground mb-2">
-            ¿Estás seguro de que deseas eliminar el canal
-            <strong class="text-foreground">{{ channelToDelete()?.name }}</strong>?
+      <div
+        class="bg-background/80 fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm"
+        (click)="cancelDelete()"
+      >
+        <div class="border-border bg-card w-full max-w-md rounded-xl border p-6" (click)="$event.stopPropagation()">
+          <h3 class="font-heading mb-3 text-lg font-semibold text-[var(--qa-navy-ink)]">Eliminar canal</h3>
+          <p class="text-muted-foreground text-sm">
+            Esta acción eliminará
+            <strong class="text-foreground">{{ channelToDelete()?.name }}</strong> de forma permanente.
           </p>
-          <p class="text-destructive mb-6 text-sm">Esta acción no se puede deshacer.</p>
-          <div class="flex gap-3">
-            <button 
-              class="inline-flex h-9 flex-1 items-center justify-center rounded-md border border-input bg-background px-4 text-sm hover:bg-accent hover:text-accent-foreground" 
-              (click)="cancelDelete()"
-            >
-              Cancelar
-            </button>
-            <button 
-              hlmBtn variant="destructive"
-              (click)="deleteChannel()"
-            >
-              Eliminar
+          <div class="mt-5 flex gap-2">
+            <button type="button" class="qa-btn-secondary flex-1" (click)="cancelDelete()">Cancelar</button>
+            <button hlmBtn variant="destructive" [disabled]="isDeleting()" (click)="deleteChannel()">
+              {{ isDeleting() ? 'Eliminando...' : 'Eliminar' }}
             </button>
           </div>
         </div>
@@ -118,50 +161,56 @@ export class ChannelListComponent {
     queryFn: () => this.channelService.getAll(),
   }));
 
-  /** Estado de carga */
+  readonly searchQuery = signal('');
+  readonly channelToDelete = signal<Channel | null>(null);
+  readonly isDeleting = signal(false);
+
   isLoading = computed(() => this.channelQuery.isLoading());
-  
-  /** Error si ocurrió */
   error = computed(() => this.channelQuery.error());
-  
-  /** Lista de canales */
   channels = computed(() => this.channelQuery.data() ?? []);
 
-  /** Canal pendiente de eliminar */
-  channelToDelete = signal<Channel | null>(null);
+  readonly filteredChannels = computed(() => {
+    const query = this.searchQuery().toLowerCase().trim();
+    const list = this.channels();
+    if (!query) return list;
+    return list.filter(
+      (channel) =>
+        channel.name.toLowerCase().includes(query) ||
+        (channel.description || '').toLowerCase().includes(query) ||
+        channel.channelType.toLowerCase().includes(query) ||
+        channel.channelIntegration.toLowerCase().includes(query),
+    );
+  });
 
-  /** Refresca la lista de canales */
   refresh(): void {
     this.channelQuery.refetch();
   }
 
-  /** Trunca IDs largos para mostrar */
   truncateId(id: string, maxLength: number = 20): string {
     return id.length > maxLength ? `${id.substring(0, maxLength)}...` : id;
   }
 
-  /** Muestra confirmación de eliminación */
   confirmDelete(channel: Channel): void {
     this.channelToDelete.set(channel);
   }
 
-  /** Cancela la eliminación */
   cancelDelete(): void {
     this.channelToDelete.set(null);
   }
 
-  /** Elimina el canal */
   async deleteChannel(): Promise<void> {
     const channel = this.channelToDelete();
     if (!channel) return;
 
+    this.isDeleting.set(true);
     try {
       await this.channelService.delete(channel.id);
       this.channelToDelete.set(null);
       this.refresh();
     } catch (error) {
       console.error('Error al eliminar canal:', error);
-      // TODO: Mostrar notificación de error
+    } finally {
+      this.isDeleting.set(false);
     }
   }
 }

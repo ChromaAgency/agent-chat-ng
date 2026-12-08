@@ -11,6 +11,8 @@ import {
   lucideZap,
   lucideBot,
   lucideStar,
+  lucideTrash2,
+  lucideCopy,
 } from '@ng-icons/lucide';
 import type { CanvasNode, ConditionConfig } from '../../../models/flow.types';
 import { NODE_TYPE_DEFS } from '../../../models/flow.types';
@@ -21,7 +23,15 @@ import { getNodeHeight, getOutputPorts, NODE_WIDTH } from '../services/flow-canv
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgIcon],
   providers: [
-    provideIcons({ lucideMessageSquare, lucideGitBranch, lucideZap, lucideBot, lucideStar }),
+    provideIcons({
+      lucideMessageSquare,
+      lucideGitBranch,
+      lucideZap,
+      lucideBot,
+      lucideStar,
+      lucideTrash2,
+      lucideCopy,
+    }),
   ],
   templateUrl: './flow-node.component.html',
 })
@@ -33,6 +43,9 @@ export class FlowNodeComponent {
   portMouseDown = output<{ localId: string; portId: string }>();
   portMouseUp = output<{ localId: string; portId: string }>();
   nodeSelect = output<string>();
+  delete = output<string>();
+  duplicate = output<string>();
+  markEntry = output<string>();
 
   readonly NODE_WIDTH = NODE_WIDTH;
 
@@ -46,6 +59,27 @@ export class FlowNodeComponent {
 
   get outputPorts(): string[] {
     return getOutputPorts(this.node());
+  }
+
+  /** Short config preview for the card body. */
+  preview(): string {
+    const node = this.node();
+    const config = node.config as Record<string, unknown>;
+    if (node.nodeType === 'message') {
+      const content = String(config['content'] ?? '').trim();
+      return content || 'Sin contenido';
+    }
+    if (node.nodeType === 'condition') {
+      const branches = (config['branches'] as unknown[] | undefined)?.length ?? 0;
+      return `${branches} rama${branches === 1 ? '' : 's'}`;
+    }
+    if (node.nodeType === 'action') {
+      return String(config['action_type'] ?? 'acción').replaceAll('_', ' ');
+    }
+    if (node.nodeType === 'agent') {
+      return String(config['agent_mode'] ?? 'agente').replaceAll('_', ' ');
+    }
+    return '';
   }
 
   get portLabel(): (portId: string) => string {

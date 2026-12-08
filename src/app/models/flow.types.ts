@@ -111,11 +111,38 @@ export interface ApiResult<T> {
 
 // ---- Node config schemas ----
 
+export interface InteractiveButton {
+  id: string;
+  title: string;
+}
+
+export interface InteractiveListRow {
+  id: string;
+  title: string;
+  description?: string;
+}
+
+export interface InteractiveListSection {
+  title?: string;
+  rows: InteractiveListRow[];
+}
+
+export interface InteractiveConfig {
+  kind: 'buttons' | 'list';
+  buttons?: InteractiveButton[];
+  list?: {
+    button_label: string;
+    sections: InteractiveListSection[];
+  };
+}
+
 export interface MessageConfig {
   message_type: 'text' | 'image' | 'audio' | 'video' | 'document';
   content: string;
   wait_for_response: boolean;
   media_url: string;
+  /** WhatsApp reply buttons / list; other channels get numbered text fallback */
+  interactive?: InteractiveConfig | null;
 }
 
 export interface ConditionRule {
@@ -142,6 +169,13 @@ export interface SetVariableConfig {
   value: string;
 }
 
+export interface HttpResponseMapEntry {
+  /** Dotted path into JSON body, e.g. data.balance */
+  path: string;
+  /** Session/user variable target, e.g. session.variables.deuda */
+  variable: string;
+}
+
 export interface HttpRequestConfig {
   action_type: 'http_request';
   method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -150,6 +184,8 @@ export interface HttpRequestConfig {
   body: string;
   response_variable: string;
   timeout_seconds: number;
+  /** Map JSON fields into session vars; edges use success | error */
+  response_map?: HttpResponseMapEntry[];
 }
 
 export interface AgentConfig {
@@ -174,15 +210,22 @@ export const NODE_TYPE_DEFS: NodeTypeDef[] = [
     type: 'message',
     label: 'Mensaje',
     icon: 'lucideMessageSquare',
-    colorClass: 'bg-blue-100 text-blue-700 border-blue-200',
-    defaultConfig: { message_type: 'text', content: '', wait_for_response: true, media_url: '' },
+    // ponytail: Stitch primary tint (no candy blue)
+    colorClass: 'bg-primary/10 text-primary border-primary/25',
+    defaultConfig: {
+      message_type: 'text',
+      content: '',
+      wait_for_response: true,
+      media_url: '',
+      interactive: null,
+    },
     defaultLabel: 'Enviar mensaje',
   },
   {
     type: 'condition',
     label: 'Condición',
     icon: 'lucideGitBranch',
-    colorClass: 'bg-yellow-100 text-yellow-700 border-yellow-200',
+    colorClass: 'bg-muted text-[var(--qa-navy-ink)] border-border',
     defaultConfig: {
       branches: [{ branch_id: 'branch_0', conditions: [{ variable: '{{message}}', operator: 'contains', value: '' }], logic: 'AND' }],
       default_branch: 'default',
@@ -193,7 +236,8 @@ export const NODE_TYPE_DEFS: NodeTypeDef[] = [
     type: 'action',
     label: 'Acción',
     icon: 'lucideZap',
-    colorClass: 'bg-green-100 text-green-700 border-green-200',
+    // --secondary is near-white in Stitch light; use accent teal so the chip is visible
+    colorClass: 'bg-accent text-accent-foreground border-[#6bd8cb]',
     defaultConfig: { action_type: 'set_variable', scope: 'session', key: '', value: '' },
     defaultLabel: 'Ejecutar acción',
   },
@@ -201,7 +245,7 @@ export const NODE_TYPE_DEFS: NodeTypeDef[] = [
     type: 'agent',
     label: 'Agente IA',
     icon: 'lucideBot',
-    colorClass: 'bg-purple-100 text-purple-700 border-purple-200',
+    colorClass: 'bg-[var(--qa-navy-ink)]/10 text-[var(--qa-navy-ink)] border-[var(--qa-navy-ink)]/20',
     defaultConfig: { agent_mode: 'transfer_full', agent_id: null },
     defaultLabel: 'Delegar a agente',
   },
