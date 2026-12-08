@@ -8,6 +8,7 @@ import {
   lucideSettings2,
   lucideSettings,
   lucideGitBranch,
+  lucideMic,
 } from '@ng-icons/lucide';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { AuthService } from '../core/services/auth.service';
@@ -26,6 +27,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
       lucideSettings2,
       lucideSettings,
       lucideGitBranch,
+      lucideMic,
     }),
   ],
   template: `
@@ -118,6 +120,7 @@ export class AppSidebarComponent {
     { title: 'Chats', url: '/app/chats', icon: 'lucideMessageSquare' },
     { title: 'Channels', url: '/app/channels', icon: 'lucideFolderOpen' },
     { title: 'Agentes', url: '/app/agents', icon: 'lucideSettings2' },
+    { title: 'Voz', url: '/app/voice/conversations', icon: 'lucideMic' },
     { title: 'Tools', url: '/app/tools', icon: 'lucideSettings' },
     { title: 'Flujos', url: '/app/flows', icon: 'lucideGitBranch' },
   ]);
