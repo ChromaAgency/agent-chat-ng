@@ -9,13 +9,13 @@ export const environment = {
   secretId: 'DCFV3q7240MelbwAtMDsegJXncyHQljHck3HC1XHDLPvaDIYxOCEevk0Fl9hKUTwu4t909Wvo9f9CRrDbsqIINzm5gdLnZ0peburAhgbFvT0jVNVbVlR6GHDT0YoUOrf', // Reemplaza con tu client secret real
   auth: {
     defaultScheme: 'Bearer',
-    useTokenForPaths: ['/api/agents', '/api/tools', '/api/flows'],
+    useTokenForPaths: ['/api/agents', '/api/tools', '/api/flows', '/api/voice'],
     retryWithAlternativeScheme: true,
   },
   workspace: {
     basePath: '/api/workspaces',
     contextHeader: 'id',
-    headerRequiredPaths: ['/api/chat/', '/api/agents/', '/api/tools/', '/api/flows/'],
+    headerRequiredPaths: ['/api/chat/', '/api/agents/', '/api/tools/', '/api/flows/', '/api/voice'],
     allowCrossOriginContextHeader: true,
     activeWorkspaceCookieName: 'active_workspace_id',
   },

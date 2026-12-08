@@ -80,6 +80,107 @@ export const routes: Routes = [
                     (m) => m.AgentPageComponent
                   ),
               },
+              {
+                path: ':id/voice',
+                loadComponent: () =>
+                  import('./features/agents/voice/voice-shell.component').then(
+                    (m) => m.VoiceShellComponent
+                  ),
+                children: [
+                  {
+                    path: '',
+                    pathMatch: 'full',
+                    redirectTo: 'overlay',
+                  },
+                  {
+                    path: 'overlay',
+                    loadComponent: () =>
+                      import('./features/agents/voice/tabs/voice-overlay-tab.component').then(
+                        (m) => m.VoiceOverlayTabComponent
+                      ),
+                  },
+                  {
+                    path: 'voz',
+                    loadComponent: () =>
+                      import('./features/agents/voice/tabs/voice-voice-tab.component').then(
+                        (m) => m.VoiceVoiceTabComponent
+                      ),
+                  },
+                  {
+                    path: 'herramientas',
+                    loadComponent: () =>
+                      import('./features/agents/voice/tabs/voice-tools-tab.component').then(
+                        (m) => m.VoiceToolsTabComponent
+                      ),
+                  },
+                  {
+                    path: 'flujo',
+                    loadComponent: () =>
+                      import('./features/agents/voice/tabs/voice-flow-tab.component').then(
+                        (m) => m.VoiceFlowTabComponent
+                      ),
+                  },
+                  {
+                    path: 'analisis',
+                    loadComponent: () =>
+                      import('./features/agents/voice/tabs/voice-analysis-tab.component').then(
+                        (m) => m.VoiceAnalysisTabComponent
+                      ),
+                  },
+                  {
+                    path: 'avanzado',
+                    loadComponent: () =>
+                      import('./features/agents/voice/tabs/voice-advanced-tab.component').then(
+                        (m) => m.VoiceAdvancedTabComponent
+                      ),
+                  },
+                  {
+                    path: 'versiones',
+                    loadComponent: () =>
+                      import('./features/agents/voice/tabs/voice-versions-tab.component').then(
+                        (m) => m.VoiceVersionsTabComponent
+                      ),
+                  },
+                  {
+                    path: 'probar',
+                    loadComponent: () =>
+                      import('./features/agents/voice/tabs/voice-test-tab.component').then(
+                        (m) => m.VoiceTestTabComponent
+                      ),
+                  },
+                ],
+              },
+            ],
+          },
+          {
+            path: 'voice',
+            children: [
+              {
+                path: '',
+                pathMatch: 'full',
+                redirectTo: 'conversations',
+              },
+              {
+                path: 'conversations',
+                loadComponent: () =>
+                  import('./features/voice-conversations/voice-conversations-page.component').then(
+                    (m) => m.VoiceConversationsPageComponent
+                  ),
+              },
+              {
+                path: 'webhooks',
+                loadComponent: () =>
+                  import('./features/voice-settings/voice-webhooks-page.component').then(
+                    (m) => m.VoiceWebhooksPageComponent
+                  ),
+              },
+              {
+                path: 'api-keys',
+                loadComponent: () =>
+                  import('./features/voice-settings/voice-api-keys-page.component').then(
+                    (m) => m.VoiceApiKeysPageComponent
+                  ),
+              },
             ],
           },
           // Tools
