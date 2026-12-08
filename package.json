@@ -43,6 +43,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "express": "^5.1.0",
+    "livekit-client": "^2.26.2",
     "lucide-angular": "^0.562.0",
     "ng-apexcharts": "^2.0.4",
     "ngx-cookie-service": "^21.1.0",
