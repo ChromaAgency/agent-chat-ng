@@ -5,6 +5,9 @@
       <h1 class="qa-title">{{ mode() === 'create' ? 'Nuevo agente' : 'Editar agente' }}</h1>
       <p class="qa-subtitle">Prompt, tools y configuración del modelo.</p>
     </div>
+    @if (voiceRoute(); as route) {
+      <a class="qa-btn-secondary" [routerLink]="route">Abrir studio de voz</a>
+    }
   </header>
 <div class="agent-form-container">
   <h2 class="form-title sr-only">

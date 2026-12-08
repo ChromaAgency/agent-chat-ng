@@ -9,6 +9,7 @@ import { lastValueFrom } from 'rxjs';
 import { z } from 'zod';
 import { ToolService } from '../../core/services/tool.service';
 import { Tool } from '../../models/tool.types';
+import { RouterLink } from '@angular/router';
 
 /**
  * Esquemas de validación Zod para formularios de Agentes
@@ -68,7 +69,7 @@ type PromptHelperModel = {
 @Component({
   selector: 'app-agent-form',
   standalone: true,
-  imports: [CommonModule, Field],
+  imports: [CommonModule, Field, RouterLink],
   templateUrl: './agent-form.component.html',
   styleUrls: ['./agent-form.component.css'],
 })
@@ -79,6 +80,9 @@ export class AgentFormComponent  {
 
   readonly agentId = input<string | null>(null);
   readonly mode = computed(() => (this.agentId() ? 'edit' : 'create'));
+  readonly voiceRoute = computed(() =>
+    this.agentId() ? ['/app/agents', this.agentId(), 'voice'] : null
+  );
 
   readonly agentSaved = output();
   readonly cancelled = output<void>();

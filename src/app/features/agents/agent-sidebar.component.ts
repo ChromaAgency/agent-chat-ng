@@ -53,16 +53,22 @@ import { lastValueFrom } from 'rxjs';
                     <div class="text-muted-foreground flex items-center justify-center py-8 text-sm">Sin agentes</div>
                 } @else {
                     @for (agent of filteredAgents(); track agent.id) {
-                        <a
-                            [routerLink]="['/app/agents/', agent.id, 'edit']"
-                            routerLinkActive="bg-accent text-accent-foreground"
-                            class="qa-sidebar-item"
-                        >
-                            <div class="font-medium">{{ agent.name }}</div>
-                            @if (agent.description) {
-                                <div class="text-muted-foreground line-clamp-2 text-sm">{{ agent.description }}</div>
-                            }
-                        </a>
+                        <article class="qa-sidebar-item">
+                            <a [routerLink]="['/app/agents/', agent.id, 'edit']">
+                                <div class="font-medium">{{ agent.name }}</div>
+                                @if (agent.description) {
+                                    <div class="text-muted-foreground line-clamp-2 text-sm">{{ agent.description }}</div>
+                                }
+                            </a>
+                            <div class="mt-2 flex justify-end">
+                                <a
+                                    [routerLink]="['/app/agents', agent.id, 'voice']"
+                                    class="bg-muted text-muted-foreground rounded-md px-2 py-1 text-[11px] font-semibold"
+                                >
+                                    Abrir voz
+                                </a>
+                            </div>
+                        </article>
                     }
                 }
             </div>
